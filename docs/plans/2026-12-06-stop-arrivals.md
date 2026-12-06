@@ -49,12 +49,12 @@
 
 **Files:** `0002_stop_arrivals_evidence.py`、`models.py`、`tests/db/test_schema.py`
 
-- [ ] 在 `test_schema.py` 加測試：`stop_arrivals` 有 `evidence_at`、`min_dist_m`、`n_passes`、`car_source`；`stop_car_assignments` 存在，欄位如規格 §6.2，唯一鍵 (`stop_id`, `weekday`, `valid_from`)。
-- [ ] 跑 `pytest tests/db -q`，確認失敗。
-- [ ] 寫 migration（`revision = "0002"`, `down_revision = "0001"`）。既有 `stop_arrivals` 是空表（D1 之前沒有寫入程式），新欄位直接 `nullable=False`；`downgrade()` 刪表、刪欄。
-- [ ] 更新 `models.py`（`StopArrival` 加 4 欄、新增 `StopCarAssignment`）。
-- [ ] 跑 `pytest -q` 全部通過。
-- [ ] Commit：`feat(db): add arrival evidence columns and stop_car_assignments`
+- [x] 在 `test_schema.py` 加測試：`stop_arrivals` 有 `evidence_at`、`min_dist_m`、`n_passes`、`car_source`；`stop_car_assignments` 存在，欄位如規格 §6.2，唯一鍵 (`stop_id`, `weekday`, `valid_from`)。
+- [x] 跑 `pytest tests/db -q`，確認失敗。
+- [x] 寫 migration（`revision = "0002"`, `down_revision = "0001"`）。既有 `stop_arrivals` 是空表（D1 之前沒有寫入程式），新欄位直接 `nullable=False`；`downgrade()` 刪表、刪欄。
+- [x] 更新 `models.py`（`StopArrival` 加 4 欄、新增 `StopCarAssignment`）。
+- [x] 跑 `pytest -q` 全部通過。
+- [x] Commit：`feat(db): add arrival evidence columns and stop_car_assignments`
 
 ### Task 2：第一次經過（純函式）
 
@@ -83,7 +83,7 @@ def first_pass(fixes: Sequence[Fix], stop_xy: tuple[float, float], window: tuple
                radius_m: float, max_gap_s: float, pass_sep_s: float) -> Pass | None: ...
 ```
 
-- [ ] 寫測試（每個一個 case）：
+- [x] 寫測試（每個一個 case）：
   - 一個 GPS 點就在 30 m 內 → `method="gps_point"`、`arrived_at` = 該點時間、`evidence_at` = 該點 `known_at`。
   - 兩點都在 300 m 外、直線穿過收運點 → `gps_segment`，`arrived_at` 是線段**進入** 100 m 的內插時間（不是最近點時間），`evidence_at` = 終點 `known_at`。
   - 兩點相隔 20 分（> 16 分）→ 不連線，回 `None`。
@@ -91,8 +91,8 @@ def first_pass(fixes: Sequence[Fix], stop_xy: tuple[float, float], window: tuple
   - 進入 100 m 的時間在時間窗外 → 不算。
   - 窗內沒進入 100 m → `None`。
   - 空輸入 → `None`。
-- [ ] 跑測試確認失敗 → 實作 → 跑測試通過。
-- [ ] Commit：`feat(arrivals): first-pass arrival detection`
+- [x] 跑測試確認失敗 → 實作 → 跑測試通過。
+- [x] Commit：`feat(arrivals): first-pass arrival detection`
 
 ### Task 3：車輛指派規則（純函式）
 
@@ -114,23 +114,23 @@ def choose_car(plate: str, route_car: str | None, plate_days: int, route_days: i
                window_days: int, share_min: float) -> Assignment: ...
 ```
 
-- [ ] 寫測試：
+- [x] 寫測試：
   - 車號的車出現 3/5（≥ 0.5）→ 用車號。
   - 車號 0/5、路線車 4/5 → 用路線車。
   - 車號 1/5、路線車 1/5（沒有更多）→ 仍用車號（不放棄）。
   - `window_days = 0`（沒有歷史）→ 用車號、`evidence_days=0`。
   - `route_car` 為 `None` → 用車號。
   - `route_trucks` 取最多、平手取車號字串較小者（結果可重現）。
-- [ ] 失敗 → 實作 → 通過 → Commit：`feat(arrivals): hybrid plate/route truck assignment`
+- [x] 失敗 → 實作 → 通過 → Commit：`feat(arrivals): hybrid plate/route truck assignment`
 
 ### Task 4：停收日
 
 **Files:** `arrivals/calendar.py`、`arrivals/no_street_collection_days.csv`、`tests/arrivals/test_calendar.py`
 
-- [ ] CSV 欄位 `date,reason,source`，初始 14 列（規格 §5）。
-- [ ] 介面：`load_no_collection_days(path=None) -> dict[date, str]`；`is_low_collection_day(n_slots: int, n_arrivals: int, rate_max: float, min_slots: int = 1000) -> bool`。
-- [ ] 測試：讀到 14 天（含 10-10、10-23、10-24、11-28）；欄位缺漏或日期格式錯 → `ValueError`；到點率 0.05 且時段 5000 → True；時段 < 1000（資料太少，不判）→ False。
-- [ ] 失敗 → 實作 → 通過 → Commit：`feat(arrivals): no-street-collection day list and low-rate check`
+- [x] CSV 欄位 `date,reason,source`，初始 14 列（規格 §5）。
+- [x] 介面：`load_no_collection_days(path=None) -> dict[date, str]`；`is_low_collection_day(n_slots: int, n_arrivals: int, rate_max: float, min_slots: int = 1000) -> bool`。
+- [x] 測試：讀到 14 天（含 10-10、10-23、10-24、11-28）；欄位缺漏或日期格式錯 → `ValueError`；到點率 0.05 且時段 5000 → True；時段 < 1000（資料太少，不判）→ False。
+- [x] 失敗 → 實作 → 通過 → Commit：`feat(arrivals): no-street-collection day list and low-rate check`
 
 ### Task 5：資料庫讀寫與流程（整合測試）
 
@@ -147,28 +147,32 @@ def choose_car(plate: str, route_car: str | None, plate_days: int, route_days: i
 - `assign_week(session, monday, settings) -> AssignReport`：用 `monday - 28 天`～`monday - 1 天`（排除停收日）算 `plate_days`、`route_days`、`window_days`，呼叫 Task 3，寫入。
 - `detect_day(session, d, settings) -> DetectReport`：停收日清單上 → 不寫、回報原因。否則每個時段用指派的車（沒有指派 → 車號，`car_source='plate'`）跑 `first_pass`；全市到點率 < 10% → 不寫、回報「疑似停收，請確認後加進清單」；否則 `replace_arrivals`。
 
-- [ ] 測試資料：2 個收運點、同一車號 `P`、週二 19:00–19:10；車 `P` 的 GPS 從不靠近；車 `R` 每週二都直線穿過兩點。
+- [x] 測試資料：2 個收運點、同一車號 `P`、週二 19:00–19:10；車 `P` 的 GPS 從不靠近；車 `R` 每週二都直線穿過兩點。
   - `assign_week` 之後兩點都指派 `R`、`car_source='route'`。
   - `detect_day` 寫入 2 筆到點，`car='R'`，`evidence_at` 等於穿越線段終點那筆的 `collected_at`。
   - 同一天跑兩次結果相同（先刪後寫）。
   - 清單上的停收日 → 0 筆，回報原因。
   - `assignment_for` 不會取到 `valid_from > d` 的指派。
-- [ ] 失敗 → 實作 → 通過 → Commit：`feat(arrivals): assignment and detection pipeline`
+- [x] 失敗 → 實作 → 通過 → Commit：`feat(arrivals): assignment and detection pipeline`
 
 ### Task 6：CLI 與真實資料試跑
 
 **Files:** `arrivals/__main__.py`、`tests/arrivals/test_cli.py`
 
-- [ ] CLI：`assign --from --to`、`detect --from --to`、`detect --today`；參數錯 → 回 2 並印用法（比照 `ingestion/gps.py`）。測試只測參數解析與用法輸出。
-- [ ] 本機真實資料試跑（`HOST_DATABASE_URL`，本機 5433）：`assign` 10-05～12-05、`detect` 同期間。記下每天到點率、停收日偵測結果、耗時。**這是試跑紀錄，不是 ETA 評估。**
-- [ ] 抽查：與 lab v3 的到點（第一次經過、同期間）比對同一 (點, 日) 的 `arrived_at` 差異分布；差異大的抽幾筆看原因並記錄。
-- [ ] 全部測試 `pytest -q` 通過。
-- [ ] Commit：`feat(arrivals): CLI for assignment and arrival detection`
+- [x] CLI：`assign --from --to`、`detect --from --to`、`detect --today`；參數錯 → 回 2 並印用法（比照 `ingestion/gps.py`）。測試只測參數解析與用法輸出。
+- [x] 本機真實資料試跑（`HOST_DATABASE_URL`，本機 5433）：`assign` 10-05～12-05、`detect` 同期間。記下每天到點率、停收日偵測結果、耗時。**這是試跑紀錄，不是 ETA 評估。**
+- [x] 抽查：與 lab v3 的到點（第一次經過、同期間）比對同一 (點, 日) 的 `arrived_at` 差異分布；差異大的抽幾筆看原因並記錄。
+- [x] 全部測試 `pytest -q` 通過。
+- [x] Commit：`feat(arrivals): CLI for assignment and arrival detection`
 
 ### Task 7：文件與完成回報
 
-- [ ] `DESIGN.md`：D1 狀態改 `Implemented / Unverified`（試跑數字附來源）。
-- [ ] `docs/architecture/backend-architecture.md` §5：確認與實作一致。
-- [ ] `docs/plans/2026-11-25-work-items.md` D1：不改負責人欄（由架構師填），只在 PR 說明寫進度。
-- [ ] 完成回報（`AGENTS.md` §10）：Changes／Tests／Documentation／Limitations／Next Steps。
-- [ ] Commit：`docs: sync DESIGN and architecture for stop arrivals`
+- [x] `DESIGN.md`：D1 狀態改 `Implemented / Unverified`（試跑數字附來源）。
+- [x] `docs/architecture/backend-architecture.md` §5：確認與實作一致。
+- [x] `docs/plans/2026-11-25-work-items.md` D1：不改負責人欄（由架構師填），只在 PR 說明寫進度。
+- [x] 完成回報（`AGENTS.md` §10）：Changes／Tests／Documentation／Limitations／Next Steps。
+- [x] Commit：`docs: sync DESIGN and architecture for stop arrivals`
+
+## 執行紀錄
+
+- 2026-12-06 全部 Task 完成（branch `feat/stop-arrivals`）。偏離計畫之處：停收日清單改為 14 天（規格 §5）；低到點率檢查只算時間窗已結束的時段（規格 §5.2）；Task 6 的 CLI 測試與實作同一步寫成，沒有先單獨跑出失敗；與實驗資料夾的比對用實驗資料夾的 venv（後端不加 pandas）。

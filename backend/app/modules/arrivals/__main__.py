@@ -89,7 +89,7 @@ def run_cli(argv: list[str]) -> int:
                 print(f"detect {d}: skipped (listed: {r.skipped_reason})")
             elif r.low_rate:
                 print(f"detect {d}: NOT WRITTEN - arrival rate below {settings.no_collection_rate_max:.0%} over "
-                      f"{r.judged_slots} ended slots; looks like no street collection, confirm and add it to "
+                      f"{r.judged_slots} ended slots; looks like no street collection OR missing GPS; check GPS first, then add it to "
                       f"no_street_collection_days.csv")
             else:
                 print(f"detect {d}: {r.arrivals}/{r.slots} slots ({r.arrivals / max(r.slots, 1):.1%}), "

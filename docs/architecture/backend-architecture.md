@@ -188,8 +188,8 @@ slack = eta_low − (現在 + 步行時間) − 安全緩衝
 | `collection_stops` | 收運點 | `id`、`area`、`village`、`caption`、`task_type`、`car_licence`、`geom`（Point, 4326）、`geocode_source`（local／tgos／manual）、`geocode_level`（exact／approx_*） | 待定 |
 | `collection_schedules` | 每週時段（把 84004 的 `d1`～`d7` 攤平） | `stop_id`、`day_index`（1–7，84004 原始值）、`kind`（general／recycle）、`start_time`、`end_time` | 待定 |
 | `vehicle_observations` | GPS 紀錄 | `car`、`observed_at`、`collected_at`、`geom`、`speed`、`source`（api／historical）、`raw`（JSONB） | 待定 |
-| `stop_arrivals` | 由 GPS 推出的「實際到點」，ETA 的歷史與評估用 | `stop_id`、`car`、`service_date`、`arrived_at`、`method`；migration 0002 加 `evidence_at`（系統最早能知道已到點的時間）、`min_dist_m`、`n_passes`、`car_source`（`plate`／`route`） | 後端 hobartXIII（D1，Planned） |
-| `stop_car_assignments` | 每個點、每個星期幾看哪台車（84004 車號為主，證據不足時改用路線車；每週一用前 28 天 GPS 重算） | `stop_id`、`weekday`、`valid_from`、`car`、`car_source`、`plate_car`、`evidence_days`、`window_days` | 後端 hobartXIII（D1，Planned） |
+| `stop_arrivals` | 由 GPS 推出的「實際到點」，ETA 的歷史與評估用 | `stop_id`、`car`、`service_date`、`arrived_at`、`method`；migration 0002 加 `evidence_at`（系統最早能知道已到點的時間）、`min_dist_m`、`n_passes`、`car_source`（`plate`／`route`） | 後端 hobartXIII（D1，Implemented / Unverified） |
+| `stop_car_assignments` | 每個點、每個星期幾看哪台車（84004 車號為主，證據不足時改用路線車；每週一用前 28 天 GPS 重算） | `stop_id`、`weekday`、`valid_from`、`car`、`car_source`、`plate_car`、`evidence_days`、`window_days` | 後端 hobartXIII（D1，Implemented / Unverified） |
 
 - 時間一律存 `timestamptz`，對外輸出 ISO 8601 含 `+08:00`。
 - `day_index` 轉成星期幾由設定決定。**已確認 `d1`～`d7` = 星期一～日**（2026-11-24 用 GPS 驗證，見 `docs/research/opendata-api-check.md` §10.1）。這樣匯入不用等結論。

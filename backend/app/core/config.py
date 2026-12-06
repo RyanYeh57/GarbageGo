@@ -31,6 +31,14 @@ class Settings:
     schedule_day_index_to_iso_weekday: dict[int, int] = field(
         default_factory=lambda: {i: i for i in range(1, 8)}
     )
+    # Arrival detection and truck assignment (docs/specs/2026-12-06-stop-arrivals.md).
+    arrival_radius_m: float = 100.0
+    arrival_window_min: int = 60
+    arrival_max_gap_min: int = 16
+    arrival_pass_sep_min: int = 10
+    assign_history_days: int = 28
+    assign_plate_share_min: float = 0.5
+    no_collection_rate_max: float = 0.10
 
 
 @lru_cache

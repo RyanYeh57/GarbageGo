@@ -66,6 +66,7 @@ GarbageGo 預計整合垃圾車動態資料、收運點資料、GIS 空間分析
 | FR-03 | 附近收運點 GIS 查詢 | Planned |
 | FR-04 | 清運路線、時段與車輛資料整合 | Planned |
 | FR-05 | 垃圾車到點 ETA 估計 | Planned |
+| FR-05a | 由 GPS 判斷實際到點（`stop_arrivals`）與車輛指派（車號＋GPS＋路線），規格 `docs/specs/2026-12-06-stop-arrivals.md` | Planned |
 | FR-06 | 使用者步行時間估計 | Planned |
 | FR-07 | 候選點可行性評分與推薦 | Planned |
 | FR-08 | 替代收運點搜尋 | Planned |
@@ -143,6 +144,7 @@ PostgreSQL 預計儲存路線、車輛、收運點、排程與觀測資料；Pos
 1. 使用者輸入查詢與位置。
 2. Data Acquisition 取得清運點、排程及可用動態資料。
 3. 資料驗證與標準化：時間、座標、路線／車輛／站點關聯。
+   - 實際到點：每週用前 28 天 GPS 決定每個點看哪台車（84004 車號為主，證據不足時改用路線車），再以「第一次進入收運點 100 m」判斷到點並記下系統最早能知道的時間（`evidence_at`），寫入 `stop_arrivals`（Planned，見 `docs/specs/2026-12-06-stop-arrivals.md`）。
 4. GIS Engine 產生候選點與步行時間。
 5. ETA Engine 對候選點估計車輛到達時間。
 6. Recommendation Engine 計算時間餘裕、可行性與備案。

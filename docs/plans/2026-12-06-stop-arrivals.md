@@ -127,9 +127,9 @@ def choose_car(plate: str, route_car: str | None, plate_days: int, route_days: i
 
 **Files:** `arrivals/calendar.py`、`arrivals/no_street_collection_days.csv`、`tests/arrivals/test_calendar.py`
 
-- [ ] CSV 欄位 `date,reason,source`，初始 4 列（規格 §5）。
+- [ ] CSV 欄位 `date,reason,source`，初始 14 列（規格 §5）。
 - [ ] 介面：`load_no_collection_days(path=None) -> dict[date, str]`；`is_low_collection_day(n_slots: int, n_arrivals: int, rate_max: float, min_slots: int = 1000) -> bool`。
-- [ ] 測試：讀到 4 天；欄位缺漏或日期格式錯 → `ValueError`；到點率 0.05 且時段 5000 → True；時段 < 1000（資料太少，不判）→ False。
+- [ ] 測試：讀到 14 天（含 10-10、10-23、10-24、11-28）；欄位缺漏或日期格式錯 → `ValueError`；到點率 0.05 且時段 5000 → True；時段 < 1000（資料太少，不判）→ False。
 - [ ] 失敗 → 實作 → 通過 → Commit：`feat(arrivals): no-street-collection day list and low-rate check`
 
 ### Task 5：資料庫讀寫與流程（整合測試）

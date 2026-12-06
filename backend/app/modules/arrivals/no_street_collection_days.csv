@@ -1,0 +1,15 @@
+date,reason,source
+2026-01-01,元旦；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-02-17,春節初一；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-02-19,春節初三；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-02-28,和平紀念日；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-04-04,兒童節；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-05-01,勞動節；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-06-19,端午節；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-09-25,中秋節；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-09-28,教師節；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-10-10,國慶日（GPS 證實：到點率 0.5%）；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung
+2026-10-23,颱風停收（組員告知）；GPS：車幾乎不動，假日定點 1.3% 有車到,user_confirmed
+2026-10-24,颱風停收（組員告知）；GPS：車幾乎不動，假日定點 1.3% 有車到,user_confirmed
+2026-11-28,未公告；GPS 顯示 91.6% 假日定點在公告時間±30 分內有車到（同 10-10 的 88.1%），原因未查明,gps_observed
+2026-12-25,行憲紀念日；停止沿街收運，改定時定點（環保局 schedule.aspx）,epb_taichung

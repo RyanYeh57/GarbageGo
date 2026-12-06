@@ -5,7 +5,7 @@ from datetime import date, datetime, time
 from geoalchemy2 import Geometry
 from sqlalchemy import (
     BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, SmallInteger, Text, Time,
-    UniqueConstraint,
+    REAL, UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -69,12 +69,37 @@ class VehicleObservation(Base):
 
 
 class StopArrival(Base):
+    """First pass of the assigned truck within the radius (docs/specs/2026-12-06-stop-arrivals.md)."""
     __tablename__ = "stop_arrivals"
-    __table_args__ = (UniqueConstraint("stop_id", "car", "service_date"),)
+    __table_args__ = (
+        UniqueConstraint("stop_id", "car", "service_date"),
+        Index("ix_stop_arrivals_service_date", "service_date"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     stop_id: Mapped[int] = mapped_column(ForeignKey("collection_stops.id"))
     car: Mapped[str] = mapped_column(Text)
     service_date: Mapped[date] = mapped_column(Date)
     arrived_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    method: Mapped[str] = mapped_column(Text)
+    method: Mapped[str] = mapped_column(Text)  # gps_point / gps_segment
+    evidence_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))  # earliest time we could know it
+    min_dist_m: Mapped[float] = mapped_column(REAL)
+    n_passes: Mapped[int] = mapped_column(SmallInteger)
+    car_source: Mapped[str] = mapped_column(Text)  # plate / route
+
+
+class StopCarAssignment(Base):
+    """Which truck serves a stop on a weekday, from valid_from on (weekly, plate + GPS + route)."""
+    __tablename__ = "stop_car_assignments"
+    __table_args__ = (UniqueConstraint("stop_id", "weekday", "valid_from"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    stop_id: Mapped[int] = mapped_column(ForeignKey("collection_stops.id"))
+    weekday: Mapped[int] = mapped_column(SmallInteger)  # ISO weekday, 1 = Monday
+    valid_from: Mapped[date] = mapped_column(Date)
+    car: Mapped[str] = mapped_column(Text)
+    car_source: Mapped[str] = mapped_column(Text)  # plate / route
+    plate_car: Mapped[str | None] = mapped_column(Text)
+    evidence_days: Mapped[int] = mapped_column(SmallInteger)
+    window_days: Mapped[int] = mapped_column(SmallInteger)
+    computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

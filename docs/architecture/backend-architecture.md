@@ -139,7 +139,8 @@ api  →  agent  →  recommendation  →  gis, eta  →  db
 | gis | `find_nearby_stops` | 位置、半徑（公尺）、時間 | 候選收運點清單（id、地址、座標、座標品質、今天時段、直線距離） | 待定 |
 | gis | `walk_times` | 起點、多個收運點 | 每點的步行秒數、距離、方法（`valhalla`／`fallback`） | 待定 |
 | gis | `walk_route` | 起點、終點 | 路線座標陣列（WGS84） | 待定 |
-| eta | `estimate` | 收運點 id、時間 | ETA 結果（見下） | 待定 |
+| eta | `estimate` | 收運點 id、時間 | ETA 結果（見下）；沒座標／`suspect`／不存在 → 空 | 待定 |
+| eta | `estimate_many` | 多個收運點 id、時間（評分用：可限制歷史截止日、關掉歷史或即時） | 每點的 ETA 結果，一次查完（推薦用） | 待定 |
 | recommendation | `recommend` | 位置、時間、可選的「最晚幾點」 | 排序後的推薦＋備案＋理由 | 待定 |
 | agent | `chat` | 使用者訊息、位置 | 文字回答＋引用的工具結果 | 待定 |
 
@@ -150,7 +151,7 @@ api  →  agent  →  recommendation  →  gis, eta  →  db
 | `status` | `live`（用即時 GPS）／`historical`（沒有可用 GPS，用過去到達時間）／`schedule_only`（只有表定時間）／`stale`（GPS 太舊）／`passed`（車已經過了）／`no_data` |
 | `eta` | 預計到達時間；`no_data` 時為空 |
 | `eta_low`、`eta_high` | 可能範圍（不確定性） |
-| `method` | 用了哪個方法，例如 `schedule`、`historical_avg`、`distance_speed` |
+| `method` | 用了哪個方法：`schedule`、`historical_avg`、`delay_shift`（今天遲到修正，取代原本的 `distance_speed`，2026-12-07） |
 | `data_time` | 用到的 GPS 資料時間 |
 | `scheduled_start`、`scheduled_end` | 表定時段（一定附上，但**不等於**實際到達） |
 
@@ -158,14 +159,16 @@ api  →  agent  →  recommendation  →  gis, eta  →  db
 
 | `status` | 什麼時候 | `eta_low` / `eta` / `eta_high` |
 |---|---|---|
-| `live` | 負責車輛 15 分鐘內有 GPS，且 ETA 方法算得出來 | 由 ETA 方法給 |
-| `historical` | 沒有可用 GPS，但這個點**同一個星期幾**有足夠的過去到達紀錄（`stop_arrivals`，預設至少 3 筆，放設定檔） | 由歷史方法給（例如過去到達時間的平均與範圍），`method = historical_avg` |
-| `schedule_only` | 沒有可用 GPS，也沒有足夠的歷史紀錄（第 1–2 週一律是這個） | `scheduled_start` / 時段中點 / `scheduled_end` |
-| `stale` | 有 GPS 但超過 15 分鐘 | 有足夠歷史 → 同 `historical`；沒有 → 同 `schedule_only`。用 `method` 分辨，回應要標「GPS 過期」 |
-| `passed` | `stop_arrivals` 有今天的到點紀錄；或沒有紀錄但現在已超過 `scheduled_end` | 都為空，推薦排除 |
-| `no_data` | 今天沒有一般垃圾時段，或沒有座標 | 都為空，推薦排除 |
+| `live` | 負責車輛 15 分鐘內有 GPS，且這台車今天已經過別的點、算得出「今天遲到多少」 | 平常時間（歷史，沒有就表定）整段往後推今天的遲到，`method = delay_shift`，`data_time` = 最新 GPS 時間 |
+| `historical` | 沒有可用 GPS，但這個點**同一個星期幾**有足夠的過去到達紀錄（`stop_arrivals`，預設至少 3 筆、最近 8 週，放設定檔） | 過去到達時刻的平均／最早／最晚，`method = historical_avg` |
+| `schedule_only` | 沒有可用 GPS，也沒有足夠的歷史紀錄 | 時段中點；範圍 = `scheduled_start` + P10 偏差 ～ `scheduled_end` + P90 偏差（開發段實測，放設定檔），`method = schedule` |
+| `stale` | 車今天有 GPS，但最後一筆超過 15 分鐘 | 有足夠歷史 → 同 `historical`；沒有 → 同 `schedule_only`。用 `method` 分辨，`data_time` = 最後一筆 GPS 時間，回應要標「GPS 過期」 |
+| `passed` | `stop_arrivals` 有今天的到點紀錄（且 `evidence_at` ≤ 現在）；或現在已超過 `eta_high` | 都為空，推薦排除 |
+| `no_data` | 今天沒有一般垃圾時段，或今天是國定假日 | 都為空，推薦排除 |
 
-84004 只有時段、沒有收運點在路線上的順序，所以 v1 不推算順序；`passed` 只靠到點紀錄和時段結束時間。
+判斷順序：`no_data` → 到點紀錄 `passed` → `live`（超過平移後的 `eta_high` 也算 `passed`）→ 超過 `eta_high` 算 `passed` → `stale` → `historical` → `schedule_only`。完整規則見 `docs/specs/2026-12-07-eta-design.md` §4.4。
+
+84004 只有時段、沒有收運點在路線上的順序，所以 v1 不推算順序；`passed` 只靠到點紀錄和 `eta_high`。用 `eta_high` 而不是表定結束，是因為很多時段開始＝結束，車又常晚到，表定時刻一過就判「過了」會誤判（架構師決定 2026-12-07）。
 
 **歷史資料不能偷看未來：** 算 `at` 那天的歷史平均，只能用 `at` **那天以前**的到達紀錄。做 ETA 評估時，歷史平均只能用開發段的資料（`DESIGN.md` §8.1）。
 
@@ -188,7 +191,7 @@ slack = eta_low − (現在 + 步行時間) − 安全緩衝
 | `collection_stops` | 收運點 | `id`、`area`、`village`、`caption`、`task_type`、`car_licence`、`geom`（Point, 4326）、`geocode_source`（local／tgos／manual）、`geocode_level`（exact／approx_*） | 待定 |
 | `collection_schedules` | 每週時段（把 84004 的 `d1`～`d7` 攤平） | `stop_id`、`day_index`（1–7，84004 原始值）、`kind`（general／recycle）、`start_time`、`end_time` | 待定 |
 | `vehicle_observations` | GPS 紀錄 | `car`、`observed_at`、`collected_at`、`geom`、`speed`、`source`（api／historical）、`raw`（JSONB） | 待定 |
-| `stop_arrivals` | 由 GPS 推出的「實際到點」，ETA 的歷史與評估用 | `stop_id`、`car`、`service_date`、`arrived_at`、`method` | 待定 |
+| `stop_arrivals` | 由 GPS 推出的「實際到點」，ETA 的歷史與評估用 | `stop_id`、`car`、`service_date`、`arrived_at`、`method`（`interpolated`）、`evidence_at`（證明到點的那筆 GPS 時間；估 `at` 時只能用 `evidence_at` ≤ `at` 的紀錄） | 待定 |
 
 - 時間一律存 `timestamptz`，對外輸出 ISO 8601 含 `+08:00`。
 - `day_index` 轉成星期幾由設定決定。**已確認 `d1`～`d7` = 星期一～日**（2026-11-24 用 GPS 驗證，見 `docs/research/opendata-api-check.md` §10.1）。這樣匯入不用等結論。
@@ -251,6 +254,7 @@ sequenceDiagram
 |---|---|
 | Valhalla 失敗或太慢（>5 秒） | 步行改用「直線距離 × 1.3 ÷ 1.2 m/s」，標 `fallback` |
 | 某車 GPS 超過 15 分鐘沒更新 | ETA `status = stale`，改用歷史資料；沒有歷史才用表定時間 |
+| GPS 新，但這台車今天還沒經過任何點 | 算不出今天遲到，退回 `historical`／`schedule_only` |
 | 完全沒有 GPS | 有歷史 → `historical`，回答說明「依過去到達時間估計」；沒有歷史 → `schedule_only`，說明「只有表定時間」 |
 | Claude API 失敗 | `/chat` 回錯誤；`/recommendations` 不受影響 |
 

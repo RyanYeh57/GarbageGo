@@ -128,3 +128,115 @@ def test_hidden_and_unknown_stops_are_absent(db_session, add_stop):
     assert set(result) == {visible}
     assert estimate(db_session, suspect, T(18, 0)) is None
     assert estimate(db_session, 999999999, T(18, 0)) is None
+
+
+# --- live: today's delay (spec §4.3) ---------------------------------------------------------
+
+@pytest.fixture
+def route(add_stop):
+    """Stops A (18:40) and B (19:00) on the same truck."""
+    a = add_stop(10, dlat=0.01, slots=[(1, "general", time(18, 40), time(18, 40))])
+    b = add_stop(11, dlat=0, slots=EVENING)
+    return a, b
+
+
+def shifted(minutes, base=T(19, 0)):
+    low, high = offsets()
+    d = timedelta(minutes=minutes)
+    return base + d, base + low + d, base + high + d
+
+
+def test_live_shifts_by_todays_delay(db_session, route, add_arrival, add_ping):
+    a, b = route
+    add_arrival(a, DAY, T(18, 50), evidence_at=T(18, 52))  # 10 min late
+    add_ping(CAR, 0.005, T(18, 55))
+    e = estimate(db_session, b, T(18, 56))
+    assert e.status == EtaStatus.live
+    assert e.method == "delay_shift"
+    assert (e.eta, e.eta_low, e.eta_high) == shifted(10)
+    assert e.data_time == T(18, 55)
+    assert (e.scheduled_start, e.scheduled_end) == (T(19, 0), T(19, 0))
+
+
+def test_live_works_for_a_single_stop_request(db_session, route, add_arrival, add_ping):
+    # the delay comes from stop A even though only B is asked about
+    a, b = route
+    add_arrival(a, DAY, T(18, 50), evidence_at=T(18, 52))
+    add_ping(CAR, 0.005, T(18, 55))
+    assert set(estimate_many(db_session, [b], T(18, 56))) == {b}
+    assert estimate_many(db_session, [b], T(18, 56))[b].status == EtaStatus.live
+
+
+def test_live_needs_fresh_gps(db_session, route, add_arrival, add_ping):
+    a, b = route
+    add_arrival(a, DAY, T(18, 25), evidence_at=T(18, 30))
+    add_ping(CAR, 0.005, T(18, 30))
+    assert estimate(db_session, b, T(18, 56)).status == EtaStatus.stale
+
+
+def test_live_needs_an_arrival_today(db_session, route, add_ping):
+    _, b = route
+    add_ping(CAR, 0.005, T(18, 55))
+    assert estimate(db_session, b, T(18, 56)).status == EtaStatus.schedule_only
+
+
+def test_live_ignores_arrival_with_future_evidence(db_session, route, add_arrival, add_ping):
+    a, b = route
+    add_arrival(a, DAY, T(18, 50), evidence_at=T(18, 58))
+    add_ping(CAR, 0.005, T(18, 55))
+    assert estimate(db_session, b, T(18, 56)).status == EtaStatus.schedule_only
+
+
+def test_live_ignores_other_cars_arrivals(db_session, add_stop, add_arrival, add_ping):
+    a = add_stop(10, dlat=0.01, slots=[(1, "general", time(18, 40), time(18, 40))], car_licence="XXX-9999")
+    b = add_stop(11, dlat=0, slots=EVENING)
+    add_arrival(a, DAY, T(18, 50), car="XXX-9999")
+    add_ping(CAR, 0.005, T(18, 55))
+    assert estimate(db_session, b, T(18, 56)).status == EtaStatus.schedule_only
+
+
+def test_use_live_false(db_session, route, add_arrival, add_ping):
+    a, b = route
+    add_arrival(a, DAY, T(18, 50), evidence_at=T(18, 52))
+    add_ping(CAR, 0.005, T(18, 55))
+    e = estimate_many(db_session, [b], T(18, 56), use_live=False)[b]
+    assert e.status == EtaStatus.schedule_only
+
+
+def test_delay_uses_schedule_baseline_for_stops_without_history(db_session, route, add_arrival, add_ping):
+    a, b = route
+    for n, minute in ((1, 0), (2, 10), (3, 20)):  # B's history: 19:00 / 19:10 / 19:20
+        add_arrival(b, weeks_ago(n), T(19, minute, weeks_ago(n)))
+    add_arrival(a, DAY, T(18, 50), evidence_at=T(18, 52))  # A has no history: +10 vs its 18:40 slot
+    add_ping(CAR, 0.005, T(18, 55))
+    e = estimate(db_session, b, T(18, 56))
+    assert e.status == EtaStatus.live
+    assert (e.eta, e.eta_low, e.eta_high) == (T(19, 20), T(19, 10), T(19, 30))
+
+
+def test_live_passed_after_shifted_high(db_session, route, add_arrival, add_ping):
+    a, b = route
+    add_arrival(a, DAY, T(18, 50), evidence_at=T(18, 52))
+    _, _, high = shifted(10)
+    add_ping(CAR, 0.005, high - timedelta(minutes=1))
+    assert estimate(db_session, b, high).status == EtaStatus.live
+    add_ping(CAR, 0.005, high)
+    assert estimate(db_session, b, high + timedelta(minutes=1)).status == EtaStatus.passed
+
+
+def test_delay_is_median_of_last_three(db_session, add_stop, add_arrival, add_ping):
+    b = add_stop(11, dlat=0, slots=EVENING)
+    # delays +2, +4, +20, +6 in arrival order -> last three (+4, +20, +6) -> median +6
+    for i, (slot, arrived) in enumerate([((18, 0), (18, 2)), ((18, 10), (18, 14)),
+                                         ((18, 10), (18, 30)), ((18, 30), (18, 36))]):
+        sid = add_stop(20 + i, dlat=0.01 + i * 0.001, slots=[(1, "general", time(*slot), time(*slot))])
+        add_arrival(sid, DAY, T(*arrived))
+    add_ping(CAR, 0.005, T(18, 55))
+    assert estimate(db_session, b, T(18, 56)).eta == T(19, 6)
+
+
+def test_delay_ignores_arrivals_older_than_window(db_session, route, add_arrival, add_ping):
+    a, b = route
+    add_arrival(a, DAY, T(17, 50))  # 66 min before at
+    add_ping(CAR, 0.005, T(18, 55))
+    assert estimate(db_session, b, T(18, 56)).status == EtaStatus.schedule_only

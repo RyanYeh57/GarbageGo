@@ -1,20 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.api import fixtures
 from app.api.schemas import AtQuery, EtaEstimate, ErrorResponse, LatQuery, LonQuery, StopCandidate, StopDetail
 from app.core.clock import resolve_at
 from app.db.session import get_session
+from app.modules.eta import service as eta
 from app.modules.gis import service as gis
 
 router = APIRouter(prefix="/stops", tags=["stops"])
 
 NOT_FOUND = {404: {"model": ErrorResponse, "description": "`stop_not_found`"}}
-
-
-def _require_stop(stop_id: int) -> None:
-    if not fixtures.has_stop(stop_id):
-        raise HTTPException(status_code=404, detail="stop_not_found")
 
 
 @router.get("/nearby", response_model=list[StopCandidate])
@@ -32,6 +27,8 @@ def stop(stop_id: int, session: Session = Depends(get_session)):
 
 
 @router.get("/{stop_id}/eta", response_model=EtaEstimate, responses=NOT_FOUND)
-def stop_eta(stop_id: int, at: AtQuery = None):
-    _require_stop(stop_id)
-    return fixtures.stop_eta(stop_id, resolve_at(at))
+def stop_eta(stop_id: int, at: AtQuery = None, session: Session = Depends(get_session)):
+    estimate = eta.estimate(session, stop_id, resolve_at(at))
+    if estimate is None:
+        raise HTTPException(status_code=404, detail="stop_not_found")
+    return estimate

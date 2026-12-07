@@ -36,10 +36,6 @@ def _today_slots(stop_id: int) -> list[ScheduleSlot]:
     ]
 
 
-def has_stop(stop_id: int) -> bool:
-    return stop_id in _STOPS
-
-
 def nearby_stops() -> list[StopCandidate]:
     return [
         StopCandidate(

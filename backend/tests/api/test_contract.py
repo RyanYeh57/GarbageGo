@@ -1,3 +1,5 @@
+from datetime import time
+
 from sqlalchemy import text
 
 from app.modules.gis import valhalla
@@ -64,8 +66,9 @@ def test_walk_route_coordinates_are_lon_lat(client, monkeypatch):
     assert 119 < lon < 123 and 21 < lat < 26
 
 
-def test_stop_eta_shape(client):
-    r = client.get("/stops/1001/eta")  # still fixture data until the eta module is real
+def test_stop_eta_shape(client_with_db, add_stop):
+    sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
+    r = client_with_db.get(f"/stops/{sid}/eta")
     assert r.status_code == 200
     assert r.json()["status"] in {"live", "historical", "schedule_only", "stale", "passed", "no_data"}
     assert {"eta", "eta_low", "eta_high", "data_time", "scheduled_start", "scheduled_end", "method"} <= set(r.json())

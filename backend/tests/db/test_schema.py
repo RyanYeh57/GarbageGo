@@ -19,3 +19,9 @@ def test_stop_geom_nullable(db_session):
     db_session.execute(text("INSERT INTO collection_stops (source_index, area, village, caption, task_type, car_licence) "
                             "VALUES (0, '中區', '中華里', '中華路一段143號', '沿街', '312-UX')"))
     assert db_session.execute(text("SELECT geom IS NULL FROM collection_stops")).scalar() is True
+
+
+def test_stop_arrivals_has_evidence_at(db_engine):
+    columns = {c["name"]: c for c in inspect(db_engine).get_columns("stop_arrivals")}
+    assert "evidence_at" in columns
+    assert columns["evidence_at"]["nullable"] is False

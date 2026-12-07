@@ -4,7 +4,7 @@ import pytest
 
 from app.core.clock import TAIPEI
 from app.modules.gis.service import MAX_NEARBY, find_nearby_stops
-from tests.gis.conftest import MONDAY, USER
+from tests.conftest import MONDAY, USER
 
 CHRISTMAS = datetime(2026, 12, 25, 18, 0, tzinfo=TAIPEI)  # national holiday, a Friday
 

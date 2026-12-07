@@ -42,6 +42,18 @@ class Settings:
                                           (9, 25), (9, 28), (10, 10), (12, 25)]
         )
     )
+    # ETA (docs/specs/2026-12-07-eta-design.md). Tune on the development period only (DESIGN.md §8.1).
+    arrival_radius_m: float = 100  # stop-to-GPS-segment distance that counts as an arrival
+    arrival_window_before_min: int = 60  # GPS searched from slot start - 60 min ...
+    arrival_window_after_min: int = 90  # ... to slot end + 90 min
+    max_ping_gap_min: int = 15  # pings further apart are not linked into a segment
+    live_gps_max_age_min: int = 15  # newer GPS -> live, older -> stale
+    history_min_records: int = 3
+    history_weeks: int = 8
+    schedule_offset_low_min: int = -13  # P10 of (arrival - slot start), development period
+    schedule_offset_high_min: int = 25  # P90 of (arrival - slot start), development period
+    delay_max_records: int = 3  # today's arrivals used for the delay median
+    delay_window_min: int = 60  # ... and only those within the last 60 min
 
 
 @lru_cache

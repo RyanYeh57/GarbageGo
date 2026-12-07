@@ -78,3 +78,5 @@ class StopArrival(Base):
     service_date: Mapped[date] = mapped_column(Date)
     arrived_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     method: Mapped[str] = mapped_column(Text)
+    # Time of the GPS ping that proved the arrival; estimates at `at` may only use rows with evidence_at <= at.
+    evidence_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

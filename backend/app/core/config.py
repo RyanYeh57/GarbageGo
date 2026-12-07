@@ -1,6 +1,7 @@
 """Settings read from environment variables, falling back to the repo-root .env file."""
 import os
 from dataclasses import dataclass, field
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -30,6 +31,14 @@ class Settings:
     # d1..d7 = Monday..Sunday (docs/research/opendata-api-check.md §10).
     schedule_day_index_to_iso_weekday: dict[int, int] = field(
         default_factory=lambda: {i: i for i in range(1, 8)}
+    )
+    # No street collection on national holidays; 84004 has no holiday timetable
+    # (backend-architecture.md §1). 2026 list from the EPB notice; add 2027 when announced.
+    national_holidays: frozenset[date] = field(
+        default_factory=lambda: frozenset(
+            date(2026, m, d) for m, d in [(1, 1), (2, 17), (2, 19), (2, 28), (4, 4), (5, 1), (6, 19),
+                                          (9, 25), (9, 28), (10, 10), (12, 25)]
+        )
     )
 
 

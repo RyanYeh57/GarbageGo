@@ -365,7 +365,7 @@ Update documentation and implementation status
 | Data Ingestion：歷史 GPS | Verified | 1,710,839 筆，2026-10-05～2026-11-19（2026-11-24 實跑，見 `docs/research/opendata-api-check.md` §3）。即時收集 worker 為 Planned（第 3 週） |
 | `d1`～`d7` 星期對應 | Verified（部分推論） | = 星期一～日（GPS 驗證，見 `opendata-api-check.md` §10.1）。`d2`、`d4`、`d5`、`d6` 有直接證據；`d1` 證據弱；`d3`、`d7` 無法直接驗證，是推論 |
 | Deploy Host + Tunnel | Implemented / Unverified | `docker-compose.yml` 的 `tunnel` 服務（Quick Tunnel，`--profile tunnel`）。2026-11-25 在試用主機測通 `https` `/health`（電腦端＋手機行動網路）；重開機測試與備份要等正式部署主機（試用主機設定不能改）。操作見 `docs/architecture/deploy-host.md` |
-| GIS Engine | Planned | 尚未實作 |
+| GIS Engine | Implemented / Verified（部分） | `GET /stops/nearby` 換成真資料（`backend/app/modules/gis/service.py`）：PostGIS 直線距離、最多 50 點、不回 `suspect`、TGOS 座標當 `approx_nearby_number`、國定假日不標時段（2026-12-07 pytest 與本機 2 萬點實測）。步行時間、`/stops/{id}`、`/routes/walk` 為 Planned |
 | ETA Engine | Planned | 尚未選型或訓練 |
 | Recommendation Engine | Planned | 僅有概念性規則 |
 | LLM Agent | Planned | 尚未實作 |
@@ -382,3 +382,4 @@ Update documentation and implementation status
 | v0.3 | 2026-11-24 | 第 1 週 Task 3～6 完成：資料表、84004 與座標匯入、歷史 GPS 匯入、`d1`～`d7` = 星期一～日（§13） |
 | v0.4 | 2026-11-24 | 新增 GPS 資料切分規則（§8.1）：2026-11-07 以後只當測試段 |
 | v0.5 | 2026-11-24 | ETA 估計順序改成「即時 GPS → 歷史到達時間 → 表定時間」；API 新增 `status = historical`、`risks` 新增 `historical_only`（`docs/architecture/backend-architecture.md` §4） |
+| v0.6 | 2026-12-07 | `GET /stops/nearby` 換成真資料；架構師決定：`suspect` 點不回傳、TGOS 座標當 `approx_nearby_number`、一次最多 50 點（`docs/architecture/api-reference.md` §2.2、§4） |

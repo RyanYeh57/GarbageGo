@@ -1,5 +1,11 @@
-def test_nearby_returns_candidates(client):
-    r = client.get("/stops/nearby", params={"lat": 24.1477, "lon": 120.6736})
+from sqlalchemy import text
+
+
+def test_nearby_returns_candidates(client_with_db, db_session):
+    db_session.execute(text(
+        "INSERT INTO collection_stops (source_index, area, village, caption, task_type, geom, geocode_level) "
+        "VALUES (1, '西區', '測試里', '測試路1號', 'general', ST_SetSRID(ST_MakePoint(120.6736, 24.148), 4326), 'exact')"))
+    r = client_with_db.get("/stops/nearby", params={"lat": 24.1477, "lon": 120.6736})
     assert r.status_code == 200
     assert {"id", "address", "lat", "lon", "geocode_level", "today_slots", "distance_m"} <= set(r.json()[0])
 
@@ -53,8 +59,7 @@ def test_walk_route_coordinates_are_lon_lat(client):
 
 
 def test_stop_eta_shape(client):
-    stop_id = client.get("/stops/nearby", params={"lat": 24.1477, "lon": 120.6736}).json()[0]["id"]
-    r = client.get(f"/stops/{stop_id}/eta")
+    r = client.get("/stops/1001/eta")  # still fixture data until the eta module is real
     assert r.status_code == 200
     assert r.json()["status"] in {"live", "historical", "schedule_only", "stale", "passed", "no_data"}
     assert {"eta", "eta_low", "eta_high", "data_time", "scheduled_start", "scheduled_end", "method"} <= set(r.json())

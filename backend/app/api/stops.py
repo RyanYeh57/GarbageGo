@@ -1,8 +1,11 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 
 from app.api import fixtures
 from app.api.schemas import AtQuery, EtaEstimate, ErrorResponse, LatQuery, LonQuery, StopCandidate, StopDetail
 from app.core.clock import resolve_at
+from app.db.session import get_session
+from app.modules.gis import service as gis
 
 router = APIRouter(prefix="/stops", tags=["stops"])
 
@@ -15,8 +18,9 @@ def _require_stop(stop_id: int) -> None:
 
 
 @router.get("/nearby", response_model=list[StopCandidate])
-def nearby(lat: LatQuery, lon: LonQuery, radius: int = Query(500, ge=100, le=2000), at: AtQuery = None):
-    return fixtures.nearby_stops()
+def nearby(lat: LatQuery, lon: LonQuery, radius: int = Query(500, ge=100, le=2000), at: AtQuery = None,
+           session: Session = Depends(get_session)):
+    return gis.find_nearby_stops(session, lat=lat, lon=lon, radius_m=radius, at=resolve_at(at))
 
 
 @router.get("/{stop_id}", response_model=StopDetail, responses=NOT_FOUND)

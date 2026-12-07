@@ -37,7 +37,7 @@
 
 | 編號 | 工作 | 誰 |
 |---|---|---|
-| C1 | `GET /stops/nearby` 改用真資料 | |
+| C1 | `GET /stops/nearby` 改用真資料 | ✅ 完成（2026-12-07，架構師） |
 | C2 | `GET /stops/{id}` 改用真資料 | |
 | C3 | 算步行時間（Valhalla；Valhalla 掛了就用直線粗估） | |
 | C4 | `GET /routes/walk` 步行路線 | |

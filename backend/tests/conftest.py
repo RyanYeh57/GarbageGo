@@ -84,6 +84,19 @@ def add_stop(db_session):
 
 
 @pytest.fixture
+def add_arrival(db_session):
+    def _add(stop_id, service_date, arrived_at, evidence_at=None, car="KED-0001"):
+        """Insert one stop_arrivals row; evidence_at defaults to arrived_at."""
+        db_session.execute(
+            text("INSERT INTO stop_arrivals (stop_id, car, service_date, arrived_at, method, evidence_at) "
+                 "VALUES (:sid, :car, :d, :a, 'interpolated', :e)"),
+            {"sid": stop_id, "car": car, "d": service_date, "a": arrived_at, "e": evidence_at or arrived_at},
+        )
+
+    return _add
+
+
+@pytest.fixture
 def add_ping(db_session):
     def _add(car, dlat, at, dlon=0.0):
         """Insert one historical GPS ping dlat/dlon degrees from USER at time `at`."""

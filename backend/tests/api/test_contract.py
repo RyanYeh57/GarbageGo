@@ -1,5 +1,7 @@
 from sqlalchemy import text
 
+from app.modules.gis import valhalla
+
 
 def test_nearby_returns_candidates(client_with_db, db_session):
     db_session.execute(text(
@@ -52,7 +54,11 @@ def test_unknown_stop_404(client_with_db):
     assert r.json()["error"]["code"] == "stop_not_found"
 
 
-def test_walk_route_coordinates_are_lon_lat(client):
+def test_walk_route_coordinates_are_lon_lat(client, monkeypatch):
+    def offline(a, b, client=None):
+        raise valhalla.ValhallaError("no network in tests")
+
+    monkeypatch.setattr(valhalla, "route", offline)
     r = client.get("/routes/walk", params={"from_lat": 24.1477, "from_lon": 120.6736, "to_lat": 24.15, "to_lon": 120.68})
     lon, lat = r.json()["coordinates"][0]
     assert 119 < lon < 123 and 21 < lat < 26

@@ -40,7 +40,7 @@
 | C1 | `GET /stops/nearby` 改用真資料 | ✅ 完成（2026-12-07，架構師） |
 | C2 | `GET /stops/{id}` 改用真資料 | ✅ 完成（2026-12-07，架構師） |
 | C3 | 算步行時間（Valhalla；Valhalla 掛了就用直線粗估） | |
-| C4 | `GET /routes/walk` 步行路線 | |
+| C4 | `GET /routes/walk` 步行路線 | ✅ 完成（2026-12-07，架構師） |
 | C5 | 實測 Valhalla 一次算 5–10 個點 | |
 
 ## D. GPS 與 ETA

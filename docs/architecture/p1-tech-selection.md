@@ -67,7 +67,7 @@
 
 **D1 選 A 時，Android 端要注意：**
 
-- 後端直接回傳解碼後的路線座標，App 用 `maplibre-compose` 的 `LineLayer` 畫線。Valhalla 的 encoded polyline 精度是 6（不是 Google 的 5），後端解碼要用 1e6（**未查官方文件，W3 實測確認**）。
+- 後端直接回傳解碼後的路線座標，App 用 `maplibre-compose` 的 `LineLayer` 畫線。Valhalla 的 encoded polyline 精度是 6（不是 Google 的 5），後端解碼要用 1e6（✅ **2026-12-07 實測確認**：解碼後第一個點就是起點，見 `backend/app/modules/gis/valhalla.py`）。
 - EMAP 圖磚是 256 px，`rememberRasterTileSource` 預設 `tileSize = 512`，要改成 256（**推論，未實測**）。
 - Android 9 以上預設擋 `http://`。開發時後端若用 http，用 `network_security_config.xml` 只對開發網域開放，不要全域開。圖磚一律用 `https://`。
 - 地圖畫面要顯示底圖與 OSM 的出處標示。

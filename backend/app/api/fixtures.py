@@ -15,7 +15,6 @@ from app.api.schemas import (
     ScheduleSlot,
     StopCandidate,
     WalkEstimate,
-    WalkRoute,
     WasteKind,
 )
 
@@ -98,14 +97,6 @@ def recommendation(at: datetime) -> RecommendationResponse:
         reason=FAKE_NOTE + "備案：只有表定時間，沒有即時 GPS。",
     )
     return RecommendationResponse(at=at, primary=primary, alternatives=[backup])
-
-
-def walk_route(from_lat: float, from_lon: float, to_lat: float, to_lon: float) -> WalkRoute:
-    mid = ((from_lon + to_lon) / 2, (from_lat + to_lat) / 2)
-    return WalkRoute(
-        duration_s=300, distance_m=350, method="fallback",
-        coordinates=[(from_lon, from_lat), mid, (to_lon, to_lat)],
-    )
 
 
 def chat(at: datetime) -> ChatResponse:

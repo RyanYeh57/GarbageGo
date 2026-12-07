@@ -1,11 +1,13 @@
-"""GIS module: nearby stops and stop details (walk times come later). Other modules call this file only."""
+"""GIS module: nearby stops, stop details and walking routes. Other modules call this file only."""
+import math
 from datetime import datetime
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.schemas import GeocodeLevel, ScheduleSlot, StopCandidate, StopDetail, WasteKind, WeeklySlot
+from app.api.schemas import GeocodeLevel, ScheduleSlot, StopCandidate, StopDetail, WalkRoute, WasteKind, WeeklySlot
 from app.core.config import get_settings
+from app.modules.gis import valhalla
 
 # DB geocode_level -> API value (architect decision 2026-12-07, api-reference.md §4 gaps 1-3):
 # stops without coordinates or with `suspect` ones are hidden; TGOS coordinates are reported as approximate.
@@ -71,3 +73,27 @@ def get_stop_detail(session: Session, stop_id: int) -> StopDetail | None:
     weekly.sort(key=lambda w: (w.weekday, w.start, w.kind.value))
     # 6 stops have no plate in 84004; "" instead of null keeps the contract (architect decision 2026-12-07).
     return StopDetail(**_base_fields(r), car_licence=r.car_licence or "", weekly=weekly)
+
+
+# Straight-line fallback when Valhalla fails (backend-architecture.md §7).
+DETOUR_FACTOR = 1.3
+WALK_SPEED_MPS = 1.2
+EARTH_RADIUS_M = 6_371_008.8
+
+
+def _straight_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle (haversine) distance in metres."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(a))
+
+
+def walk_route(from_lat: float, from_lon: float, to_lat: float, to_lon: float) -> WalkRoute:
+    """Walking route from Valhalla; a straight line marked `fallback` when Valhalla fails."""
+    try:
+        duration_s, distance_m, coords = valhalla.route((from_lat, from_lon), (to_lat, to_lon))
+        return WalkRoute(duration_s=duration_s, distance_m=distance_m, method="valhalla", coordinates=coords)
+    except valhalla.ValhallaError:
+        walk_m = _straight_m(from_lat, from_lon, to_lat, to_lon) * DETOUR_FACTOR
+        return WalkRoute(duration_s=round(walk_m / WALK_SPEED_MPS), distance_m=round(walk_m), method="fallback",
+                         coordinates=[(from_lon, from_lat), (to_lon, to_lat)])

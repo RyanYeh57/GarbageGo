@@ -50,8 +50,9 @@ class Settings:
     live_gps_max_age_min: int = 15  # newer GPS -> live, older -> stale
     history_min_records: int = 3
     history_weeks: int = 8
-    schedule_offset_low_min: int = -13  # P10 of (arrival - slot start), development period
-    schedule_offset_high_min: int = 25  # P90 of (arrival - slot start), development period
+    # Development-period calibration (docs/research/eta-arrivals.md, 2026-12-07, 240,107 arrivals at 100 m).
+    schedule_offset_low_min: int = -16  # P10 of (arrival - slot start)
+    schedule_offset_high_min: int = 23  # P90 of (arrival - slot end)
     delay_max_records: int = 3  # today's arrivals used for the delay median
     delay_window_min: int = 60  # ... and only those within the last 60 min
 

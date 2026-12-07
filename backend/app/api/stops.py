@@ -24,9 +24,11 @@ def nearby(lat: LatQuery, lon: LonQuery, radius: int = Query(500, ge=100, le=200
 
 
 @router.get("/{stop_id}", response_model=StopDetail, responses=NOT_FOUND)
-def stop(stop_id: int):
-    _require_stop(stop_id)
-    return fixtures.stop_detail(stop_id)
+def stop(stop_id: int, session: Session = Depends(get_session)):
+    detail = gis.get_stop_detail(session, stop_id)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="stop_not_found")
+    return detail
 
 
 @router.get("/{stop_id}/eta", response_model=EtaEstimate, responses=NOT_FOUND)

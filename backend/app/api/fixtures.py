@@ -14,11 +14,9 @@ from app.api.schemas import (
     RecommendationResponse,
     ScheduleSlot,
     StopCandidate,
-    StopDetail,
     WalkEstimate,
     WalkRoute,
     WasteKind,
-    WeeklySlot,
 )
 
 FAKE_NOTE = "[假資料] "
@@ -58,14 +56,6 @@ def nearby_stops() -> list[StopCandidate]:
         )
         for n, (stop_id, (lat, lon, level, _, distance, _)) in enumerate(_STOPS.items(), start=1)
     ]
-
-
-def stop_detail(stop_id: int) -> StopDetail:
-    stop = next(s for s in nearby_stops() if s.id == stop_id)
-    start, end = _STOPS[stop_id][3]
-    weekly = [WeeklySlot(weekday=d, kind=WasteKind.general, start=start, end=end) for d in (1, 2, 4, 5, 6)]
-    weekly += [WeeklySlot(weekday=d, kind=WasteKind.recycle, start=start, end=end) for d in (1, 5)]
-    return StopDetail(**stop.model_dump(exclude={"today_slots", "distance_m"}), car_licence="TEST-0001", weekly=weekly)
 
 
 def stop_eta(stop_id: int, at: datetime) -> EtaEstimate:

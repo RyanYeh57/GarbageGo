@@ -46,8 +46,8 @@ def test_validation_message_does_not_echo_location(client):
     assert "999.123456" not in r.json()["error"]["message"]
 
 
-def test_unknown_stop_404(client):
-    r = client.get("/stops/999999999")
+def test_unknown_stop_404(client_with_db):
+    r = client_with_db.get("/stops/999999999")
     assert r.status_code == 404
     assert r.json()["error"]["code"] == "stop_not_found"
 

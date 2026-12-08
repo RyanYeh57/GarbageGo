@@ -55,6 +55,9 @@ class Settings:
     schedule_offset_high_min: int = 23  # P90 of (arrival - slot end)
     delay_max_records: int = 3  # today's arrivals used for the delay median
     delay_window_min: int = 60  # ... and only those within the last 60 min
+    # Recommendation (docs/specs/2026-12-08-recommendation-design.md).
+    recommend_buffer_s: int = 180  # safety buffer in slack (§5); architect may tune
+    recommend_max_walk_targets: int = 10  # nearest open stops sent to the Valhalla matrix (§4)
 
 
 @lru_cache

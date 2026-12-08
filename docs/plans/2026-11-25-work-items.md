@@ -39,9 +39,9 @@
 |---|---|---|
 | C1 | `GET /stops/nearby` 改用真資料 | ✅ 完成（2026-12-07，架構師） |
 | C2 | `GET /stops/{id}` 改用真資料 | ✅ 完成（2026-12-07，架構師） |
-| C3 | 算步行時間（Valhalla；Valhalla 掛了就用直線粗估） | |
+| C3 | 算步行時間（Valhalla；Valhalla 掛了就用直線粗估） | ✅ 完成（2026-12-08，架構師，`gis.walk_times`） |
 | C4 | `GET /routes/walk` 步行路線 | ✅ 完成（2026-12-07，架構師） |
-| C5 | 實測 Valhalla 一次算 5–10 個點 | |
+| C5 | 實測 Valhalla 一次算 5–10 個點 | ✅ 完成（2026-12-08，架構師：公用伺服器 `/sources_to_targets` 可用，3 點 0.76 秒；整個推薦 1.74 秒） |
 
 ## D. GPS 與 ETA
 
@@ -56,7 +56,7 @@
 
 | 編號 | 工作 | 誰 |
 |---|---|---|
-| E1 | `POST /recommendations` 真的推薦邏輯 + 測試 | |
+| E1 | `POST /recommendations` 真的推薦邏輯 + 測試 | ✅ 完成（2026-12-08，架構師）；趕上率評估還沒做 |
 | E2 | 申請 Claude API Key，把 Key 的名稱寫進 `.env.example`（不放真的 Key） | |
 | E3 | `POST /chat`：讓 Claude 呼叫我們的工具 | |
 | E4 | 整合、文件、Demo 腳本 | |

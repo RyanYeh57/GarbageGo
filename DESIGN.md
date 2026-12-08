@@ -67,7 +67,7 @@ GarbageGo 預計整合垃圾車動態資料、收運點資料、GIS 空間分析
 | FR-04 | 清運路線、時段與車輛資料整合 | Planned |
 | FR-05 | 垃圾車到點 ETA 估計 | Planned |
 | FR-06 | 使用者步行時間估計 | Planned |
-| FR-07 | 候選點可行性評分與推薦 | Planned |
+| FR-07 | 候選點可行性評分與推薦 | Implemented / Verified（部分） |
 | FR-08 | 替代收運點搜尋 | Planned |
 | FR-09 | 地圖與文字結果呈現 | Planned |
 | FR-10 | 資料更新時間與不確定性提示 | Planned |
@@ -112,7 +112,7 @@ flowchart TD
 | Data Acquisition | 串接、驗證、標準化外部資料 | 記錄來源、時間戳與失敗原因 | Planned |
 | GIS Engine | 收運點搜尋、空間關係與路徑分析 | 步行路徑應使用適當路網而非僅直線距離 | Planned |
 | ETA Engine | 估計車輛到達指定收運點的時間 | 模型依資料品質選型；需提供不確定性 | Planned |
-| Recommendation Engine | 計算可行性、排序、備案 | 不只依最近距離排序 | Planned |
+| Recommendation Engine | 計算可行性、排序、備案 | 不只依最近距離排序 | Implemented / Verified（部分） |
 | Domain Knowledge / RAG | 檢索清運規則、例外與來源 | RAG 不取代 ETA 預測模型 | Planned |
 | User Interface | 文字對話、地圖、風險提示 | Android App（Jetpack Compose + MVVM），地圖用 MapLibre | Planned |
 
@@ -232,6 +232,7 @@ RAG 的任務是**檢索與引用規則**，不是取代 GIS 路徑計算或 ETA
 | Evaluation Target | Candidate Metrics | Comparison / Method |
 |---|---|---|
 | ETA Accuracy | MAE、RMSE、誤差分布 | Schedule / Historical / 今天遲到修正（`docs/research/eta-evaluation.md`） |
+| v0.11 | 2026-12-08 | `POST /recommendations` 換成真資料；新增 `gis.walk_times`（Valhalla `/sources_to_targets`，一次算多點）（`docs/specs/2026-12-08-recommendation-design.md`） |
 | Recommendation Feasibility | 趕上率、誤判率、備案有效率 | 最近點策略 vs 時間可行性策略 |
 | GIS & Walking | 路線合理性、步行時間誤差 | 路網估計與實際／可信參考資料比較 |
 | System Reliability | API 失敗處理、資料過期識別、回應時間 | 測試情境與故障注入 |
@@ -369,7 +370,7 @@ Update documentation and implementation status
 | Deploy Host + Tunnel | Implemented / Unverified | `docker-compose.yml` 的 `tunnel` 服務（Quick Tunnel，`--profile tunnel`）。2026-11-25 在試用主機測通 `https` `/health`（電腦端＋手機行動網路）；重開機測試與備份要等正式部署主機（試用主機設定不能改）。操作見 `docs/architecture/deploy-host.md` |
 | GIS Engine | Implemented / Verified（部分） | `GET /stops/nearby` 換成真資料（`backend/app/modules/gis/service.py`）：PostGIS 直線距離、最多 50 點、不回 `suspect`、TGOS 座標當 `approx_nearby_number`、國定假日不標時段（2026-12-07 pytest 與本機 2 萬點實測）。`GET /stops/{id}` 也換成真資料：沒座標或 `suspect` 回 404、沒車牌回 `""`（2026-12-07 pytest 與本機實測）。`GET /routes/walk` 接 Valhalla，失敗或超過 5 秒改直線粗估 `fallback`（2026-12-07 pytest 與真 Valhalla 實測）。多點步行時間 `walk_times`（matrix）為 Planned |
 | ETA Engine | Implemented / Verified | `backend/app/modules/eta/`：GPS 內插判斷到點（本機回補 357,819 筆）、表定／歷史平均／今天遲到修正、狀態判斷；`GET /stops/{id}/eta` 換成真資料（2026-12-07 pytest 與本機實測）。測試段評分（2026-12-08 修正評分方法後）：**表定法最準**（MAE 8.7～9.5 分），歷史與遲到修正沒有更準；**到點前 10 分鐘問有 22.5% 會被誤判「已經過了」**（車更早就進過 100 m 內），是下一個要解決的問題，見 `docs/research/eta-evaluation.md`。即時 GPS 收集 worker 仍是 Planned |
-| Recommendation Engine | Planned | 僅有概念性規則 |
+| Recommendation Engine | Implemented / Verified（部分） | `POST /recommendations` 換成真資料（`backend/app/modules/recommendation/service.py`）：附近點 → ETA → Valhalla 一次算最近 10 點的步行（失敗改直線）→ slack = `eta_low` − 步行 − 3 分 → 可行的點依步行短、資料新排序，1 個主推薦 + 最多 2 個備案；全部不可行回 `message`（2026-12-08 pytest 171 passed；本機開發 DB + 公用 Valhalla 手動打一次，1.74 秒）。趕上率未評估 |
 | LLM Agent | Planned | 尚未實作 |
 | RAG | Planned / Optional | 依實際需求確認 |
 | UI / Map | Planned | 尚未實作 |

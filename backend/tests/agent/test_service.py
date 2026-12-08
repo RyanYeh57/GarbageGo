@@ -1,0 +1,102 @@
+import json
+import logging
+from datetime import time
+
+import pytest
+
+from app.modules.agent.service import ChatUnavailable, chat
+from app.modules.gis import valhalla
+from tests.agent.fakes import FakeClient, connection_error, resp, text, thinking, tool_use
+from tests.conftest import MONDAY, USER
+
+EVENING = [(1, "general", time(19, 0), time(19, 0))]  # Monday 19:00
+
+
+@pytest.fixture
+def matrix(monkeypatch):
+    monkeypatch.setattr(valhalla, "matrix", lambda o, t, client=None: [(120, 100)] * len(t))
+
+
+def test_chat_direct_answer(db_session):
+    c = FakeClient([resp([thinking(), text("好的")], "end_turn")])
+    r = chat(db_session, c, "你好", *USER, MONDAY)
+    assert r.reply == "好的" and r.tool_results == [] and r.at == MONDAY
+    kw = c.calls[0]
+    assert kw["model"] == "claude-haiku-5-5" and kw["output_config"] == {"effort": "low"}
+    assert "thinking" not in kw and "temperature" not in kw
+    assert "2026-12-07 18:00" in str(kw["messages"][0]["content"])
+
+
+def test_chat_runs_tool_and_returns_results(db_session, add_stop, matrix):
+    sid = add_stop(1, slots=EVENING)
+    first = resp([thinking(), tool_use("t1", "recommend_stops", {})], "tool_use")
+    c = FakeClient([first, resp([text("去測試路1號")], "end_turn")])
+    r = chat(db_session, c, "去哪倒", *USER, MONDAY)
+    assert r.reply == "去測試路1號"
+    assert r.tool_results[0]["tool"] == "recommend_stops" and r.tool_results[0]["input"] == {}
+    assert r.tool_results[0]["result"]["primary"]["stop"]["id"] == sid
+    assert "lat" in r.tool_results[0]["result"]["primary"]["stop"]  # App keeps coordinates
+    second = c.calls[1]["messages"]
+    assert second[1] == {"role": "assistant", "content": first.content}  # thinking passed back as-is
+    assert second[2]["role"] == "user" and second[2]["content"][0]["tool_use_id"] == "t1"
+
+
+def test_chat_runs_parallel_tools_in_one_message(db_session, add_stop, matrix):
+    add_stop(1, slots=EVENING)
+    both = resp([tool_use("a", "recommend_stops", {}), tool_use("b", "nearby_stops", {})], "tool_use")
+    c = FakeClient([both, resp([text("ok")], "end_turn")])
+    r = chat(db_session, c, "q", *USER, MONDAY)
+    assert [b["tool_use_id"] for b in c.calls[1]["messages"][2]["content"]] == ["a", "b"]
+    assert [t["tool"] for t in r.tool_results] == ["recommend_stops", "nearby_stops"]
+
+
+def test_chat_sends_no_coordinates(db_session, add_stop, matrix):
+    add_stop(1, slots=EVENING)
+    c = FakeClient([resp([tool_use("t1", "nearby_stops", {})], "tool_use"), resp([text("ok")], "end_turn")])
+    chat(db_session, c, "附近有什麼", *USER, MONDAY)
+    sent = json.dumps([k["messages"] for k in c.calls], ensure_ascii=False, default=str)
+    assert '"lat"' not in sent and '"lon"' not in sent
+    assert str(USER[0]) not in sent and str(USER[1]) not in sent
+    assert "測試路1號" in sent  # the stop itself did reach Claude
+
+
+def test_chat_tool_error_goes_back_to_claude(db_session):
+    c = FakeClient([resp([tool_use("t1", "recommend_stops", {"deadline": "七點"})], "tool_use"),
+                    resp([text("請用 HH:MM")], "end_turn")])
+    r = chat(db_session, c, "七點前", *USER, MONDAY)
+    block = c.calls[1]["messages"][2]["content"][0]
+    assert block["is_error"] is True and "HH:MM" in block["content"]
+    assert r.tool_results == [{"tool": "recommend_stops", "input": {"deadline": "七點"}, "error": block["content"]}]
+
+
+def test_chat_forces_answer_after_max_rounds(db_session, add_stop, matrix):
+    loop = [resp([tool_use(f"t{i}", "nearby_stops", {})], "tool_use") for i in range(3)]
+    c = FakeClient(loop + [resp([text("最後回答")], "end_turn")])
+    r = chat(db_session, c, "q", *USER, MONDAY)
+    assert r.reply == "最後回答" and len(c.calls) == 4 and len(r.tool_results) == 3
+    assert [k["tool_choice"] for k in c.calls] == [{"type": "auto"}] * 3 + [{"type": "none"}]
+
+
+def test_chat_refusal_returns_fixed_reply(db_session):
+    c = FakeClient([resp([], "refusal")])
+    assert chat(db_session, c, "q", *USER, MONDAY).reply == "這個問題我沒辦法回答。"
+
+
+def test_chat_api_error_is_unavailable(db_session):
+    with pytest.raises(ChatUnavailable):
+        chat(db_session, FakeClient([connection_error()]), "q", *USER, MONDAY)
+
+
+def test_chat_empty_text_is_unavailable(db_session):
+    with pytest.raises(ChatUnavailable):
+        chat(db_session, FakeClient([resp([thinking()], "max_tokens")]), "q", *USER, MONDAY)
+
+
+def test_chat_log_has_counts_but_no_question_or_location(db_session, add_stop, matrix, caplog):
+    add_stop(1, slots=EVENING)
+    c = FakeClient([resp([tool_use("t1", "recommend_stops", {})], "tool_use"), resp([text("答案內容")], "end_turn")])
+    with caplog.at_level(logging.INFO, logger="garbagego.chat"):
+        chat(db_session, c, "我家在秘密路3號", *USER, MONDAY)
+    log = caplog.text
+    assert "calls=2" in log and "recommend_stops" in log
+    assert "秘密路" not in log and "答案內容" not in log and str(USER[0]) not in log

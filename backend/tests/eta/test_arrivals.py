@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import text
 
 from app.core.clock import TAIPEI
-from app.modules.eta.arrivals import detect_arrivals
+from app.modules.eta.arrivals import detect_arrivals, detect_as_of
 
 MON = date(2026, 10, 5)  # Monday -> day_index 1
 TUE = date(2026, 10, 6)
@@ -120,3 +120,27 @@ def test_radius_param(db_session, stop, add_ping):
     add_ping(CAR, 0.0012, T(19, 0))  # ~133 m
     assert detect_arrivals(db_session, MON, MON, write=False) == 0
     assert detect_arrivals(db_session, MON, MON, radius_m=150, write=False) == 1
+
+
+# --- detect_as_of: what a live worker would have recorded by `at` ----------------------------
+
+def test_detect_as_of_ignores_later_pings(db_session, stop, add_ping):
+    add_ping(CAR, 0.0007, T(19, 0))  # ~78 m, first pass
+    add_ping(CAR, 0, T(19, 30))  # closer pass later
+    detect_arrivals(db_session, MON, MON)
+    [full_day] = arrival_rows(db_session)
+    assert full_day.arrived_at == T(19, 30)
+    [row] = detect_as_of(db_session, MON, T(19, 10), [stop], [])
+    assert (row.stop_id, row.arrived_at, row.evidence_at) == (stop, T(19, 0), T(19, 0))
+    assert detect_as_of(db_session, MON, T(18, 50), [stop], []) == []
+
+
+def test_detect_as_of_scopes_to_stops_and_cars(db_session, add_stop, add_ping):
+    a = add_stop(1, dlat=0, slots=EVENING)
+    b = add_stop(2, dlat=0.01, slots=EVENING, car_licence="KED-0002")
+    add_ping(CAR, 0, T(19, 0))
+    add_ping("KED-0002", 0.01, T(19, 0))
+    assert [r.stop_id for r in detect_as_of(db_session, MON, T(20, 0), [a], [])] == [a]
+    assert [r.stop_id for r in detect_as_of(db_session, MON, T(20, 0), [], ["KED-0002"])] == [b]
+    [row] = detect_as_of(db_session, MON, T(20, 0), [], ["KED-0002"])
+    assert (row.car, row.start_time, row.end_time) == ("KED-0002", time(19, 0), time(19, 0))

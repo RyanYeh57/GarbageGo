@@ -3,9 +3,12 @@
 Answers: arrivals detected on service dates >= 2026-11-07. Each is asked 10, 30 and 60 minutes before
 it happened (rounded down to the minute so questions at the same minute share one query), with three
 configurations. History is cut at 2026-11-07, so nothing from the test period feeds the baselines.
+The answer is the day's closest pass (the backfill), but each question re-detects today's arrivals from
+GPS observed up to the question time, as a live worker would: an earlier in-radius pass counts as passed.
 
 CLI (HOST_DATABASE_URL, read-only):
-    python -m app.modules.eta.evaluate [--sample N] [--seed 42] [--out PATH]
+    python -m app.modules.eta.evaluate [--sample N] [--seed 42] [--workers 8] [--out PATH] [--charts DIR]
+--workers splits the questions by service date over that many processes (same answers, same scores).
 """
 import argparse
 import math
@@ -13,14 +16,17 @@ import random
 import sys
 import time as clock
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import NamedTuple
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.schemas import EtaEstimate, EtaStatus
+from app.modules.eta.charts import by_lead_svg, error_cdf_svg
 from app.modules.eta.service import estimate_many
 
 TEST_START = date(2026, 11, 7)
@@ -57,6 +63,15 @@ def score(pairs: list[tuple[datetime, EtaEstimate]]) -> Score:
                  math.sqrt(sum(x * x for x in errors) / n), inside / n)
 
 
+class Answer(NamedTuple):
+    stop_id: int
+    arrived_at: datetime
+    service_date: date
+
+
+Replies = dict[tuple[str, int], list[EtaEstimate]]  # (config, lead) -> one reply per answer, in answer order
+
+
 @dataclass
 class Result:
     questions: int
@@ -64,35 +79,88 @@ class Result:
     scores: dict[tuple[str, int], Score] = field(default_factory=dict)
     common: dict[tuple[str, int], Score] = field(default_factory=dict)
     statuses: dict[tuple[str, int], Counter] = field(default_factory=dict)
+    errors: dict[tuple[str, int], list[float]] = field(default_factory=dict)  # eta - actual (min), common subset
 
 
 def _answered(e: EtaEstimate) -> bool:
     return e.status != EtaStatus.passed and e.eta is not None
 
 
-def evaluate(session: Session, sample: int | None = None, seed: int = 42) -> Result:
-    answers = session.execute(ANSWERS_SQL, {"start": TEST_START}).all()
+def load_answers(session: Session, sample: int | None = None, seed: int = 42) -> list[Answer]:
+    answers = [Answer(*r) for r in session.execute(ANSWERS_SQL, {"start": TEST_START})]
     if sample is not None and sample < len(answers):
         answers = random.Random(seed).sample(answers, sample)
-    result = Result(len(answers), dict(sorted(Counter(a.service_date for a in answers).items())))
+    return answers
 
+
+def ask(session: Session, answers: list[Answer]) -> Replies:
+    """Ask every question; questions at the same minute share one estimate_many call per config."""
+    replies: Replies = {}
     for lead in LEADS_MIN:
-        by_minute: dict[datetime, list] = defaultdict(list)
-        for a in answers:
-            by_minute[(a.arrived_at - timedelta(minutes=lead)).replace(second=0, microsecond=0)].append(a)
-        replies: dict[str, list[tuple[datetime, EtaEstimate]]] = {name: [] for name in CONFIGS}
-        for at, group in by_minute.items():
-            for name, (use_history, use_live) in CONFIGS.items():
-                got = estimate_many(session, [a.stop_id for a in group], at, history_before=TEST_START,
-                                    use_history=use_history, use_live=use_live)
-                replies[name].extend((a.arrived_at, got[a.stop_id]) for a in group)
-        # Same question order in every configuration, so index i is the same question.
-        common = [i for i in range(len(answers)) if all(_answered(replies[n][i][1]) for n in CONFIGS)]
-        for name, pairs in replies.items():
+        by_minute: dict[datetime, list[int]] = defaultdict(list)
+        for i, a in enumerate(answers):
+            by_minute[(a.arrived_at - timedelta(minutes=lead)).replace(second=0, microsecond=0)].append(i)
+        for name, (use_history, use_live) in CONFIGS.items():
+            got: list[EtaEstimate | None] = [None] * len(answers)
+            for at, idx in by_minute.items():
+                res = estimate_many(session, [answers[i].stop_id for i in idx], at, history_before=TEST_START,
+                                    use_history=use_history, use_live=use_live, redetect_today=True)
+                for i in idx:
+                    got[i] = res[answers[i].stop_id]
+            replies[(name, lead)] = got
+    return replies
+
+
+def summarize(answers: list[Answer], replies: Replies) -> Result:
+    result = Result(len(answers), dict(sorted(Counter(a.service_date for a in answers).items())))
+    for lead in LEADS_MIN:
+        common = [i for i in range(len(answers)) if all(_answered(replies[(n, lead)][i]) for n in CONFIGS)]
+        for name in CONFIGS:
+            pairs = [(a.arrived_at, e) for a, e in zip(answers, replies[(name, lead)])]
             result.scores[(name, lead)] = score(pairs)
             result.common[(name, lead)] = score([pairs[i] for i in common])
             result.statuses[(name, lead)] = Counter(e.status.value for _, e in pairs)
+            result.errors[(name, lead)] = [(pairs[i][1].eta - pairs[i][0]).total_seconds() / 60 for i in common]
     return result
+
+
+def evaluate(session: Session, sample: int | None = None, seed: int = 42) -> Result:
+    answers = load_answers(session, sample, seed)
+    return summarize(answers, ask(session, answers))
+
+
+def split_by_day(answers: list[Answer], parts: int) -> list[list[Answer]]:
+    """Whole service dates per chunk (largest day first into the lightest chunk), for parallel workers."""
+    by_day: dict[date, list[Answer]] = defaultdict(list)
+    for a in answers:
+        by_day[a.service_date].append(a)
+    chunks: list[list[Answer]] = [[] for _ in range(min(parts, len(by_day)))]
+    for day in sorted(by_day, key=lambda d: (-len(by_day[d]), d)):
+        min(chunks, key=len).extend(by_day[day])
+    return chunks
+
+
+def _ask_chunk(job: tuple[str, list[Answer]]) -> Replies:
+    """One worker process: its own engine and read-only session."""
+    from app.db.session import get_engine
+
+    url, answers = job
+    with Session(get_engine(url)) as session:
+        replies = ask(session, answers)
+        session.rollback()
+    return replies
+
+
+def evaluate_parallel(url: str, sample: int | None, seed: int, workers: int) -> Result:
+    from app.db.session import get_engine
+
+    with Session(get_engine(url)) as session:
+        answers = load_answers(session, sample, seed)
+    chunks = split_by_day(answers, workers)
+    with ProcessPoolExecutor(len(chunks)) as pool:
+        parts = list(pool.map(_ask_chunk, [(url, c) for c in chunks]))
+    merged: Replies = {key: [e for part in parts for e in part[key]] for key in parts[0]}
+    return summarize([a for c in chunks for a in c], merged)
 
 
 def _fmt(x: float | None, pct: bool = False) -> str:
@@ -135,7 +203,9 @@ def run_cli(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="python -m app.modules.eta.evaluate")
     p.add_argument("--sample", type=int)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--workers", type=int, default=1)
     p.add_argument("--out")
+    p.add_argument("--charts", help="directory for eta-error-cdf.svg and eta-by-lead.svg")
     a = p.parse_args(argv)
 
     from app.core.config import get_settings
@@ -146,15 +216,23 @@ def run_cli(argv: list[str]) -> int:
         print("HOST_DATABASE_URL is not set")
         return 1
     started = clock.monotonic()
-    with Session(get_engine(url)) as session:
-        result = evaluate(session, a.sample, a.seed)
-        session.rollback()
+    if a.workers > 1:
+        result = evaluate_parallel(url, a.sample, a.seed, a.workers)
+    else:
+        with Session(get_engine(url)) as session:
+            result = evaluate(session, a.sample, a.seed)
+            session.rollback()
     command = "python -m app.modules.eta.evaluate " + " ".join(argv)
     body = render(result, command.strip())
     print(body)
     print(f"{clock.monotonic() - started:.0f} s")
     if a.out:
         Path(a.out).write_text(body, encoding="utf-8")
+    if a.charts:
+        out = Path(a.charts)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "eta-error-cdf.svg").write_text(error_cdf_svg(result), encoding="utf-8")
+        (out / "eta-by-lead.svg").write_text(by_lead_svg(result), encoding="utf-8")
     return 0
 
 

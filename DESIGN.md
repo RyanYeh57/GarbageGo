@@ -368,12 +368,12 @@ Update documentation and implementation status
 | `d1`～`d7` 星期對應 | Verified（部分推論） | = 星期一～日（GPS 驗證，見 `opendata-api-check.md` §10.1）。`d2`、`d4`、`d5`、`d6` 有直接證據；`d1` 證據弱；`d3`、`d7` 無法直接驗證，是推論 |
 | Deploy Host + Tunnel | Implemented / Unverified | `docker-compose.yml` 的 `tunnel` 服務（Quick Tunnel，`--profile tunnel`）。2026-11-25 在試用主機測通 `https` `/health`（電腦端＋手機行動網路）；重開機測試與備份要等正式部署主機（試用主機設定不能改）。操作見 `docs/architecture/deploy-host.md` |
 | GIS Engine | Implemented / Verified（部分） | `GET /stops/nearby` 換成真資料（`backend/app/modules/gis/service.py`）：PostGIS 直線距離、最多 50 點、不回 `suspect`、TGOS 座標當 `approx_nearby_number`、國定假日不標時段（2026-12-07 pytest 與本機 2 萬點實測）。`GET /stops/{id}` 也換成真資料：沒座標或 `suspect` 回 404、沒車牌回 `""`（2026-12-07 pytest 與本機實測）。`GET /routes/walk` 接 Valhalla，失敗或超過 5 秒改直線粗估 `fallback`（2026-12-07 pytest 與真 Valhalla 實測）。多點步行時間 `walk_times`（matrix）為 Planned |
-| ETA Engine | Implemented / Verified | `backend/app/modules/eta/`：GPS 內插判斷到點（本機回補 357,819 筆）、表定／歷史平均／今天遲到修正、狀態判斷；`GET /stops/{id}/eta` 換成真資料（2026-12-07 pytest 與本機實測）。測試段評分：**表定法最準**（MAE 8.7～10.2 分），歷史與遲到修正沒有更準，見 `docs/research/eta-evaluation.md`。即時 GPS 收集 worker 仍是 Planned |
+| ETA Engine | Implemented / Verified | `backend/app/modules/eta/`：GPS 內插判斷到點（本機回補 357,819 筆）、表定／歷史平均／今天遲到修正、狀態判斷；`GET /stops/{id}/eta` 換成真資料（2026-12-07 pytest 與本機實測）。測試段評分（2026-12-08 修正評分方法後）：**表定法最準**（MAE 8.7～9.5 分），歷史與遲到修正沒有更準；**到點前 10 分鐘問有 22.5% 會被誤判「已經過了」**（車更早就進過 100 m 內），是下一個要解決的問題，見 `docs/research/eta-evaluation.md`。即時 GPS 收集 worker 仍是 Planned |
 | Recommendation Engine | Planned | 僅有概念性規則 |
 | LLM Agent | Planned | 尚未實作 |
 | RAG | Planned / Optional | 依實際需求確認 |
 | UI / Map | Planned | 尚未實作 |
-| Evaluation | Implemented / Verified（ETA） | ETA：測試段 117,712 筆偵測到點 × 提前 10／30／60 分 × 3 種方法（2026-12-07，`docs/research/eta-evaluation.md`）。答案是偵測出來的，不是人工記錄。推薦、GIS、Agent 評估仍是 Planned |
+| Evaluation | Implemented / Verified（ETA） | ETA：測試段 117,712 筆偵測到點 × 提前 10／30／60 分 × 3 種方法；每題只用問題時間以前的 GPS 重新判斷今天的到點（2026-12-08 重跑，附誤差分布與提前時間曲線圖，`docs/research/eta-evaluation.md`）。答案是偵測出來的，不是人工記錄。推薦、GIS、Agent 評估仍是 Planned |
 
 ## 14. Change Log
 
@@ -388,3 +388,4 @@ Update documentation and implementation status
 | v0.7 | 2026-12-07 | `GET /stops/{id}` 換成真資料；架構師決定：沒座標的點回 404、沒車牌回空字串（`api-reference.md` §2.3、§4） |
 | v0.8 | 2026-12-07 | `GET /routes/walk` 換成真資料（Valhalla，失敗改直線粗估）；Valhalla 路線精度 6 實測確認（`api-reference.md` §2.6） |
 | v0.9 | 2026-12-07 | ETA v1：GPS 判斷到點、表定／歷史／今天遲到修正（取代 Distance-Speed）、`passed` 改成「有到點紀錄或超過 `eta_high`」；`GET /stops/{id}/eta` 換成真資料；測試段評分完成（`docs/specs/2026-12-07-eta-design.md`、`docs/research/eta-arrivals.md`、`docs/research/eta-evaluation.md`） |
+| v0.10 | 2026-12-08 | ETA 評分修正：今天的到點改成每題用問題時間以前的 GPS 重新判斷（初版低估「誤判已過」：3.9% → 22.5%），初版數字作廢；評分可多程序平行跑並輸出曲線圖（`docs/research/eta-evaluation.md`） |

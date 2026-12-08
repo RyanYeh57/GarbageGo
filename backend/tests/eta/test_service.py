@@ -240,3 +240,27 @@ def test_delay_ignores_arrivals_older_than_window(db_session, route, add_arrival
     add_arrival(a, DAY, T(17, 50))  # 66 min before at
     add_ping(CAR, 0.005, T(18, 55))
     assert estimate(db_session, b, T(18, 56)).status == EtaStatus.schedule_only
+
+
+# --- redetect_today: evaluation sees only GPS up to `at` -------------------------------------
+
+def test_redetect_today_passes_from_gps_before_at(db_session, stop, add_ping):
+    add_ping(CAR, 0.0005, T(18, 55))  # ~55 m, no stop_arrivals row yet
+    assert estimate(db_session, stop, T(19, 0)).status == EtaStatus.schedule_only
+    e = estimate_many(db_session, [stop], T(19, 0), redetect_today=True)[stop]
+    assert e.status == EtaStatus.passed
+
+
+def test_redetect_today_ignores_stored_arrivals(db_session, stop, add_arrival):
+    add_arrival(stop, DAY, T(18, 40), evidence_at=T(18, 45))  # no GPS behind it
+    e = estimate_many(db_session, [stop], T(19, 0), redetect_today=True)[stop]
+    assert e.status == EtaStatus.schedule_only
+
+
+def test_redetect_today_feeds_live_delay(db_session, route, add_ping):
+    a, b = route
+    add_ping(CAR, 0.01, T(18, 50))  # passes A (18:40 slot) 10 min late
+    add_ping(CAR, 0.005, T(18, 55))
+    e = estimate_many(db_session, [b], T(18, 56), redetect_today=True)[b]
+    assert e.status == EtaStatus.live
+    assert e.eta == T(19, 10)

@@ -140,7 +140,7 @@ api  →  agent  →  recommendation  →  gis, eta  →  db
 | gis | `walk_times` | 起點、多個收運點 | 每點的步行秒數、距離、方法（`valhalla`／`fallback`） | 待定 |
 | gis | `walk_route` | 起點、終點 | 路線座標陣列（WGS84） | 待定 |
 | eta | `estimate` | 收運點 id、時間 | ETA 結果（見下）；沒座標／`suspect`／不存在 → 空 | 待定 |
-| eta | `estimate_many` | 多個收運點 id、時間（評分用：可限制歷史截止日、關掉歷史或即時） | 每點的 ETA 結果，一次查完（推薦用） | 待定 |
+| eta | `estimate_many` | 多個收運點 id、時間（評分用：可限制歷史截止日、關掉歷史或即時、`redetect_today` 用 `at` 以前的 GPS 重新判斷今天的到點） | 每點的 ETA 結果，一次查完（推薦用） | 待定 |
 | recommendation | `recommend` | 位置、時間、可選的「最晚幾點」 | 排序後的推薦＋備案＋理由 | 待定 |
 | agent | `chat` | 使用者訊息、位置 | 文字回答＋引用的工具結果 | 待定 |
 

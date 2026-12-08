@@ -5,7 +5,8 @@ import pytest
 
 from app.api.schemas import EtaEstimate, EtaStatus
 from app.core.clock import TAIPEI
-from app.modules.eta.evaluate import evaluate, render, score
+from app.modules.eta.charts import by_lead_svg, error_cdf_svg
+from app.modules.eta.evaluate import Answer, evaluate, render, score, split_by_day
 
 
 def T(h, m, day=date(2026, 11, 9)):
@@ -61,3 +62,30 @@ def test_evaluate_end_to_end(db_session, add_stop, add_arrival):
     assert result.common[("history", 60)].answered == 1
     assert result.statuses[("history", 30)] == {"historical": 1}
     assert "| schedule |" in render(result, "python -m app.modules.eta.evaluate")
+    assert result.errors[("schedule", 10)] == [pytest.approx(-5)]  # signed eta - actual, common subset
+    for svg in (error_cdf_svg(result), by_lead_svg(result)):
+        assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
+        assert all(name in svg for name in ("schedule", "history", "full"))
+    assert error_cdf_svg(result).count("<polyline") == 9  # 3 methods x 3 leads
+
+
+def test_evaluate_counts_early_in_radius_pass_as_false_passed(db_session, add_stop, add_arrival, add_ping):
+    # A live system sees the 18:50 pass (~78 m) first, although the closest pass of the day is 19:05.
+    monday = date(2026, 11, 9)
+    sid = add_stop(1, dlat=0, slots=[(1, "general", time(19, 0), time(19, 0))])
+    add_ping("KED-0001", 0.0007, T(18, 50))
+    add_ping("KED-0001", 0, T(19, 5))
+    add_arrival(sid, monday, T(19, 5))  # backfilled answer
+    result = evaluate(db_session)
+    assert result.scores[("schedule", 10)].false_passed == 1  # asked at 18:55
+    assert result.scores[("schedule", 60)].false_passed == 0  # asked at 18:05
+
+
+def test_split_by_day_keeps_days_whole_and_balanced():
+    d1, d2, d3 = date(2026, 11, 9), date(2026, 11, 10), date(2026, 11, 12)
+    answers = [Answer(i, T(19, 0, d), d) for i, d in enumerate([d1] * 4 + [d2] * 3 + [d3] * 2)]
+    chunks = split_by_day(answers, 2)
+    assert sorted(a.stop_id for c in chunks for a in c) == list(range(9))
+    assert sum(len({a.service_date for a in c}) for c in chunks) == 3  # each day in exactly one chunk
+    assert sorted(len(c) for c in chunks) == [4, 5]  # d1 alone; d2 + d3 together
+    assert split_by_day(answers, 8) == split_by_day(answers, 3)  # never more chunks than days

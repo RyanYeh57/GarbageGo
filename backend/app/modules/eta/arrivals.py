@@ -12,49 +12,52 @@ CLI (HOST_DATABASE_URL, commits unless --dry-run):
 import argparse
 import sys
 import time as clock
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.clock import TAIPEI
 from app.core.config import get_settings
 
 METHOD = "interpolated"
 
 # One row per stop: the closest segment within the radius. Every ping is also a zero-length segment,
 # so a lone ping near the stop still counts. Ties go to the earliest arrival, then earliest evidence.
+# {scope} and {cutoff} are empty for the backfill; detect_as_of fills them in.
 _DETECT = """
 WITH cand AS (
-    SELECT s.id AS stop_id, s.car_licence AS car, ST_Transform(s.geom, 3826) AS g,
+    SELECT s.id AS stop_id, s.car_licence AS car, ST_Transform(s.geom, 3826) AS g, sc.start_time, sc.end_time,
            (CAST(:day AS date) + sc.start_time) AT TIME ZONE 'Asia/Taipei' - make_interval(mins => :before) AS w0,
            (CAST(:day AS date) + sc.end_time) AT TIME ZONE 'Asia/Taipei' + make_interval(mins => :after) AS w1
     FROM collection_stops s JOIN collection_schedules sc ON sc.stop_id = s.id
     WHERE s.geom IS NOT NULL AND s.geocode_level <> 'suspect' AND s.car_licence IS NOT NULL
-      AND sc.kind = 'general' AND sc.day_index = ANY(:day_indexes)
+      AND sc.kind = 'general' AND sc.day_index = ANY(:day_indexes){scope}
 ), pings AS (
-    SELECT c.stop_id, c.car, c.g, v.observed_at AS t1, ST_Transform(v.geom, 3826) AS p1,
+    SELECT c.stop_id, c.car, c.g, c.start_time, c.end_time, v.observed_at AS t1, ST_Transform(v.geom, 3826) AS p1,
            LEAD(v.observed_at) OVER w AS t2, LEAD(ST_Transform(v.geom, 3826)) OVER w AS p2
-    FROM cand c JOIN vehicle_observations v ON v.car = c.car AND v.observed_at BETWEEN c.w0 AND c.w1
+    FROM cand c JOIN vehicle_observations v ON v.car = c.car AND v.observed_at BETWEEN c.w0 AND c.w1{cutoff}
     WINDOW w AS (PARTITION BY c.stop_id ORDER BY v.observed_at)
 ), segs AS (
-    SELECT stop_id, car, g, t1, t1 AS t2, p1 AS seg FROM pings
+    SELECT stop_id, car, g, start_time, end_time, t1, t1 AS t2, p1 AS seg FROM pings
     UNION ALL
-    SELECT stop_id, car, g, t1, t2, ST_MakeLine(p1, p2) FROM pings
+    SELECT stop_id, car, g, start_time, end_time, t1, t2, ST_MakeLine(p1, p2) FROM pings
     WHERE t2 IS NOT NULL AND t2 - t1 <= make_interval(mins => :gap)
 ), scored AS (
-    SELECT stop_id, car, t2 AS evidence_at, ST_Distance(g, seg) AS d,
+    SELECT stop_id, car, start_time, end_time, t2 AS evidence_at, ST_Distance(g, seg) AS d,
            t1 + (CASE WHEN t2 = t1 OR ST_Length(seg) = 0 THEN 0 ELSE ST_LineLocatePoint(seg, g) END)
                 * (t2 - t1) AS arrived_at
     FROM segs
 )
-SELECT DISTINCT ON (stop_id) stop_id, car, arrived_at, evidence_at
+SELECT DISTINCT ON (stop_id) stop_id, car, arrived_at, evidence_at, start_time, end_time
 FROM scored WHERE d <= :radius
 ORDER BY stop_id, d, arrived_at, evidence_at
 """
-COUNT_SQL = text(f"SELECT count(*) FROM ({_DETECT}) a")
+_FULL_DAY = _DETECT.format(scope="", cutoff="")
+COUNT_SQL = text(f"SELECT count(*) FROM ({_FULL_DAY}) a")
 DELETE_SQL = text("DELETE FROM stop_arrivals WHERE service_date = :day")
 INSERT_SQL = text(f"""INSERT INTO stop_arrivals (stop_id, car, service_date, arrived_at, method, evidence_at)
-    SELECT stop_id, car, :day, arrived_at, '{METHOD}', evidence_at FROM ({_DETECT}) a""")
+    SELECT stop_id, car, :day, arrived_at, '{METHOD}', evidence_at FROM ({_FULL_DAY}) a""")
 
 
 def day_indexes(day: date) -> list[int]:
@@ -65,19 +68,44 @@ def day_indexes(day: date) -> list[int]:
     return [d for d, w in settings.schedule_day_index_to_iso_weekday.items() if w == day.isoweekday()]
 
 
+AS_OF_SQL = text(_DETECT.format(
+    scope=" AND (s.id = ANY(:stop_ids) OR s.car_licence = ANY(:cars))",
+    # The lower bound (service-date midnight minus the window) is implied by w0, but stating it lets
+    # the planner read one day of GPS instead of everything before :as_of (0.7 s -> 0.06 s per call).
+    cutoff=" AND v.observed_at >= :lo AND v.observed_at <= :as_of"))
+
+
+def _params(day: date, indexes: list[int], radius_m: float | None) -> dict:
+    settings = get_settings()
+    return {"day": day, "day_indexes": indexes, "gap": settings.max_ping_gap_min,
+            "before": settings.arrival_window_before_min, "after": settings.arrival_window_after_min,
+            "radius": settings.arrival_radius_m if radius_m is None else radius_m}
+
+
+def detect_as_of(session: Session, day: date, at: datetime, stop_ids: list[int], cars: list[str],
+                 radius_m: float | None = None) -> list:
+    """Arrivals on service date `day` that a live worker could have recorded by `at`: only GPS observed
+    at or before `at` is used. Covers stop_ids plus every stop of the given cars. Rows carry
+    stop_id, car, arrived_at, evidence_at, start_time, end_time. Writes nothing (evaluation)."""
+    indexes = day_indexes(day)
+    if not indexes or not (stop_ids or cars):
+        return []
+    params = _params(day, indexes, radius_m)
+    lo = datetime.combine(day, time(0), TAIPEI) - timedelta(minutes=params["before"])
+    params |= {"stop_ids": list(stop_ids), "cars": list(cars), "as_of": at, "lo": lo}
+    return session.execute(AS_OF_SQL, params).all()
+
+
 def detect_arrivals(session: Session, start: date, end: date, radius_m: float | None = None,
                     write: bool = True) -> int:
     """Detect arrivals for every service date start..end (inclusive). Returns how many were found.
     write=True replaces that day's stop_arrivals rows; write=False only counts. Does not commit."""
-    settings = get_settings()
     total = 0
     day = start
     while day <= end:
         indexes = day_indexes(day)
         if indexes:
-            params = {"day": day, "day_indexes": indexes, "gap": settings.max_ping_gap_min,
-                      "before": settings.arrival_window_before_min, "after": settings.arrival_window_after_min,
-                      "radius": settings.arrival_radius_m if radius_m is None else radius_m}
+            params = _params(day, indexes, radius_m)
             if write:
                 session.execute(DELETE_SQL, {"day": day})
                 total += session.execute(INSERT_SQL, params).rowcount

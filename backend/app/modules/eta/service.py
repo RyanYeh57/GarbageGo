@@ -2,6 +2,8 @@
 
 Status order follows docs/specs/2026-12-07-eta-design.md §4.4. Nothing after `at` is used:
 today's arrivals need evidence_at <= at, GPS needs observed_at <= at, history ends before at's date.
+Evaluation passes redetect_today=True: today's arrivals are then re-detected from GPS up to `at`,
+as a live worker would have recorded them, instead of read from the full-day backfill.
 """
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -13,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.api.schemas import EtaEstimate, EtaStatus
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
-from app.modules.eta.arrivals import day_indexes
+from app.modules.eta.arrivals import day_indexes, detect_as_of
 from app.modules.eta.baseline import Baseline, historical_baselines, schedule_baseline
 from app.modules.gis.service import VISIBLE
 
@@ -25,18 +27,15 @@ LEFT JOIN collection_schedules sc
        ON sc.stop_id = s.id AND sc.kind = 'general' AND sc.day_index = ANY(:day_indexes)
 WHERE s.id = ANY(:ids) AND {VISIBLE}
 """)
-ARRIVED_SQL = text("""SELECT DISTINCT stop_id FROM stop_arrivals
-    WHERE stop_id = ANY(:ids) AND service_date = :day AND evidence_at <= :at""")
 LAST_PING_SQL = text("""SELECT car, max(observed_at) AS last_at FROM vehicle_observations
     WHERE car = ANY(:cars) AND observed_at >= :midnight AND observed_at <= :at GROUP BY car""")
-# Today's arrivals of the given trucks that were provable by `at`, newest first, with each stop's slot.
-CAR_ARRIVALS_SQL = text("""
-SELECT a.car, a.stop_id, a.arrived_at, sc.start_time, sc.end_time
+# Today's arrivals provable by `at` at the given stops or by the given trucks, with each stop's slot.
+TODAY_SQL = text("""
+SELECT a.stop_id, a.car, a.arrived_at, sc.start_time, sc.end_time
 FROM stop_arrivals a
 JOIN collection_schedules sc
   ON sc.stop_id = a.stop_id AND sc.kind = 'general' AND sc.day_index = ANY(:day_indexes)
-WHERE a.car = ANY(:cars) AND a.service_date = :day AND a.evidence_at <= :at AND a.arrived_at >= :since
-ORDER BY a.car, a.arrived_at DESC
+WHERE a.service_date = :day AND a.evidence_at <= :at AND (a.stop_id = ANY(:ids) OR a.car = ANY(:cars))
 """)
 
 
@@ -60,9 +59,11 @@ def _shift(b: Baseline, delay: timedelta) -> Baseline:
 
 
 def estimate_many(session: Session, stop_ids: list[int], at: datetime, history_before: date | None = None,
-                  use_history: bool = True, use_live: bool = True) -> dict[int, EtaEstimate]:
+                  use_history: bool = True, use_live: bool = True,
+                  redetect_today: bool = False) -> dict[int, EtaEstimate]:
     """Estimates for the visible stops among stop_ids (hidden or unknown ids are left out).
-    history_before caps the history cut-off (evaluation); use_history / use_live switch methods off."""
+    history_before caps the history cut-off and use_history / use_live switch methods off (evaluation);
+    redetect_today re-detects today's arrivals from GPS up to `at` (see module docstring)."""
     settings = get_settings()
     at = at.astimezone(TAIPEI)
     day = at.date()
@@ -75,18 +76,24 @@ def estimate_many(session: Session, stop_ids: list[int], at: datetime, history_b
 
     ids = [s.id for s in stops]
     cars = sorted({s.car for s in stops if s.car})
-    arrived = set(session.execute(ARRIVED_SQL, {"ids": ids, "day": day, "at": at}).scalars())
     midnight = datetime.combine(day, time(0), TAIPEI)
     last_ping = dict(session.execute(LAST_PING_SQL, {"cars": cars, "midnight": midnight, "at": at}).all())
     max_age = timedelta(minutes=settings.live_gps_max_age_min)
 
-    # Today's arrivals of trucks with fresh GPS; their stops' baselines give each truck's delay.
+    fresh = sorted(c for c, t in last_ping.items() if at - t <= max_age) if use_live else []
+
+    # Today's arrivals at these stops (-> passed) and of trucks with fresh GPS (-> each truck's delay).
+    if redetect_today:
+        today = detect_as_of(session, day, at, ids, fresh)
+    else:
+        today = session.execute(TODAY_SQL, {"day": day, "at": at, "ids": ids, "cars": fresh,
+                                            "day_indexes": indexes}).all()
+    id_set = set(ids)
+    arrived = {r.stop_id for r in today if r.stop_id in id_set}
+    since = at - timedelta(minutes=settings.delay_window_min)
     car_arrivals: dict[str, list] = {}
-    fresh = [c for c, t in last_ping.items() if at - t <= max_age]
-    if use_live and fresh:
-        since = at - timedelta(minutes=settings.delay_window_min)
-        for r in session.execute(CAR_ARRIVALS_SQL, {"cars": fresh, "day": day, "at": at, "since": since,
-                                                    "day_indexes": indexes}):
+    for r in sorted(today, key=lambda r: r.arrived_at, reverse=True):
+        if r.car in fresh and r.arrived_at >= since:
             if len(car_arrivals.setdefault(r.car, [])) < settings.delay_max_records:
                 car_arrivals[r.car].append(r)
 

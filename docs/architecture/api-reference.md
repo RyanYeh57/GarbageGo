@@ -327,7 +327,7 @@
 | 情況 | 回什麼 |
 |---|---|
 | 全站每分鐘超過 10 次 | 429，`code` = `rate_limited`（格式錯的請求 422 不算次數） |
-| Claude 連不上、沒設 Key、回空白 | 503，`code` = `chat_unavailable`；`/recommendations` 不受影響，App 可以改用按鈕 |
+| Claude 連不上、沒設 Key、回空白、回答被截斷 | 503，`code` = `chat_unavailable`；`/recommendations` 不受影響，App 可以改用按鈕 |
 | Claude 拒絕回答 | 200，`reply` 固定是「這個問題我沒辦法回答。」 |
 
 **隱私：** 交給 Claude 的工具結果會先拿掉所有 `lat`、`lon`（收運點座標離使用者很近，等於透露位置）。App 拿到的 `tool_results` 保留座標。後端 log 只記呼叫次數、工具名稱、token 數和 request id，不記問題內容和位置。

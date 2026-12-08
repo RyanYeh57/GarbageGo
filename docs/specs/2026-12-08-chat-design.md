@@ -103,7 +103,7 @@
 | 1 分鐘內已經 10 次 | `429`，`code = rate_limited` |
 | 沒有 Key、Claude 連不上、逾時、回錯誤 | `503`，`code = chat_unavailable`；`/recommendations` 不受影響 |
 | Claude 拒答（`stop_reason = refusal`） | `200`，`reply` = 「這個問題我沒辦法回答。」 |
-| 回答被 `max_tokens` 截斷且沒有文字 | `503`，`code = chat_unavailable` |
+| 回答被 `max_tokens` 截斷（不管有沒有文字；有文字也只是半句，可能是半個時間） | `503`，`code = chat_unavailable` |
 | 工具自己出錯（資料庫錯誤） | `500`（跟其他 API 一樣） |
 
 次數限制：記錄在記憶體裡（單一 process）。輸入格式錯（422）不算次數。

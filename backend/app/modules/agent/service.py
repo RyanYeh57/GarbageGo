@@ -88,6 +88,9 @@ def chat(session: Session, client, message: str, lat: float, lon: float, at: dat
 
         if resp.stop_reason == "refusal":
             return done(REFUSAL_REPLY)
+        if resp.stop_reason == "max_tokens":  # cut off: any text is half a sentence, maybe half a time
+            log.warning("chat reply cut off: calls=%d", calls)
+            raise ChatUnavailable
         uses = [b for b in resp.content if b.type == "tool_use"]
         if final or resp.stop_reason != "tool_use" or not uses:
             reply = "".join(b.text for b in resp.content if b.type == "text").strip()

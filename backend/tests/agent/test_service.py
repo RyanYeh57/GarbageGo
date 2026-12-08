@@ -92,6 +92,15 @@ def test_chat_empty_text_is_unavailable(db_session):
         chat(db_session, FakeClient([resp([thinking()], "max_tokens")]), "q", *USER, MONDAY)
 
 
+@pytest.mark.parametrize("blocks", [
+    [text("我幫你查一下附近的收運點。"), tool_use("t1", "nearby_stops", {})],  # cut while asking for a tool
+    [text("垃圾車預計 19:0")],                                                  # cut mid-answer
+])
+def test_chat_truncated_reply_is_unavailable(db_session, blocks):
+    with pytest.raises(ChatUnavailable):
+        chat(db_session, FakeClient([resp(blocks, "max_tokens")]), "q", *USER, MONDAY)
+
+
 def test_chat_log_has_counts_but_no_question_or_location(db_session, add_stop, matrix, caplog):
     add_stop(1, slots=EVENING)
     c = FakeClient([resp([tool_use("t1", "recommend_stops", {})], "tool_use"), resp([text("答案內容")], "end_turn")])

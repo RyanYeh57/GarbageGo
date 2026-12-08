@@ -108,13 +108,16 @@ def test_evaluate_counts_missed_after_arrival(db_session, add_stop, add_arrival)
 
 def test_evaluate_date_range(db_session, add_stop, add_arrival):
     sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
-    for d in (date(2026, 10, 26), date(2026, 11, 9)):
-        add_arrival(sid, d, T(19, 5, d))  # one answer in the development range, one in the test period
+    for d in (date(2026, 10, 26), date(2026, 11, 2), date(2026, 11, 9)):
+        add_arrival(sid, d, T(19, 5, d))  # two answers in the development range, one in the test period
     for d in (date(2026, 10, 5), date(2026, 10, 12), date(2026, 10, 19)):
-        add_arrival(sid, d, T(19, 0, d))  # history
+        add_arrival(sid, d, T(19, 0, d))  # history before start: mean 19:00
     result = evaluate(db_session, start=date(2026, 10, 24), end=date(2026, 11, 6))
-    assert result.per_day == {date(2026, 10, 26): 1}
-    assert result.statuses[("history", 30)] == {"historical": 1}  # history stops at start: three records
+    assert result.per_day == {date(2026, 10, 26): 1, date(2026, 11, 2): 1}
+    assert result.statuses[("history", 30)] == {"historical": 2}
+    # History stops at start: the 10-26 answer (19:05) must not feed the 11-02 question, so both questions
+    # see mean 19:00 (error 5 min). With a later cut the 11-02 mean would be 19:01:15 (MAE 4.375).
+    assert result.scores[("history", 30)].mae_min == pytest.approx(5)
 
 
 def test_evaluate_seen_pass_is_not_missed(db_session, add_stop, add_arrival, add_ping):

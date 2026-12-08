@@ -3,6 +3,7 @@ from datetime import date, datetime, time
 import pytest
 
 from app.core.clock import TAIPEI
+from app.core.config import get_settings
 from app.modules.gis import valhalla
 from app.modules.recommendation.service import recommend
 from tests.conftest import USER
@@ -38,7 +39,8 @@ def test_recommend_primary_and_alternatives(db_session, add_stop, matrix_calls):
     r = run(db_session, at(18, 0))
     assert r.primary is not None
     assert len(r.alternatives) == 2
-    assert r.primary.slack_s == 44 * 60 - 120 - 180
+    eta_low_min = 60 + get_settings().schedule_offset_low_min  # minutes after 18:00 (slot 19:00)
+    assert r.primary.slack_s == eta_low_min * 60 - 120 - 180
     assert r.primary.reason.startswith("走路")
     assert r.alternatives[0].reason.startswith("備案：")
     assert r.message is None

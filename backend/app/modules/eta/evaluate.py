@@ -3,8 +3,11 @@
 Answers: arrivals detected on service dates >= 2026-11-07. Each is asked 10, 30 and 60 minutes before
 it happened (rounded down to the minute so questions at the same minute share one query), with three
 configurations. History is cut at 2026-11-07, so nothing from the test period feeds the baselines.
-The answer is the day's closest pass (the backfill), but each question re-detects today's arrivals from
-GPS observed up to the question time, as a live worker would: an earlier in-radius pass counts as passed.
+The answer is the day's arrival from the backfill (the counted pass closest in time to the slot), but each
+question re-detects today's arrivals from GPS observed up to the question time, as a live worker would: an
+earlier counted pass makes the reply passed (false passed).
+Each answer is also asked 10 and 30 minutes after it happened: a reply that is not passed is a missed passed
+(the truck has gone, but the user is still told to wait).
 
 CLI (HOST_DATABASE_URL, read-only):
     python -m app.modules.eta.evaluate [--sample N] [--seed 42] [--workers 8] [--out PATH] [--charts DIR]
@@ -31,6 +34,7 @@ from app.modules.eta.service import estimate_many
 
 TEST_START = date(2026, 11, 7)
 LEADS_MIN = (10, 30, 60)
+AFTER_MIN = (10, 30)  # missed passed: asked this long after the arrival
 CONFIGS = {"schedule": (False, False), "history": (True, False), "full": (True, True)}  # (history, live)
 ANSWERS_SQL = text("SELECT stop_id, arrived_at, service_date FROM stop_arrivals "
                    "WHERE service_date >= :start ORDER BY id")
@@ -70,6 +74,7 @@ class Answer(NamedTuple):
 
 
 Replies = dict[tuple[str, int], list[EtaEstimate]]  # (config, lead) -> one reply per answer, in answer order
+# lead > 0: asked that long before the arrival; lead < 0: asked after it (question time = arrived_at - lead).
 
 
 @dataclass
@@ -80,6 +85,7 @@ class Result:
     common: dict[tuple[str, int], Score] = field(default_factory=dict)
     statuses: dict[tuple[str, int], Counter] = field(default_factory=dict)
     errors: dict[tuple[str, int], list[float]] = field(default_factory=dict)  # eta - actual (min), common subset
+    missed: dict[tuple[str, int], int] = field(default_factory=dict)  # (config, minutes after) -> not passed
 
 
 def _answered(e: EtaEstimate) -> bool:
@@ -96,7 +102,7 @@ def load_answers(session: Session, sample: int | None = None, seed: int = 42) ->
 def ask(session: Session, answers: list[Answer]) -> Replies:
     """Ask every question; questions at the same minute share one estimate_many call per config."""
     replies: Replies = {}
-    for lead in LEADS_MIN:
+    for lead in LEADS_MIN + tuple(-m for m in AFTER_MIN):
         by_minute: dict[datetime, list[int]] = defaultdict(list)
         for i, a in enumerate(answers):
             by_minute[(a.arrived_at - timedelta(minutes=lead)).replace(second=0, microsecond=0)].append(i)
@@ -121,6 +127,9 @@ def summarize(answers: list[Answer], replies: Replies) -> Result:
             result.common[(name, lead)] = score([pairs[i] for i in common])
             result.statuses[(name, lead)] = Counter(e.status.value for _, e in pairs)
             result.errors[(name, lead)] = [(pairs[i][1].eta - pairs[i][0]).total_seconds() / 60 for i in common]
+    for m in AFTER_MIN:
+        for name in CONFIGS:
+            result.missed[(name, m)] = sum(e.status != EtaStatus.passed for e in replies[(name, -m)])
     return result
 
 
@@ -187,6 +196,12 @@ def render(result: Result, command: str) -> str:
             s = result.common[(name, lead)]
             lines.append(f"| {name} | {lead} 分 | {s.answered:,} | {_fmt(s.mae_min)} | {_fmt(s.rmse_min)} | "
                          f"{_fmt(s.coverage, True)} |")
+    lines += ["", "## 車走了之後（漏報已過）", "", "| 方法 | 到點後 | 問題 | 漏報已過 |", "|---|---|---|---|"]
+    for m in AFTER_MIN:
+        for name in CONFIGS:
+            n = result.missed[(name, m)]
+            asked = result.questions
+            lines.append(f"| {name} | {m} 分 | {asked:,} | {n:,}（{_fmt(n / asked if asked else None, True)}） |")
     statuses = [st.value for st in EtaStatus]
     lines += ["", "## 回答的 status 筆數", "", "| 方法 | 提前 | " + " | ".join(statuses) + " |",
               "|---|---|" + "---|" * len(statuses)]

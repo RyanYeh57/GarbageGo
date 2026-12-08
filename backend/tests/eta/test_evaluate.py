@@ -81,6 +81,27 @@ def test_evaluate_counts_early_in_radius_pass_as_false_passed(db_session, add_st
     assert result.scores[("schedule", 60)].false_passed == 0  # asked at 18:05
 
 
+def test_evaluate_counts_missed_after_arrival(db_session, add_stop, add_arrival):
+    # No GPS at all: only the schedule can say passed (slot 19:00, eta_high = 19:00 + schedule_offset_high_min 23).
+    monday = date(2026, 11, 9)
+    sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
+    add_arrival(sid, monday, T(19, 5))
+    result = evaluate(db_session)
+    assert result.missed[("schedule", 10)] == 1  # asked 19:15, before 19:23 -> still an ETA
+    assert result.missed[("schedule", 30)] == 0  # asked 19:35 -> passed
+    assert "漏報已過" in render(result, "python -m app.modules.eta.evaluate")
+
+
+def test_evaluate_seen_pass_is_not_missed(db_session, add_stop, add_arrival, add_ping):
+    monday = date(2026, 11, 9)
+    sid = add_stop(1, dlat=0, slots=[(1, "general", time(19, 0), time(19, 0))])
+    add_ping("KED-0001", -0.002, T(19, 0))
+    add_ping("KED-0001", 0.002, T(19, 10))  # pass at 19:05, seen at 19:10
+    add_arrival(sid, monday, T(19, 5))
+    result = evaluate(db_session)
+    assert result.missed[("schedule", 10)] == 0
+
+
 def test_split_by_day_keeps_days_whole_and_balanced():
     d1, d2, d3 = date(2026, 11, 9), date(2026, 11, 10), date(2026, 11, 12)
     answers = [Answer(i, T(19, 0, d), d) for i, d in enumerate([d1] * 4 + [d2] * 3 + [d3] * 2)]

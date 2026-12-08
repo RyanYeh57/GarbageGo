@@ -18,7 +18,7 @@ def T(h, m, day=MON):
 
 def arrival_rows(session):
     return session.execute(text(
-        "SELECT arrived_at, evidence_at, method, service_date FROM stop_arrivals ORDER BY id"
+        "SELECT arrived_at, evidence_at, method, service_date, early_pass_at FROM stop_arrivals ORDER BY id"
     )).all()
 
 
@@ -37,6 +37,7 @@ def test_interpolates_between_pings(db_session, stop, add_ping):
     assert row.evidence_at == T(19, 10)
     assert row.method == "interpolated"
     assert row.service_date == MON
+    assert row.early_pass_at is None
 
 
 def test_far_segment_is_not_arrival(db_session, stop, add_ping):
@@ -103,6 +104,31 @@ def test_picks_pass_closest_to_slot_time(db_session, stop, add_ping):
     detect_arrivals(db_session, MON, MON)
     [row] = arrival_rows(db_session)
     assert row.arrived_at == T(19, 10)
+
+
+# --- early_pass_at: the pass a live worker saw habit_gap_min before arrived_at (maybe_passed spec §5.1) ---
+
+def test_backfill_early_pass_matches_live_pick(db_session, stop, add_ping):
+    add_ping(CAR, 0, T(18, 35))  # 0 m, 25 min before the slot
+    add_ping(CAR, 0.0007, T(18, 45))  # ~78 m, 15 min before: closer to the slot
+    add_ping(CAR, 0, T(19, 0))  # the day's arrival
+    detect_arrivals(db_session, MON, MON)
+    [row] = arrival_rows(db_session)
+    assert row.arrived_at == T(19, 0)
+    assert row.early_pass_at == T(18, 45)
+    [live] = detect_as_of(db_session, MON, row.arrived_at - timedelta(minutes=10), [stop], [])
+    assert live.arrived_at == row.early_pass_at
+
+
+# The early pass's evidence must be at or before arrived_at - 10 min = 18:50.
+@pytest.mark.parametrize("first,expected", [((18, 50), T(18, 50)), ((18, 51), None)])
+def test_early_pass_gap_boundary(db_session, stop, add_ping, first, expected):
+    add_ping(CAR, 0.0007, T(*first))  # ~78 m
+    add_ping(CAR, 0, T(19, 0))  # the day's arrival
+    detect_arrivals(db_session, MON, MON)
+    [row] = arrival_rows(db_session)
+    assert row.arrived_at == T(19, 0)
+    assert row.early_pass_at == expected
 
 
 def test_late_night_slot_keeps_service_date(db_session, add_stop, add_ping):

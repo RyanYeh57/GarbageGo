@@ -81,3 +81,5 @@ class StopArrival(Base):
     method: Mapped[str] = mapped_column(Text)
     # Time of the GPS ping that proved the arrival; estimates at `at` may only use rows with evidence_at <= at.
     evidence_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # an earlier counted pass a live worker saw habit_gap_min before arrived_at (maybe_passed spec §5.1)
+    early_pass_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

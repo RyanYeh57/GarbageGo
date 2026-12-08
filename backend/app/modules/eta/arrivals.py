@@ -7,6 +7,9 @@ arrival_pass_before_min and slot end + arrival_pass_after_min; the arrival is th
 closest in time to the slot (docs/specs/2026-12-08-eta-passed-window-design.md §4).
 evidence_at is the later ping's time: an estimate at `at` may only use arrivals with
 evidence_at <= at (docs/specs/2026-12-07-eta-design.md §4.1, §4.5).
+The backfill also records early_pass_at: the pass a live worker would have picked habit_gap_min before
+the arrival (counted passes with evidence_at <= arrived_at - habit_gap_min), or NULL if there was none
+(docs/specs/2026-12-08-eta-maybe-passed-design.md §5.1).
 
 CLI (HOST_DATABASE_URL, commits unless --dry-run):
     python -m app.modules.eta.arrivals --from 2026-10-05 --to 2026-11-19 [--radius-m 100] [--dry-run]
@@ -24,12 +27,11 @@ from app.core.config import get_settings
 
 METHOD = "interpolated"
 
-# One row per stop: among passes within the radius whose time falls in [s0 - pass_before, s1 + pass_after],
-# the one closest in time to the slot (0 inside s0..s1), then the closest in space, then the earliest.
+# `ok` holds the counted passes: within the radius, time in [s0 - pass_before, s1 + pass_after].
 # GPS is read from the wider w0..w1 so a segment can start before the pass window. Every ping is also
 # a zero-length segment, so a lone ping near the stop still counts.
 # {scope} and {cutoff} are empty for the backfill; detect_as_of fills them in.
-_DETECT = """
+_OK = """
 WITH cand AS (
     SELECT s.id AS stop_id, s.car_licence AS car, ST_Transform(s.geom, 3826) AS g, sc.start_time, sc.end_time,
            (CAST(:day AS date) + sc.start_time) AT TIME ZONE 'Asia/Taipei' AS s0,
@@ -55,18 +57,38 @@ WITH cand AS (
            t1 + (CASE WHEN t2 = t1 OR ST_Length(seg) = 0 THEN 0 ELSE ST_LineLocatePoint(seg, g) END)
                 * (t2 - t1) AS arrived_at
     FROM segs
-)
+), ok AS (
+    SELECT * FROM scored
+    WHERE d <= :radius
+      AND arrived_at BETWEEN s0 - make_interval(mins => :pass_before) AND s1 + make_interval(mins => :pass_after)
+)"""
+# Which counted pass is the arrival: the one closest in time to the slot (0 inside s0..s1), then the
+# closest in space, then the earliest. The early pass below uses the same order.
+_ORDER = "GREATEST(s0 - arrived_at, arrived_at - s1, interval '0'), d, arrived_at, evidence_at"
+_PICK = f"""
 SELECT DISTINCT ON (stop_id) stop_id, car, arrived_at, evidence_at, start_time, end_time
-FROM scored
-WHERE d <= :radius
-  AND arrived_at BETWEEN s0 - make_interval(mins => :pass_before) AND s1 + make_interval(mins => :pass_after)
-ORDER BY stop_id, GREATEST(s0 - arrived_at, arrived_at - s1, interval '0'), d, arrived_at, evidence_at
+FROM ok
+ORDER BY stop_id, {_ORDER}
 """
+_DETECT = _OK + _PICK  # one row per stop
+_FULL_OK = _OK.format(scope="", cutoff="")
 _FULL_DAY = _DETECT.format(scope="", cutoff="")
 COUNT_SQL = text(f"SELECT count(*) FROM ({_FULL_DAY}) a")
 DELETE_SQL = text("DELETE FROM stop_arrivals WHERE service_date = :day")
-INSERT_SQL = text(f"""INSERT INTO stop_arrivals (stop_id, car, service_date, arrived_at, method, evidence_at)
-    SELECT stop_id, car, :day, arrived_at, '{METHOD}', evidence_at FROM ({_FULL_DAY}) a""")
+# The full-day arrival plus early_pass_at: among counted passes with evidence_at <= arrival - gap_early,
+# the one the same order picks, i.e. what detect_as_of(day, arrival - gap_early) would return. A join and
+# DISTINCT ON instead of a correlated subquery, so `ok` is scanned once.
+_BACKFILL = f"""{_FULL_OK}, pick AS ({_PICK}), early AS (
+    SELECT DISTINCT ON (stop_id) stop_id, arrived_at AS early_pass_at
+    FROM ok JOIN (SELECT stop_id, arrived_at AS final_at FROM pick) f USING (stop_id)
+    WHERE evidence_at <= final_at - make_interval(mins => :gap_early)
+    ORDER BY stop_id, {_ORDER}
+)
+SELECT stop_id, car, arrived_at, evidence_at, early_pass_at FROM pick LEFT JOIN early USING (stop_id)
+"""
+INSERT_SQL = text(f"""INSERT INTO stop_arrivals (stop_id, car, service_date, arrived_at, method, evidence_at,
+                                  early_pass_at)
+    SELECT stop_id, car, :day, arrived_at, '{METHOD}', evidence_at, early_pass_at FROM ({_BACKFILL}) a""")
 
 
 def day_indexes(day: date) -> list[int]:
@@ -89,7 +111,8 @@ def _params(day: date, indexes: list[int], radius_m: float | None) -> dict:
     return {"day": day, "day_indexes": indexes, "gap": settings.max_ping_gap_min,
             "before": settings.arrival_window_before_min, "after": settings.arrival_window_after_min,
             "pass_before": settings.arrival_pass_before_min, "pass_after": settings.arrival_pass_after_min,
-            "radius": settings.arrival_radius_m if radius_m is None else radius_m}
+            "radius": settings.arrival_radius_m if radius_m is None else radius_m,
+            "gap_early": settings.habit_gap_min}
 
 
 def detect_as_of(session: Session, day: date, at: datetime, stop_ids: list[int], cars: list[str],

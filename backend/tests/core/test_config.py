@@ -14,3 +14,15 @@ def test_load_dotenv_skips_comments(tmp_path):
 
 def test_load_dotenv_missing_file(tmp_path):
     assert load_dotenv(tmp_path / "nope.env") == {}
+
+
+def test_chat_settings_defaults(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    get_settings.cache_clear()
+    try:
+        s = get_settings()
+        assert s.chat_model == "claude-haiku-5-5" and s.chat_rate_limit_per_min == 10
+        assert s.anthropic_api_key == "sk-test"
+        assert "sk-test" not in repr(s)
+    finally:
+        get_settings.cache_clear()

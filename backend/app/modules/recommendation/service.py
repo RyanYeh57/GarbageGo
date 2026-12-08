@@ -55,7 +55,7 @@ def _in_time(eta: EtaEstimate, slack_s: int, deadline: datetime | None) -> bool:
 
 def assess(stop: StopCandidate, eta: EtaEstimate, walk: WalkEstimate, at: datetime, deadline: datetime | None,
            buffer_s: int) -> RecommendationItem:
-    """Slack, feasibility, risks and reason for one stop. eta must not be passed / no_data."""
+    """Slack, feasibility, risks and reason for one stop. eta must not be passed / maybe_passed / no_data."""
     slack_s = _slack_s(eta, at, walk.duration_s, buffer_s)
     return RecommendationItem(stop=stop, walk=walk, eta=eta, slack_s=slack_s, feasible=_in_time(eta, slack_s, deadline),
                               risks=_risks(stop, eta, walk), reason=reason_text(eta, walk, at))

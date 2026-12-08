@@ -100,10 +100,22 @@ def test_evaluate_counts_missed_after_arrival(db_session, add_stop, add_arrival)
     result = evaluate(db_session)
     assert result.missed[("schedule", 10)] == 1  # asked 5 min before eta_high -> still an ETA
     # Asked 15 min after eta_high (19:24): past eta_high and before 19:45, so the reply is maybe_passed.
-    # The service does not return maybe_passed yet (Task 4 changes this to missed 0 and missed_maybe 1).
     assert result.missed[("schedule", 30)] == 0
-    assert result.missed_maybe[("schedule", 30)] == 0
+    assert result.missed_maybe[("schedule", 30)] == 1
     assert "漏報已過" in render(result, "python -m app.modules.eta.evaluate")
+
+
+def test_evaluate_counts_maybe_before_arrival(db_session, add_stop, add_arrival):
+    # No GPS, no history: eta_high = 19:09, slot end + arrival_pass_after_min = 19:45.
+    monday = date(2026, 11, 9)
+    sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
+    add_arrival(sid, monday, T(19, 25))
+    result = evaluate(db_session)
+    assert result.scores[("schedule", 10)].maybe == 1  # asked at 19:15
+    assert result.scores[("schedule", 10)].false_passed == 0
+    assert result.missed_maybe[("schedule", 10)] == 1  # asked at 19:35
+    assert result.missed[("schedule", 30)] == 0  # asked at 19:55 -> passed
+    assert result.missed_maybe[("schedule", 30)] == 0
 
 
 def test_evaluate_date_range(db_session, add_stop, add_arrival):

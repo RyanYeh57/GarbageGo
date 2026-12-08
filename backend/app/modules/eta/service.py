@@ -4,6 +4,7 @@ Status order follows docs/specs/2026-12-07-eta-design.md §4.4. Nothing after `a
 today's arrivals need evidence_at <= at, GPS needs observed_at <= at, history ends before at's date.
 Evaluation passes redetect_today=True: today's arrivals are then re-detected from GPS up to `at`,
 as a live worker would have recorded them, instead of read from the full-day backfill.
+maybe_passed rules: docs/specs/2026-12-08-eta-maybe-passed-design.md §5.2.
 """
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
@@ -16,7 +17,7 @@ from app.api.schemas import EtaEstimate, EtaStatus
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
 from app.modules.eta.arrivals import day_indexes, detect_as_of
-from app.modules.eta.baseline import Baseline, historical_baselines, schedule_baseline
+from app.modules.eta.baseline import Baseline, habit_stops, historical_baselines, schedule_baseline
 from app.modules.gis.service import VISIBLE
 
 # One row per visible stop; start_time is NULL when the stop has no general slot today.
@@ -48,14 +49,23 @@ class _Stop:
 
 
 def _estimate(baseline: Baseline, status: EtaStatus, sched: tuple[datetime, datetime],
-              data_time: datetime | None = None) -> EtaEstimate:
+              data_time: datetime | None = None, seen_at: datetime | None = None) -> EtaEstimate:
     return EtaEstimate(status=status, eta=baseline.eta, eta_low=baseline.low, eta_high=baseline.high,
                        data_time=data_time, scheduled_start=sched[0], scheduled_end=sched[1],
-                       method=baseline.method)
+                       method=baseline.method, seen_at=seen_at)
 
 
 def _shift(b: Baseline, delay: timedelta) -> Baseline:
     return Baseline(b.eta + delay, b.low + delay, b.high + delay, "delay_shift")
+
+
+def _held(r, habit: set[int], day: date, at: datetime) -> bool:
+    """Today's pass r is not proof (spec §5.2 step 1): a habit stop, passed more than habit_hold_min
+    before the slot start, and `at` is still within slot end + arrival_pass_after_min."""
+    s = get_settings()
+    return (r.stop_id in habit
+            and r.arrived_at < datetime.combine(day, r.start_time, TAIPEI) - timedelta(minutes=s.habit_hold_min)
+            and at <= datetime.combine(day, r.end_time, TAIPEI) + timedelta(minutes=s.arrival_pass_after_min))
 
 
 def estimate_many(session: Session, stop_ids: list[int], at: datetime, history_before: date | None = None,
@@ -88,16 +98,22 @@ def estimate_many(session: Session, stop_ids: list[int], at: datetime, history_b
     else:
         today = session.execute(TODAY_SQL, {"day": day, "at": at, "ids": ids, "cars": fresh,
                                             "day_indexes": indexes}).all()
+    before = day if history_before is None else min(day, history_before)
+    # Habit is history: the schedule-only evaluation config must not use it (spec §5.2.1).
+    habit = habit_stops(session, sorted(set(ids) | {r.stop_id for r in today}), before) if use_history else set()
+    held_rows = {r for r in today if _held(r, habit, day, at)}
     id_set = set(ids)
-    arrived = {r.stop_id for r in today if r.stop_id in id_set}
+    arrived = {r.stop_id for r in today if r.stop_id in id_set and r not in held_rows}
+    # A held pass is not proof: the stop may still be collected, so `seen_at` reports it (spec §5.2 step 1).
+    held = {r.stop_id: r.arrived_at for r in held_rows if r.stop_id in id_set and r.stop_id not in arrived}
     since = at - timedelta(minutes=settings.delay_window_min)
     car_arrivals: dict[str, list] = {}
     for r in sorted(today, key=lambda r: r.arrived_at, reverse=True):
-        if r.car in fresh and r.arrived_at >= since:
+        # A held pass would pull the whole truck's estimate early, so it is left out (spec §5.2.1).
+        if r.car in fresh and r.arrived_at >= since and r not in held_rows:
             if len(car_arrivals.setdefault(r.car, [])) < settings.delay_max_records:
                 car_arrivals[r.car].append(r)
 
-    before = day if history_before is None else min(day, history_before)
     history_ids = sorted(set(ids) | {r.stop_id for rs in car_arrivals.values() for r in rs})
     history = historical_baselines(session, history_ids, day, before) if use_history else {}
 
@@ -124,8 +140,19 @@ def estimate_many(session: Session, stop_ids: list[int], at: datetime, history_b
             status, data_time = EtaStatus.historical, None
         else:
             status, data_time = EtaStatus.schedule_only, None
-        if at > baseline.high:
-            result[s.id] = EtaEstimate(status=EtaStatus.passed, scheduled_start=sched[0], scheduled_end=sched[1])
+        seen_at = held.get(s.id)
+        if seen_at is not None:
+            # Held pass: maybe passed; the estimate (if not yet past) is when the truck may come back.
+            if at <= baseline.high:
+                result[s.id] = _estimate(baseline, EtaStatus.maybe_passed, sched, data_time, seen_at)
+            else:
+                result[s.id] = EtaEstimate(status=EtaStatus.maybe_passed, seen_at=seen_at,
+                                           scheduled_start=sched[0], scheduled_end=sched[1])
+        elif at > baseline.high:
+            # No pass seen: maybe passed until no pass can count any more (slot end + arrival_pass_after_min).
+            gone = at > sched[1] + timedelta(minutes=settings.arrival_pass_after_min)
+            result[s.id] = EtaEstimate(status=EtaStatus.passed if gone else EtaStatus.maybe_passed,
+                                       scheduled_start=sched[0], scheduled_end=sched[1])
         else:
             result[s.id] = _estimate(baseline, status, sched, data_time)
     return result

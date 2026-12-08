@@ -70,7 +70,8 @@ class VehicleObservation(Base):
 
 class StopArrival(Base):
     __tablename__ = "stop_arrivals"
-    __table_args__ = (UniqueConstraint("stop_id", "car", "service_date"),)
+    __table_args__ = (UniqueConstraint("stop_id", "car", "service_date"),
+                      Index("ix_stop_arrivals_service_date_car", "service_date", "car"))
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     stop_id: Mapped[int] = mapped_column(ForeignKey("collection_stops.id"))

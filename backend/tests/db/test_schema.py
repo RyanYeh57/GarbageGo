@@ -1,3 +1,8 @@
+import importlib.util
+from pathlib import Path
+
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from sqlalchemy import inspect, text
 
 
@@ -25,3 +30,31 @@ def test_stop_arrivals_has_evidence_at(db_engine):
     columns = {c["name"]: c for c in inspect(db_engine).get_columns("stop_arrivals")}
     assert "evidence_at" in columns
     assert columns["evidence_at"]["nullable"] is False
+
+
+def _migration(filename):
+    """Load a migration module by file name (the names start with a digit, so no plain import)."""
+    path = Path(__file__).resolve().parents[2] / "app" / "db" / "migrations" / "versions" / filename
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_0002_upgrade_fills_existing_rows(db_session, add_stop):
+    # Back to the 0001 shape with one arrival already stored, then run 0002 inside the test transaction.
+    sid = add_stop(1)
+    conn = db_session.connection()
+    conn.execute(text("ALTER TABLE stop_arrivals DROP COLUMN evidence_at"))
+    conn.execute(text("INSERT INTO stop_arrivals (stop_id, car, service_date, arrived_at, method) "
+                      "VALUES (:sid, 'KED-0001', '2026-10-05', '2026-10-05 19:03+08', 'interpolated')"), {"sid": sid})
+    with Operations.context(MigrationContext.configure(conn)):
+        _migration("0002_stop_arrivals_evidence.py").upgrade()
+    assert conn.execute(text("SELECT evidence_at = arrived_at FROM stop_arrivals")).scalar_one() is True
+    assert conn.execute(text("SELECT is_nullable FROM information_schema.columns "
+                             "WHERE table_name = 'stop_arrivals' AND column_name = 'evidence_at'")).scalar_one() == "NO"
+
+
+def test_stop_arrivals_indexed_by_day_and_car(db_engine):
+    indexes = {i["name"]: i["column_names"] for i in inspect(db_engine).get_indexes("stop_arrivals")}
+    assert indexes.get("ix_stop_arrivals_service_date_car") == ["service_date", "car"]

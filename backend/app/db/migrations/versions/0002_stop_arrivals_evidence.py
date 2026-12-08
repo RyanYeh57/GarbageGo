@@ -13,8 +13,11 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Table is empty when this ships (no arrival detection before it), so no default needed.
-    op.add_column("stop_arrivals", sa.Column("evidence_at", sa.DateTime(timezone=True), nullable=False))
+    # Rows stored before this column existed get arrived_at (the earliest the evidence could be);
+    # rerun `python -m app.modules.eta.arrivals` for those days to get the real ping time.
+    op.add_column("stop_arrivals", sa.Column("evidence_at", sa.DateTime(timezone=True), nullable=True))
+    op.execute("UPDATE stop_arrivals SET evidence_at = arrived_at")
+    op.alter_column("stop_arrivals", "evidence_at", nullable=False)
 
 
 def downgrade() -> None:

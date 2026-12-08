@@ -16,6 +16,7 @@ dependencies = [
     "alembic",
     "psycopg[binary]>=3",
     "httpx",
+    "anthropic>=2.18,<3",
 ]
 
 [project.optional-dependencies]

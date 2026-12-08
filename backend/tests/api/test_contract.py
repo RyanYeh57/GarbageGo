@@ -1,8 +1,80 @@
 from datetime import time
 
+import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import text
 
+from app.api import chat as chat_api
+from app.core.rate_limit import RateLimiter
+from app.db.session import get_session
+from app.main import create_app
+from app.modules.agent.service import ChatUnavailable
 from app.modules.gis import valhalla
+from tests.agent.fakes import FakeClient, connection_error, resp
+from tests.agent.fakes import text as text_block
+from tests.conftest import USER
+
+BODY = {"message": "去哪倒", "lat": USER[0], "lon": USER[1], "at": "2026-12-07T18:00:00"}
+
+
+@pytest.fixture
+def chat_client(db_session):
+    """Factory: (TestClient, FakeClient) with a fresh limit of 2 requests per minute."""
+    with_clients = []
+
+    def _make(responses):
+        fake = FakeClient(responses)
+        app = create_app()
+        app.dependency_overrides[get_session] = lambda: db_session
+        app.dependency_overrides[chat_api.claude_client] = lambda: fake
+        limiter = RateLimiter(limit=2)
+        app.dependency_overrides[chat_api.get_chat_limiter] = lambda: limiter
+        c = TestClient(app)
+        with_clients.append(c)
+        return c, fake
+
+    yield _make
+    for c in with_clients:
+        c.close()
+
+
+def test_chat_shape(chat_client):
+    c, _ = chat_client([resp([text_block("好")], "end_turn")])
+    r = c.post("/chat", json=BODY)
+    assert r.status_code == 200
+    assert r.json() == {"reply": "好", "tool_results": [], "at": "2026-12-07T18:00:00+08:00"}
+
+
+def test_chat_rate_limited(chat_client):
+    c, fake = chat_client([resp([text_block("好")], "end_turn")] * 3)
+    assert [c.post("/chat", json=BODY).status_code for _ in range(3)] == [200, 200, 429]
+    assert c.post("/chat", json=BODY).json()["error"]["code"] == "rate_limited"
+    assert len(fake.calls) == 2  # blocked requests never reach Claude
+
+
+def test_chat_unavailable_is_503(chat_client):
+    c, _ = chat_client([connection_error()])
+    r = c.post("/chat", json=BODY)
+    assert r.status_code == 503 and r.json()["error"]["code"] == "chat_unavailable"
+
+
+def test_chat_without_credentials_is_503(db_session, monkeypatch):
+    def no_key():
+        raise ChatUnavailable
+
+    monkeypatch.setattr(chat_api, "get_claude_client", no_key)
+    app = create_app()
+    app.dependency_overrides[get_session] = lambda: db_session
+    with TestClient(app) as c:
+        r = c.post("/chat", json=BODY)
+    assert r.status_code == 503 and r.json()["error"]["code"] == "chat_unavailable"
+
+
+def test_chat_validation_does_not_count(chat_client):
+    c, _ = chat_client([resp([text_block("好")], "end_turn")] * 2)
+    for _ in range(3):
+        assert c.post("/chat", json={**BODY, "message": ""}).status_code == 422
+    assert c.post("/chat", json=BODY).status_code == 200
 
 
 def test_nearby_returns_candidates(client_with_db, db_session):

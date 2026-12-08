@@ -58,6 +58,15 @@ class Settings:
     # Recommendation (docs/specs/2026-12-08-recommendation-design.md).
     recommend_buffer_s: int = 180  # safety buffer in slack (§5); architect may tune
     recommend_max_walk_targets: int = 10  # nearest open stops sent to the Valhalla matrix (§4)
+    # Chat (docs/specs/2026-12-08-chat-design.md §8). Empty key -> the SDK looks for its own credentials.
+    anthropic_api_key: str = field(default="", repr=False)
+    chat_model: str = "claude-haiku-5-5"  # p1-tech-selection.md D4
+    chat_effort: str = "low"
+    chat_max_tokens: int = 4096  # thinking counts toward this
+    chat_max_tool_rounds: int = 3
+    chat_timeout_s: float = 15.0  # per Claude call
+    chat_max_retries: int = 1
+    chat_rate_limit_per_min: int = 10  # whole site (backend-architecture.md §5)
 
 
 @lru_cache
@@ -67,5 +76,6 @@ def get_settings() -> Settings:
         database_url=env.get("DATABASE_URL", ""),
         host_database_url=env.get("HOST_DATABASE_URL", ""),
         test_database_url=env.get("TEST_DATABASE_URL", ""),
+        anthropic_api_key=env.get("ANTHROPIC_API_KEY", ""),
         **({"valhalla_url": env["VALHALLA_URL"].rstrip("/")} if env.get("VALHALLA_URL") else {}),
     )

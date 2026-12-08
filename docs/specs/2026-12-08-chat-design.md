@@ -1,0 +1,154 @@
+# AI 助理（`POST /chat`）設計
+
+> **日期：** 2026-12-08
+> **狀態：** 已實作（2026-12-08，Implemented / Unverified：只有 Mock 測試，還沒用真的 Key 打過）；計畫：`docs/plans/2026-12-08-chat-implementation.md`
+> **對應：** `docs/architecture/api-reference.md` §2.7；`docs/architecture/backend-architecture.md` §3、§5、§6；`docs/architecture/p1-tech-selection.md` D4；工作清單 E2、E3
+
+## 1. 要做什麼、為什麼
+
+使用者在 App 打字問問題（例如「我現在去哪裡倒垃圾？」），後端請 Claude 回答。Claude 要先用工具查後端的真實資料，再用白話回答。
+
+為什麼：有些人不想看列表和地圖，只想問一句話。但答案裡的時間、地點、步行時間都必須來自後端的計算，不能讓 LLM 自己編（`AGENTS.md` §9.2）。
+
+## 2. 目標 / 不做 / 絕對不行
+
+| 類別 | 內容 |
+|---|---|
+| 目標 | 換掉 `fixtures.chat()`，API 格式（`ChatRequest`、`ChatResponse`）**不改** |
+| 目標 | Claude 只能透過 2 個工具拿資料，工具背後是已經寫好的 `recommendation`、`gis`、`eta` |
+| 目標 | `tool_results` 回傳查過的資料，讓 App 能顯示依據 |
+| 不做 | 記得前面的對話（一問一答，架構師決定 2026-12-08） |
+| 不做 | RAG、清運規則問答 |
+| 不做 | 串流回應（App 等整段回答） |
+| 絕對不行 | Claude 自己填座標或時間 |
+| 絕對不行 | 把使用者或收運點的座標送給 Claude |
+| 絕對不行 | Log 記使用者的問題內容或座標（`AGENTS.md` §9.4） |
+| 絕對不行 | API Key 寫進程式或提交到 Git |
+
+## 3. 方案（已選 1）
+
+| 方案 | 做法 | 取捨 |
+|---|---|---|
+| **1. 自己寫工具呼叫迴圈（選這個）** | 用 `client.messages.create` 自己跑「Claude 要查 → 後端查 → 交回結果」的來回 | 沒有 beta 依賴；好寫測試；可以限制輪數，也好收集 `tool_results` |
+| 2. SDK 的 Tool Runner | `client.beta.messages.tool_runner` 幫忙跑來回 | 程式最少，但是 beta；比較難限制輪數、收集結果、寫測試 |
+
+不考慮「每次固定先跑推薦，再請 Claude 寫字」：這樣回答不了「成功路24號幾點到？」這類問題，而且 D4 已經定了用 tool calling。
+
+## 4. 流程
+
+```text
+1. 超過次數限制 → 429 rate_limited
+2. 組訊息：使用者的問題 + 「現在時間：YYYY-MM-DD HH:MM（臺北）」
+3. 呼叫 Claude（帶 2 個工具）
+4. Claude 要用工具 → 後端執行（自動帶入使用者的 lat/lon/at）→ 結果交回 Claude → 回到 3
+5. 已經跑了 3 輪工具還想查 → 再呼叫 1 次，但 tool_choice = none（只准回答，不准再查）
+6. 取 Claude 的文字當 reply，連同 tool_results 回給 App
+```
+
+最多呼叫 Claude 4 次（3 輪工具 + 1 次收尾）。
+
+## 5. 工具
+
+工具的輸入**沒有** `lat`、`lon`、`at`。後端從 `/chat` 的請求自動帶入，Claude 想編也編不了。
+
+| 工具 | 輸入（都可省略） | 背後呼叫 | 交回 Claude 的內容 |
+|---|---|---|---|
+| `recommend_stops` | `deadline`：今天最晚幾點要倒完，`HH:MM` | `recommendation.recommend(session, lat, lon, at, deadline)` | `RecommendationResponse` |
+| `nearby_stops` | `radius_m`：100～1000，預設 500 | `gis.find_nearby_stops` + `eta_service.estimate_many` | 直線最近的 10 個點，每個附 ETA |
+
+- `deadline` 用 `at` 那天的日期組成臺北時間。格式錯 → 回 `is_error` 的工具結果，讓 Claude 自己修正。
+- `radius_m` 超出範圍或型別錯 → 同上。
+- 不認得的工具名稱 → 同上。
+- **交回 Claude 前，拿掉所有 `lat`、`lon` 欄位**（收運點座標離使用者很近，等於透露使用者位置）。App 拿到的 `tool_results` 保留完整資料。
+
+## 6. 給 Claude 的固定指示（系統提示）
+
+重點（確切字句留給實作者）：
+
+- 用繁體中文，簡短回答，先講結論。
+- 時間、地點、步行時間、距離**只能用工具查到的**。沒查到就說「目前沒有資料」，不要猜。
+- ETA 是估計值。資料是表定、歷史或過期 GPS 時，要說出來。
+- 推薦結果有 `message`（例如國定假日、附近沒有可行的點）時，照它的意思說。
+- 不要說出座標。
+- 跟倒垃圾無關的問題，說明只能回答倒垃圾相關的事。
+
+## 7. `tool_results` 格式
+
+```json
+[{"tool": "recommend_stops", "input": {"deadline": "19:00"}, "result": {"at": "...", "primary": {...}, "alternatives": [], "message": null}}]
+```
+
+- `result` 是完整資料（含座標），格式同對應的 API。
+- 工具出錯時：`{"tool": ..., "input": ..., "error": "錯誤說明"}`。
+
+## 8. 設定（`backend/app/core/config.py`）
+
+| 設定 | 預設 | 說明 |
+|---|---|---|
+| `anthropic_api_key` | 空 | 讀 `.env` 的 `ANTHROPIC_API_KEY`。空的時候 SDK 自己找（環境變數或 `ant auth login`） |
+| `chat_model` | `claude-haiku-5-5` | D4 已定；換模型只改這裡 |
+| `chat_effort` | `low` | 聊天要快又省 |
+| `chat_max_tokens` | 4096 | 思考也算在內，不能太小 |
+| `chat_max_tool_rounds` | 3 | |
+| `chat_timeout_s` | 15 | 每次呼叫 Claude |
+| `chat_max_retries` | 1 | SDK 自動重試次數 |
+| `chat_rate_limit_per_min` | 10 | 全站共用（`backend-architecture.md` §5） |
+
+`.env.example` 只加 `ANTHROPIC_API_KEY=` 這個名稱。
+
+## 9. 錯誤處理
+
+| 情況 | 回什麼 |
+|---|---|
+| 1 分鐘內已經 10 次 | `429`，`code = rate_limited` |
+| 沒有 Key、Claude 連不上、逾時、回錯誤 | `503`，`code = chat_unavailable`；`/recommendations` 不受影響 |
+| Claude 拒答（`stop_reason = refusal`） | `200`，`reply` = 「這個問題我沒辦法回答。」 |
+| 回答被 `max_tokens` 截斷（不管有沒有文字；有文字也只是半句，可能是半個時間） | `503`，`code = chat_unavailable` |
+| 工具自己出錯（資料庫錯誤） | `500`（跟其他 API 一樣） |
+
+次數限制：記錄在記憶體裡（單一 process）。輸入格式錯（422）不算次數。
+
+## 10. Log
+
+- 每次 `/chat` 只記：Claude 呼叫次數、用了哪些工具、input/output tokens、Claude 的 request id。
+- 失敗只記錯誤類型和 HTTP 狀態碼。
+- **不記**問題內容、回答內容、座標。
+
+## 11. 程式放哪
+
+| 檔案 | 內容 |
+|---|---|
+| `backend/app/modules/agent/tools.py`（新） | 工具定義、輸入檢查、執行、拿掉座標 |
+| `backend/app/modules/agent/service.py`（新） | `chat()`：迴圈、系統提示、錯誤轉換、log |
+| `backend/app/core/rate_limit.py`（新） | 每分鐘次數限制 |
+| `backend/app/api/chat.py` | 改呼叫 `agent.chat()`；處理 429、503 |
+| `backend/app/api/fixtures.py` | 刪掉（最後一個假資料） |
+| `backend/app/core/config.py` | §8 的設定 |
+| `backend/pyproject.toml` | 加 `anthropic`（架構師 2026-12-08 同意） |
+
+`agent` 只呼叫 `recommendation`、`gis`、`eta` 的 service，不寫 SQL、不做計算（`backend-architecture.md` §3）。
+
+## 12. 測試
+
+| 測試 | 怎麼測 |
+|---|---|
+| 工具 | 不用 Claude：輸入檢查、`deadline` 轉時間、拿掉座標、錯誤結果 |
+| 迴圈 | 假的 Claude client（照順序回預先寫好的回應）：直接回答、用 1 次工具、超過 3 輪後收尾、拒答、API 錯誤 → 503 |
+| 不洩漏 | 檢查送給假 Claude 的內容：沒有使用者座標、沒有 `lat`/`lon` 欄位 |
+| 次數限制 | 第 11 次回 429；過 60 秒後恢復（時間用參數傳入，不真的等） |
+| API | `client_with_db` + 假 Claude：回應格式、429、503 |
+
+全部用假的 Claude，不花錢。Mock 測試只證明程式邏輯。真的 Claude 等有 Key 後手動打 1 次（會花一點錢，先問架構師）。
+
+## 13. 已知限制
+
+- 使用者的問題原文會送給 Anthropic；使用者自己打地址進去時擋不住。
+- 收運點的地址（不是座標）會送給 Claude，從地址還是猜得到大概的區域。
+- 次數限制在記憶體裡：重開服務就歸零；開多個 worker 時各算各的。
+- Claude Haiku 5.5 拒答時沒有伺服器端備援模型，只能回固定句。
+
+## 14. 留給實作者決定
+
+- 系統提示的確切字句（照 §6 的意思）。
+- 工具說明（`description`）的確切字句。
+- 測試資料細節。

@@ -57,8 +57,8 @@
 | 編號 | 工作 | 誰 |
 |---|---|---|
 | E1 | `POST /recommendations` 真的推薦邏輯 + 測試 | ✅ 完成（2026-12-08，架構師）；趕上率評估還沒做 |
-| E2 | 申請 Claude API Key，把 Key 的名稱寫進 `.env.example`（不放真的 Key） | |
-| E3 | `POST /chat`：讓 Claude 呼叫我們的工具 | |
+| E2 | 申請 Claude API Key，把 Key 的名稱寫進 `.env.example`（不放真的 Key） | `.env.example` 已加名稱 `ANTHROPIC_API_KEY`（2026-12-08）；Key 尚未申請 |
+| E3 | `POST /chat`：讓 Claude 呼叫我們的工具 | ✅ 完成（2026-12-08，架構師）；Mock 測試；真的 Claude 未實測 |
 | E4 | 整合、文件、Demo 腳本 | |
 
 ## F. App

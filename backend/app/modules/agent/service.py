@@ -1,0 +1,108 @@
+"""/chat: one question, one answer, through a bounded Claude tool loop (docs/specs/2026-12-08-chat-design.md §4)."""
+import json
+import logging
+from datetime import datetime
+from functools import lru_cache
+
+import anthropic
+from sqlalchemy.orm import Session
+
+from app.api.schemas import ChatResponse
+from app.core.clock import TAIPEI
+from app.core.config import get_settings
+from app.modules.agent.tools import TOOLS, ToolError, run_tool, strip_coords
+
+log = logging.getLogger("garbagego.chat")
+
+REFUSAL_REPLY = "這個問題我沒辦法回答。"
+
+SYSTEM_PROMPT = """你是 GarbageGo 的倒垃圾小幫手，服務臺中市的使用者。
+
+- 用繁體中文回答，簡短，先講結論。
+- 收運點、地址、時間、垃圾車預計抵達時間（ETA）、步行時間、距離，只能用工具查到的結果。工具沒查到，就說「目前沒有資料」，不要猜。
+- ETA 是估計值。資料來源是表定時間、歷史紀錄或過期的 GPS 時，要講出來，讓使用者知道可能不準。
+- 推薦結果有 message（例如國定假日停收、附近沒有來得及的點）時，照它的意思告訴使用者。
+- 不要說出任何座標。
+- 跟倒垃圾無關的問題，說明你只能回答倒垃圾相關的事。"""
+
+
+class ChatUnavailable(Exception):
+    """Claude could not give an answer (no credentials, API error, empty reply)."""
+
+
+@lru_cache
+def get_claude_client() -> anthropic.Anthropic:
+    s = get_settings()
+    try:
+        return anthropic.Anthropic(api_key=s.anthropic_api_key or None,
+                                   timeout=s.chat_timeout_s, max_retries=s.chat_max_retries)
+    except anthropic.AnthropicError as e:  # e.g. CredentialsError when no key and no `ant auth login`
+        log.warning("chat client unavailable: %s", type(e).__name__)
+        raise ChatUnavailable from None
+
+
+def _create(client, messages: list[dict], tool_choice: dict):
+    s = get_settings()
+    try:
+        return client.messages.create(
+            model=s.chat_model, max_tokens=s.chat_max_tokens, system=SYSTEM_PROMPT,
+            tools=TOOLS, tool_choice=tool_choice, messages=messages,
+            output_config={"effort": s.chat_effort},
+        )
+    except anthropic.AnthropicError as e:
+        log.warning("chat call failed: %s status=%s", type(e).__name__, getattr(e, "status_code", None))
+        raise ChatUnavailable from None
+
+
+def _run(session: Session, use, lat: float, lon: float, at: datetime) -> tuple[dict, dict]:
+    """Run one tool_use block. Returns (block for Claude, entry for the App)."""
+    try:
+        result = run_tool(session, use.name, use.input, lat, lon, at)
+    except ToolError as e:
+        return ({"type": "tool_result", "tool_use_id": use.id, "content": str(e), "is_error": True},
+                {"tool": use.name, "input": use.input, "error": str(e)})
+    return ({"type": "tool_result", "tool_use_id": use.id,
+             "content": json.dumps(strip_coords(result), ensure_ascii=False)},
+            {"tool": use.name, "input": use.input, "result": result})
+
+
+def chat(session: Session, client, message: str, lat: float, lon: float, at: datetime) -> ChatResponse:
+    max_rounds = get_settings().chat_max_tool_rounds
+    now = at.astimezone(TAIPEI)
+    messages: list[dict] = [{"role": "user", "content": f"現在時間：{now:%Y-%m-%d %H:%M}（臺北）\n\n{message}"}]
+    tool_results: list[dict] = []
+    calls, tokens_in, tokens_out, request_id = 0, 0, 0, None
+
+    def done(reply: str) -> ChatResponse:
+        log.info("chat calls=%d tools=%s tokens_in=%d tokens_out=%d request_id=%s",
+                 calls, ",".join(t["tool"] for t in tool_results) or "-", tokens_in, tokens_out, request_id)
+        return ChatResponse(reply=reply, tool_results=tool_results, at=at)
+
+    for call in range(max_rounds + 1):
+        final = call == max_rounds
+        resp = _create(client, messages, {"type": "none"} if final else {"type": "auto"})
+        calls += 1
+        tokens_in += resp.usage.input_tokens
+        tokens_out += resp.usage.output_tokens
+        request_id = getattr(resp, "_request_id", None)
+
+        if resp.stop_reason == "refusal":
+            return done(REFUSAL_REPLY)
+        if resp.stop_reason == "max_tokens":  # cut off: any text is half a sentence, maybe half a time
+            log.warning("chat reply cut off: calls=%d", calls)
+            raise ChatUnavailable
+        uses = [b for b in resp.content if b.type == "tool_use"]
+        if final or resp.stop_reason != "tool_use" or not uses:
+            reply = "".join(b.text for b in resp.content if b.type == "text").strip()
+            if not reply:
+                log.warning("chat empty reply: stop_reason=%s", resp.stop_reason)
+                raise ChatUnavailable
+            return done(reply)
+
+        blocks = []
+        for use in uses:
+            block, entry = _run(session, use, lat, lon, at)
+            blocks.append(block)
+            tool_results.append(entry)
+        messages += [{"role": "assistant", "content": resp.content}, {"role": "user", "content": blocks}]
+    raise AssertionError("unreachable: the last call always returns")

@@ -45,12 +45,19 @@ def reason_text(eta: EtaEstimate, walk: WalkEstimate, at: datetime) -> str:
             f"（{SOURCE_TEXT[eta.status]}），到了大約等 {wait_min} 分鐘。")
 
 
+def _slack_s(eta: EtaEstimate, at: datetime, walk_s: int, buffer_s: int) -> int:
+    return int((eta.eta_low - at).total_seconds()) - walk_s - buffer_s
+
+
+def _in_time(eta: EtaEstimate, slack_s: int, deadline: datetime | None) -> bool:
+    return slack_s >= 0 and (deadline is None or eta.eta <= deadline)
+
+
 def assess(stop: StopCandidate, eta: EtaEstimate, walk: WalkEstimate, at: datetime, deadline: datetime | None,
            buffer_s: int) -> RecommendationItem:
     """Slack, feasibility, risks and reason for one stop. eta must not be passed / no_data."""
-    slack_s = int((eta.eta_low - at).total_seconds()) - walk.duration_s - buffer_s
-    feasible = slack_s >= 0 and (deadline is None or eta.eta <= deadline)
-    return RecommendationItem(stop=stop, walk=walk, eta=eta, slack_s=slack_s, feasible=feasible,
+    slack_s = _slack_s(eta, at, walk.duration_s, buffer_s)
+    return RecommendationItem(stop=stop, walk=walk, eta=eta, slack_s=slack_s, feasible=_in_time(eta, slack_s, deadline),
                               risks=_risks(stop, eta, walk), reason=reason_text(eta, walk, at))
 
 
@@ -73,7 +80,10 @@ def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: 
     etas = eta_service.estimate_many(session, [s.id for s in stops], at)
     if all(e.status is EtaStatus.no_data for e in etas.values()):
         return _empty(at, NO_STOPS_MESSAGE.format(radius_m=radius_m))
-    open_stops = [s for s in stops if s.id in etas and etas[s.id].status in STATUS_ORDER]
+    # Drop stops that are too late even with a zero-second walk before picking the nearest few,
+    # so a reachable stop further out is not crowded out by unreachable near ones.
+    open_stops = [s for s in stops if s.id in etas and etas[s.id].status in STATUS_ORDER
+                  and _in_time(etas[s.id], _slack_s(etas[s.id], at, 0, settings.recommend_buffer_s), deadline)]
     picked = open_stops[:settings.recommend_max_walk_targets]  # stops come nearest first
     walks = gis.walk_times((lat, lon), {s.id: (s.lat, s.lon) for s in picked})
     items = [assess(s, etas[s.id], walks[s.id], at, deadline, settings.recommend_buffer_s) for s in picked]

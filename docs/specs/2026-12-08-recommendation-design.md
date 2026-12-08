@@ -38,7 +38,7 @@
 1. at 是國定假日 → primary = null、alternatives = []、message = 假日訊息
 2. find_nearby_stops(lat, lon, radius_m, at)        # 直線距離由近到遠，最多 50 個
 3. estimate_many(全部候選 id, at)                    # 只查 DB，便宜
-4. 丟掉 passed、no_data
+4. 丟掉 passed、no_data，以及「就算走路 0 秒也來不及」的點（slack 為負，或 eta 晚於 deadline）
 5. 剩下的取直線最近的 10 個                           # 設定檔 recommend_max_walk_targets
 6. walk_times(起點, 這 10 個)                         # 1 次 Valhalla matrix
 7. 每個點算 slack、feasible、risks

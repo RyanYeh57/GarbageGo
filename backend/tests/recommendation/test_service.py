@@ -96,3 +96,13 @@ def test_recommend_deadline_passes_through(db_session, add_stop, matrix_calls):
     r = run(db_session, at(18, 0), deadline=at(18, 30))
     assert r.primary is None
     assert r.message == "附近 500 公尺內目前沒有確定趕得上的收運點。"
+
+
+def test_recommend_skips_stops_that_cannot_make_it_before_walking(db_session, add_stop, matrix_calls):
+    # The nearest 10 are collected after the deadline; the 11th is in time. It must still be found.
+    for n in range(1, 11):
+        add_stop(n, dlat=0.0003 * n, slots=[(1, "general", time(19, 30), time(19, 30))])
+    in_time = add_stop(11, dlat=0.0033, slots=[(1, "general", time(18, 45), time(18, 45))])
+    r = run(db_session, at(18, 0), deadline=at(19, 0))
+    assert r.primary is not None and r.primary.stop.id == in_time
+    assert len(matrix_calls[0]) == 1

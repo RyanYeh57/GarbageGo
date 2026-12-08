@@ -1,7 +1,7 @@
 # AI 助理（`POST /chat`）設計
 
 > **日期：** 2026-12-08
-> **狀態：** 已確認（2026-12-08）
+> **狀態：** 已實作（2026-12-08，Implemented / Unverified：只有 Mock 測試，還沒用真的 Key 打過）；計畫：`docs/plans/2026-12-08-chat-implementation.md`
 > **對應：** `docs/architecture/api-reference.md` §2.7；`docs/architecture/backend-architecture.md` §3、§5、§6；`docs/architecture/p1-tech-selection.md` D4；工作清單 E2、E3
 
 ## 1. 要做什麼、為什麼

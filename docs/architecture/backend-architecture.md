@@ -142,7 +142,7 @@ api  →  agent  →  recommendation  →  gis, eta  →  db
 | eta | `estimate` | 收運點 id、時間 | ETA 結果（見下）；沒座標／`suspect`／不存在 → 空 | 待定 |
 | eta | `estimate_many` | 多個收運點 id、時間（評分用：可限制歷史截止日、關掉歷史或即時、`redetect_today` 用 `at` 以前的 GPS 重新判斷今天的到點） | 每點的 ETA 結果，一次查完（推薦用） | 待定 |
 | recommendation | `recommend` | 位置、時間、可選的「最晚幾點」 | 排序後的推薦＋備案＋理由 | 待定 |
-| agent | `chat` | 使用者訊息、位置 | 文字回答＋引用的工具結果 | 待定 |
+| agent | `chat` | 使用者訊息、位置 | 文字回答＋引用的工具結果（設計：`docs/specs/2026-12-08-chat-design.md`） | 待定 |
 
 **ETA 結果固定格式（最重要的一個合約）：**
 
@@ -213,7 +213,7 @@ slack = eta_low − (現在 + 步行時間) − 安全緩衝
 | `GET /stops/{id}/eta?at=` | 單一收運點今天的 ETA（格式同 §4「ETA 結果」） | eta | 待定 |
 | `POST /recommendations` | 推薦 | recommendation | 待定 |
 | `GET /routes/walk?from_lat=&from_lon=&to_lat=&to_lon=` | 步行路線，回解碼好的座標陣列（`[lon, lat]`） | gis | 待定 |
-| `POST /chat` | LLM 對話 | agent | 待定 |
+| `POST /chat` | LLM 對話（Claude tool calling，設計：`docs/specs/2026-12-08-chat-design.md`） | agent | 待定 |
 
 - **API 分工（原則：架構師決定 2026-11-22；實際負責人待定，之後重新分配）：** 每支 API 由一個人負責，從 HTTP 到背後的模組和測試整條做完。架構師第 1 週先把全部規格（`schemas.py`）和假資料定好；之後各自把自己那幾支換成真的。規格要改，先告訴架構師，因為做 App 的人也在用。
 - `/stops/{id}/eta` 讓 ETA 不用等推薦做完，就能自己測、自己 Demo；App 也能在收運點詳細頁直接顯示。

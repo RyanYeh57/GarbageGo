@@ -26,3 +26,9 @@ def test_chat_settings_defaults(monkeypatch):
         assert "sk-test" not in repr(s)
     finally:
         get_settings.cache_clear()
+
+
+def test_arrival_pass_window_defaults():
+    # docs/specs/2026-12-08-eta-passed-window-design.md §4
+    s = get_settings()
+    assert (s.arrival_pass_before_min, s.arrival_pass_after_min) == (30, 45)

@@ -1,8 +1,10 @@
 """Arrival detection: when did the truck pass each stop? Writes stop_arrivals.
 
 For each visible stop with a general slot that day, link the truck's consecutive GPS pings
-(at most max_ping_gap_min apart) into segments, find the segment closest to the stop
-(EPSG:3826, metres) and, if it is within the radius, interpolate the passing time.
+(at most max_ping_gap_min apart) into segments and interpolate when each segment passes the stop
+(EPSG:3826, metres). A pass counts only within the radius and between slot start -
+arrival_pass_before_min and slot end + arrival_pass_after_min; the arrival is the counted pass
+closest in time to the slot (docs/specs/2026-12-08-eta-passed-window-design.md §4).
 evidence_at is the later ping's time: an estimate at `at` may only use arrivals with
 evidence_at <= at (docs/specs/2026-12-07-eta-design.md §4.1, §4.5).
 
@@ -22,36 +24,43 @@ from app.core.config import get_settings
 
 METHOD = "interpolated"
 
-# One row per stop: the closest segment within the radius. Every ping is also a zero-length segment,
-# so a lone ping near the stop still counts. Ties go to the earliest arrival, then earliest evidence.
+# One row per stop: among passes within the radius whose time falls in [s0 - pass_before, s1 + pass_after],
+# the one closest in time to the slot (0 inside s0..s1), then the closest in space, then the earliest.
+# GPS is read from the wider w0..w1 so a segment can start before the pass window. Every ping is also
+# a zero-length segment, so a lone ping near the stop still counts.
 # {scope} and {cutoff} are empty for the backfill; detect_as_of fills them in.
 _DETECT = """
 WITH cand AS (
     SELECT s.id AS stop_id, s.car_licence AS car, ST_Transform(s.geom, 3826) AS g, sc.start_time, sc.end_time,
-           (CAST(:day AS date) + sc.start_time) AT TIME ZONE 'Asia/Taipei' - make_interval(mins => :before) AS w0,
-           (CAST(:day AS date) + sc.end_time) AT TIME ZONE 'Asia/Taipei' + make_interval(mins => :after) AS w1
+           (CAST(:day AS date) + sc.start_time) AT TIME ZONE 'Asia/Taipei' AS s0,
+           (CAST(:day AS date) + sc.end_time) AT TIME ZONE 'Asia/Taipei' AS s1
     FROM collection_stops s JOIN collection_schedules sc ON sc.stop_id = s.id
     WHERE s.geom IS NOT NULL AND s.geocode_level <> 'suspect' AND s.car_licence IS NOT NULL
       AND sc.kind = 'general' AND sc.day_index = ANY(:day_indexes){scope}
+), win AS (
+    SELECT *, s0 - make_interval(mins => :before) AS w0, s1 + make_interval(mins => :after) AS w1 FROM cand
 ), pings AS (
-    SELECT c.stop_id, c.car, c.g, c.start_time, c.end_time, v.observed_at AS t1, ST_Transform(v.geom, 3826) AS p1,
+    SELECT c.stop_id, c.car, c.g, c.start_time, c.end_time, c.s0, c.s1,
+           v.observed_at AS t1, ST_Transform(v.geom, 3826) AS p1,
            LEAD(v.observed_at) OVER w AS t2, LEAD(ST_Transform(v.geom, 3826)) OVER w AS p2
-    FROM cand c JOIN vehicle_observations v ON v.car = c.car AND v.observed_at BETWEEN c.w0 AND c.w1{cutoff}
+    FROM win c JOIN vehicle_observations v ON v.car = c.car AND v.observed_at BETWEEN c.w0 AND c.w1{cutoff}
     WINDOW w AS (PARTITION BY c.stop_id ORDER BY v.observed_at)
 ), segs AS (
-    SELECT stop_id, car, g, start_time, end_time, t1, t1 AS t2, p1 AS seg FROM pings
+    SELECT stop_id, car, g, start_time, end_time, s0, s1, t1, t1 AS t2, p1 AS seg FROM pings
     UNION ALL
-    SELECT stop_id, car, g, start_time, end_time, t1, t2, ST_MakeLine(p1, p2) FROM pings
+    SELECT stop_id, car, g, start_time, end_time, s0, s1, t1, t2, ST_MakeLine(p1, p2) FROM pings
     WHERE t2 IS NOT NULL AND t2 - t1 <= make_interval(mins => :gap)
 ), scored AS (
-    SELECT stop_id, car, start_time, end_time, t2 AS evidence_at, ST_Distance(g, seg) AS d,
+    SELECT stop_id, car, start_time, end_time, s0, s1, t2 AS evidence_at, ST_Distance(g, seg) AS d,
            t1 + (CASE WHEN t2 = t1 OR ST_Length(seg) = 0 THEN 0 ELSE ST_LineLocatePoint(seg, g) END)
                 * (t2 - t1) AS arrived_at
     FROM segs
 )
 SELECT DISTINCT ON (stop_id) stop_id, car, arrived_at, evidence_at, start_time, end_time
-FROM scored WHERE d <= :radius
-ORDER BY stop_id, d, arrived_at, evidence_at
+FROM scored
+WHERE d <= :radius
+  AND arrived_at BETWEEN s0 - make_interval(mins => :pass_before) AND s1 + make_interval(mins => :pass_after)
+ORDER BY stop_id, GREATEST(s0 - arrived_at, arrived_at - s1, interval '0'), d, arrived_at, evidence_at
 """
 _FULL_DAY = _DETECT.format(scope="", cutoff="")
 COUNT_SQL = text(f"SELECT count(*) FROM ({_FULL_DAY}) a")
@@ -79,6 +88,7 @@ def _params(day: date, indexes: list[int], radius_m: float | None) -> dict:
     settings = get_settings()
     return {"day": day, "day_indexes": indexes, "gap": settings.max_ping_gap_min,
             "before": settings.arrival_window_before_min, "after": settings.arrival_window_after_min,
+            "pass_before": settings.arrival_pass_before_min, "pass_after": settings.arrival_pass_after_min,
             "radius": settings.arrival_radius_m if radius_m is None else radius_m}
 
 

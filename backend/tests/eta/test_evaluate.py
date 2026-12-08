@@ -23,6 +23,7 @@ def test_score_mae_rmse_coverage():
     actual = T(19, 0)
     s = score([(actual, answer(T(19, 2))), (actual, answer(T(18, 56)))])
     assert (s.asked, s.answered, s.false_passed) == (2, 2, 0)
+    assert s.maybe == 0
     assert s.mae_min == pytest.approx(3)
     assert s.rmse_min == pytest.approx(math.sqrt(10))
     assert s.coverage == pytest.approx(1.0)
@@ -37,13 +38,21 @@ def test_score_coverage_counts_outside_range():
 def test_score_counts_false_passed_separately():
     s = score([(T(19, 0), EtaEstimate(status=EtaStatus.passed))])
     assert (s.asked, s.answered, s.false_passed) == (1, 0, 1)
+    assert s.maybe == 0
     assert s.mae_min is None and s.rmse_min is None and s.coverage is None
 
 
 def test_score_ignores_no_eta():
     s = score([(T(19, 0), EtaEstimate(status=EtaStatus.no_data))])
     assert (s.asked, s.answered, s.false_passed) == (1, 0, 0)
+    assert s.maybe == 0
     assert s.mae_min is None
+
+
+def test_score_counts_maybe_separately():
+    s = score([(T(19, 0), EtaEstimate(status=EtaStatus.maybe_passed, eta=T(19, 0), eta_low=T(18, 50),
+                                      eta_high=T(19, 10)))])
+    assert (s.asked, s.answered, s.false_passed, s.maybe) == (1, 0, 0, 1)
 
 
 def test_evaluate_end_to_end(db_session, add_stop, add_arrival):
@@ -90,8 +99,22 @@ def test_evaluate_counts_missed_after_arrival(db_session, add_stop, add_arrival)
     add_arrival(sid, monday, eta_high - timedelta(minutes=15))
     result = evaluate(db_session)
     assert result.missed[("schedule", 10)] == 1  # asked 5 min before eta_high -> still an ETA
-    assert result.missed[("schedule", 30)] == 0  # asked 15 min after eta_high -> passed
+    # Asked 15 min after eta_high (19:24): past eta_high and before 19:45, so the reply is maybe_passed.
+    # The service does not return maybe_passed yet (Task 4 changes this to missed 0 and missed_maybe 1).
+    assert result.missed[("schedule", 30)] == 0
+    assert result.missed_maybe[("schedule", 30)] == 0
     assert "漏報已過" in render(result, "python -m app.modules.eta.evaluate")
+
+
+def test_evaluate_date_range(db_session, add_stop, add_arrival):
+    sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
+    for d in (date(2026, 10, 26), date(2026, 11, 9)):
+        add_arrival(sid, d, T(19, 5, d))  # one answer in the development range, one in the test period
+    for d in (date(2026, 10, 5), date(2026, 10, 12), date(2026, 10, 19)):
+        add_arrival(sid, d, T(19, 0, d))  # history
+    result = evaluate(db_session, start=date(2026, 10, 24), end=date(2026, 11, 6))
+    assert result.per_day == {date(2026, 10, 26): 1}
+    assert result.statuses[("history", 30)] == {"historical": 1}  # history stops at start: three records
 
 
 def test_evaluate_seen_pass_is_not_missed(db_session, add_stop, add_arrival, add_ping):

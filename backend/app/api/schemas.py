@@ -41,6 +41,7 @@ class EtaStatus(str, Enum):
     schedule_only = "schedule_only"
     stale = "stale"
     passed = "passed"
+    maybe_passed = "maybe_passed"  # docs/specs/2026-12-08-eta-maybe-passed-design.md §5
     no_data = "no_data"
 
 
@@ -90,6 +91,7 @@ class EtaEstimate(BaseModel):
     scheduled_start: TaipeiDatetime | None = None
     scheduled_end: TaipeiDatetime | None = None
     method: str | None = None
+    seen_at: TaipeiDatetime | None = None
 
 
 class WalkEstimate(BaseModel):

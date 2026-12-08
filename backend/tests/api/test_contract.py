@@ -14,26 +14,31 @@ def test_nearby_returns_candidates(client_with_db, db_session):
     assert {"id", "address", "lat", "lon", "geocode_level", "today_slots", "distance_m"} <= set(r.json()[0])
 
 
-def test_recommendation_shape(client):
-    r = client.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736})
+def test_recommendation_shape(client_with_db, add_stop, monkeypatch):
+    add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
+    monkeypatch.setattr(valhalla, "matrix", lambda o, t, client=None: [(120, 100)] * len(t))
+    r = client_with_db.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736,
+                                                      "at": "2026-10-05T18:00:00", "deadline": "2026-10-05T19:30:00"})
     body = r.json()
     assert r.status_code == 200
-    assert body["primary"]["eta"]["status"] in {"live", "historical", "schedule_only", "stale", "passed", "no_data"}
+    assert set(body) == {"at", "primary", "alternatives", "message"}
+    assert body["primary"]["eta"]["status"] == "schedule_only"
+    assert body["primary"]["walk"] == {"duration_s": 120, "distance_m": 100, "method": "valhalla"}
     assert len(body["alternatives"]) <= 2
 
 
-def test_at_param_is_echoed(client):
-    r = client.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736, "at": "2026-11-23T11:00:00Z"})
+def test_at_param_is_echoed(client_with_db):
+    r = client_with_db.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736, "at": "2026-11-23T11:00:00Z"})
     assert r.json()["at"] == "2026-11-23T19:00:00+08:00"
 
 
-def test_naive_at_is_read_as_taipei(client):
-    r = client.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736, "at": "2026-11-23T19:00:00"})
+def test_naive_at_is_read_as_taipei(client_with_db):
+    r = client_with_db.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736, "at": "2026-11-23T19:00:00"})
     assert r.json()["at"] == "2026-11-23T19:00:00+08:00"
 
 
-def test_datetimes_have_taipei_offset(client):
-    r = client.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736})
+def test_datetimes_have_taipei_offset(client_with_db):
+    r = client_with_db.post("/recommendations", json={"lat": 24.1477, "lon": 120.6736})
     assert r.json()["at"].endswith("+08:00")
 
 

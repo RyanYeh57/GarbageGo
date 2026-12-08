@@ -220,7 +220,15 @@
 | `at` | 用哪個時間算的 |
 | `primary` | 主推薦；全部趕不上時是 `null` |
 | `alternatives` | 備案，最多 2 個 |
-| `message` | 特殊狀況的說明，例如國定假日停收、全部趕不上；平常是 `null` |
+| `message` | 特殊狀況的說明；平常是 `null`。三種文字見下表 |
+
+| 情況 | `message` |
+|---|---|
+| 國定假日 | `今天是國定假日，停止沿街收運，請查環保局國定假日定點班表` |
+| 附近沒有今天收一般垃圾的點 | `附近 {radius_m} 公尺內今天沒有收一般垃圾的點。` |
+| 有點但都來不及 | `附近 {radius_m} 公尺內目前沒有確定趕得上的收運點。` |
+
+**怎麼算（2026-12-08 起是真資料，`docs/specs/2026-12-08-recommendation-design.md`）：** 直線最近、還沒過、今天有收的 10 個點，用 Valhalla 一次算步行。`slack_s = eta_low − (at + 步行) − 180 秒`；`slack_s ≥ 0` 且（有給 `deadline` 時）`eta ≤ deadline` 才算來得及。只回來得及的點：先比步行短，再比資料新（`live` > `stale` > `historical` > `schedule_only`）。
 
 `primary` 和每個備案的內容：
 
@@ -232,16 +240,16 @@
 | `slack_s` | 到了之後還能等幾秒。正的＝來得及。算不出來是 `null` |
 | `feasible` | 來不來得及 |
 | `risks` | 風險標籤，見 §3.3。空陣列＝沒有已知風險 |
-| `reason` | 給使用者看的一句話理由 |
+| `reason` | 給使用者看的一句話理由（固定句型，備案前面加「備案：」） |
 
 ```json
-{"at": "2026-11-24T18:50:00+08:00",
+{"at": "2026-11-24T18:00:00+08:00",
  "primary": {"stop": {"id": 1001, "...": "..."},
-             "walk": {"duration_s": 90, "distance_m": 75, "method": "valhalla"},
-             "eta": {"status": "live", "...": "..."},
-             "slack_s": 600, "feasible": true, "risks": [],
-             "reason": "[假資料] 走路 2 分鐘，車子用即時 GPS 估計，時間最寬裕。"},
- "alternatives": [{"stop": {"id": 1003, "...": "..."}, "risks": ["schedule_only"], "...": "..."}],
+             "walk": {"duration_s": 120, "distance_m": 100, "method": "valhalla"},
+             "eta": {"status": "schedule_only", "eta": "2026-11-24T19:00:00+08:00", "...": "..."},
+             "slack_s": 2340, "feasible": true, "risks": ["schedule_only"],
+             "reason": "走路 2 分鐘，車子預計 19:00 到（只有表定時間），到了大約等 58 分鐘。"},
+ "alternatives": [{"stop": {"id": 1003, "...": "..."}, "reason": "備案：走路 3 分鐘，……", "...": "..."}],
  "message": null}
 ```
 

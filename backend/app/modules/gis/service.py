@@ -5,7 +5,9 @@ from datetime import datetime
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.schemas import GeocodeLevel, ScheduleSlot, StopCandidate, StopDetail, WalkRoute, WasteKind, WeeklySlot
+from app.api.schemas import (
+    GeocodeLevel, ScheduleSlot, StopCandidate, StopDetail, WalkEstimate, WalkRoute, WasteKind, WeeklySlot,
+)
 from app.core.config import get_settings
 from app.modules.gis import valhalla
 
@@ -88,12 +90,38 @@ def _straight_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(a))
 
 
+def _fallback_walk(from_lat: float, from_lon: float, to_lat: float, to_lon: float) -> tuple[int, int]:
+    """Straight line x detour factor at walking speed -> (duration_s, distance_m)."""
+    walk_m = _straight_m(from_lat, from_lon, to_lat, to_lon) * DETOUR_FACTOR
+    return round(walk_m / WALK_SPEED_MPS), round(walk_m)
+
+
 def walk_route(from_lat: float, from_lon: float, to_lat: float, to_lon: float) -> WalkRoute:
     """Walking route from Valhalla; a straight line marked `fallback` when Valhalla fails."""
     try:
         duration_s, distance_m, coords = valhalla.route((from_lat, from_lon), (to_lat, to_lon))
         return WalkRoute(duration_s=duration_s, distance_m=distance_m, method="valhalla", coordinates=coords)
     except valhalla.ValhallaError:
-        walk_m = _straight_m(from_lat, from_lon, to_lat, to_lon) * DETOUR_FACTOR
-        return WalkRoute(duration_s=round(walk_m / WALK_SPEED_MPS), distance_m=round(walk_m), method="fallback",
+        duration_s, distance_m = _fallback_walk(from_lat, from_lon, to_lat, to_lon)
+        return WalkRoute(duration_s=duration_s, distance_m=distance_m, method="fallback",
                          coordinates=[(from_lon, from_lat), (to_lon, to_lat)])
+
+
+def walk_times(origin: tuple[float, float], targets: dict[int, tuple[float, float]]) -> dict[int, WalkEstimate]:
+    """Walking time to many stops (id -> (lat, lon)) in one Valhalla call. A failed call, or a stop
+    Valhalla cannot reach, falls back to the straight-line estimate marked `fallback`."""
+    if not targets:
+        return {}
+    ids = list(targets)
+    try:
+        rows = valhalla.matrix(origin, [targets[i] for i in ids])
+    except valhalla.ValhallaError:
+        rows = [None] * len(ids)
+    walks = {}
+    for stop_id, row in zip(ids, rows):
+        if row is None:
+            duration_s, distance_m = _fallback_walk(*origin, *targets[stop_id])
+            walks[stop_id] = WalkEstimate(duration_s=duration_s, distance_m=distance_m, method="fallback")
+        else:
+            walks[stop_id] = WalkEstimate(duration_s=row[0], distance_m=row[1], method="valhalla")
+    return walks

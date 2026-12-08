@@ -1,6 +1,7 @@
 """Settings read from environment variables, falling back to the repo-root .env file."""
 import os
 from dataclasses import dataclass, field
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -26,11 +27,34 @@ class Settings:
     database_url: str = ""
     host_database_url: str = ""
     test_database_url: str = ""
+    # Walking routes. Public FOSSGIS server; point at a self-hosted Valhalla if it is too slow.
+    valhalla_url: str = "https://valhalla1.openstreetmap.de"
     # 84004 d1..d7 -> ISO weekday (1 = Monday). Checked with GPS in plan Task 6:
     # d1..d7 = Monday..Sunday (docs/research/opendata-api-check.md §10).
     schedule_day_index_to_iso_weekday: dict[int, int] = field(
         default_factory=lambda: {i: i for i in range(1, 8)}
     )
+    # No street collection on national holidays; 84004 has no holiday timetable
+    # (backend-architecture.md §1). 2026 list from the EPB notice; add 2027 when announced.
+    national_holidays: frozenset[date] = field(
+        default_factory=lambda: frozenset(
+            date(2026, m, d) for m, d in [(1, 1), (2, 17), (2, 19), (2, 28), (4, 4), (5, 1), (6, 19),
+                                          (9, 25), (9, 28), (10, 10), (12, 25)]
+        )
+    )
+    # ETA (docs/specs/2026-12-07-eta-design.md). Tune on the development period only (DESIGN.md §8.1).
+    arrival_radius_m: float = 100  # stop-to-GPS-segment distance that counts as an arrival
+    arrival_window_before_min: int = 60  # GPS searched from slot start - 60 min ...
+    arrival_window_after_min: int = 90  # ... to slot end + 90 min
+    max_ping_gap_min: int = 15  # pings further apart are not linked into a segment
+    live_gps_max_age_min: int = 15  # newer GPS -> live, older -> stale
+    history_min_records: int = 3
+    history_weeks: int = 8
+    # Development-period calibration (docs/research/eta-arrivals.md, 2026-12-07, 240,107 arrivals at 100 m).
+    schedule_offset_low_min: int = -16  # P10 of (arrival - slot start)
+    schedule_offset_high_min: int = 23  # P90 of (arrival - slot end)
+    delay_max_records: int = 3  # today's arrivals used for the delay median
+    delay_window_min: int = 60  # ... and only those within the last 60 min
 
 
 @lru_cache
@@ -40,4 +64,5 @@ def get_settings() -> Settings:
         database_url=env.get("DATABASE_URL", ""),
         host_database_url=env.get("HOST_DATABASE_URL", ""),
         test_database_url=env.get("TEST_DATABASE_URL", ""),
+        **({"valhalla_url": env["VALHALLA_URL"].rstrip("/")} if env.get("VALHALLA_URL") else {}),
     )

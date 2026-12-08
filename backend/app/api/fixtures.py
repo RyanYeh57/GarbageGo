@@ -14,11 +14,8 @@ from app.api.schemas import (
     RecommendationResponse,
     ScheduleSlot,
     StopCandidate,
-    StopDetail,
     WalkEstimate,
-    WalkRoute,
     WasteKind,
-    WeeklySlot,
 )
 
 FAKE_NOTE = "[假資料] "
@@ -39,10 +36,6 @@ def _today_slots(stop_id: int) -> list[ScheduleSlot]:
     ]
 
 
-def has_stop(stop_id: int) -> bool:
-    return stop_id in _STOPS
-
-
 def nearby_stops() -> list[StopCandidate]:
     return [
         StopCandidate(
@@ -58,14 +51,6 @@ def nearby_stops() -> list[StopCandidate]:
         )
         for n, (stop_id, (lat, lon, level, _, distance, _)) in enumerate(_STOPS.items(), start=1)
     ]
-
-
-def stop_detail(stop_id: int) -> StopDetail:
-    stop = next(s for s in nearby_stops() if s.id == stop_id)
-    start, end = _STOPS[stop_id][3]
-    weekly = [WeeklySlot(weekday=d, kind=WasteKind.general, start=start, end=end) for d in (1, 2, 4, 5, 6)]
-    weekly += [WeeklySlot(weekday=d, kind=WasteKind.recycle, start=start, end=end) for d in (1, 5)]
-    return StopDetail(**stop.model_dump(exclude={"today_slots", "distance_m"}), car_licence="TEST-0001", weekly=weekly)
 
 
 def stop_eta(stop_id: int, at: datetime) -> EtaEstimate:
@@ -108,14 +93,6 @@ def recommendation(at: datetime) -> RecommendationResponse:
         reason=FAKE_NOTE + "備案：只有表定時間，沒有即時 GPS。",
     )
     return RecommendationResponse(at=at, primary=primary, alternatives=[backup])
-
-
-def walk_route(from_lat: float, from_lon: float, to_lat: float, to_lon: float) -> WalkRoute:
-    mid = ((from_lon + to_lon) / 2, (from_lat + to_lat) / 2)
-    return WalkRoute(
-        duration_s=300, distance_m=350, method="fallback",
-        coordinates=[(from_lon, from_lat), mid, (to_lon, to_lat)],
-    )
 
 
 def chat(at: datetime) -> ChatResponse:

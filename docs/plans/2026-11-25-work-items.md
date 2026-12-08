@@ -37,20 +37,20 @@
 
 | 編號 | 工作 | 誰 |
 |---|---|---|
-| C1 | `GET /stops/nearby` 改用真資料 | |
-| C2 | `GET /stops/{id}` 改用真資料 | |
+| C1 | `GET /stops/nearby` 改用真資料 | ✅ 完成（2026-12-07，架構師） |
+| C2 | `GET /stops/{id}` 改用真資料 | ✅ 完成（2026-12-07，架構師） |
 | C3 | 算步行時間（Valhalla；Valhalla 掛了就用直線粗估） | |
-| C4 | `GET /routes/walk` 步行路線 | |
+| C4 | `GET /routes/walk` 步行路線 | ✅ 完成（2026-12-07，架構師） |
 | C5 | 實測 Valhalla 一次算 5–10 個點 | |
 
 ## D. GPS 與 ETA
 
 | 編號 | 工作 | 誰 |
 |---|---|---|
-| D1 | 判斷垃圾車「到點」→ 寫進 `stop_arrivals` | |
-| D2 | 只用表定時間的 ETA（Schedule Baseline） | |
-| D3 | `GET /stops/{id}/eta` 改成真的：即時 GPS → 歷史 → 表定 | |
-| D4 | ETA 評估（MAE、RMSE、趕上率），只能用測試段資料（`DESIGN.md` §8.1） | |
+| D1 | 判斷垃圾車「到點」→ 寫進 `stop_arrivals` | ✅ 完成（2026-12-07，架構師） |
+| D2 | 只用表定時間的 ETA（Schedule Baseline） | ✅ 完成（2026-12-07，架構師） |
+| D3 | `GET /stops/{id}/eta` 改成真的：即時 GPS → 歷史 → 表定 | ✅ 完成（2026-12-07，架構師） |
+| D4 | ETA 評估（MAE、RMSE），只能用測試段資料（`DESIGN.md` §8.1）。趕上率屬於推薦評估，做 E1 時再算 | ✅ MAE、RMSE 完成（2026-12-07，架構師，`docs/research/eta-evaluation.md`） |
 
 ## E. 推薦與對話
 

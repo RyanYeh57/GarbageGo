@@ -70,7 +70,8 @@ class VehicleObservation(Base):
 
 class StopArrival(Base):
     __tablename__ = "stop_arrivals"
-    __table_args__ = (UniqueConstraint("stop_id", "car", "service_date"),)
+    __table_args__ = (UniqueConstraint("stop_id", "car", "service_date"),
+                      Index("ix_stop_arrivals_service_date_car", "service_date", "car"))
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     stop_id: Mapped[int] = mapped_column(ForeignKey("collection_stops.id"))
@@ -78,3 +79,5 @@ class StopArrival(Base):
     service_date: Mapped[date] = mapped_column(Date)
     arrived_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     method: Mapped[str] = mapped_column(Text)
+    # Time of the GPS ping that proved the arrival; estimates at `at` may only use rows with evidence_at <= at.
+    evidence_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

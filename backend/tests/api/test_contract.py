@@ -1,5 +1,15 @@
-def test_nearby_returns_candidates(client):
-    r = client.get("/stops/nearby", params={"lat": 24.1477, "lon": 120.6736})
+from datetime import time
+
+from sqlalchemy import text
+
+from app.modules.gis import valhalla
+
+
+def test_nearby_returns_candidates(client_with_db, db_session):
+    db_session.execute(text(
+        "INSERT INTO collection_stops (source_index, area, village, caption, task_type, geom, geocode_level) "
+        "VALUES (1, '西區', '測試里', '測試路1號', 'general', ST_SetSRID(ST_MakePoint(120.6736, 24.148), 4326), 'exact')"))
+    r = client_with_db.get("/stops/nearby", params={"lat": 24.1477, "lon": 120.6736})
     assert r.status_code == 200
     assert {"id", "address", "lat", "lon", "geocode_level", "today_slots", "distance_m"} <= set(r.json()[0])
 
@@ -40,21 +50,25 @@ def test_validation_message_does_not_echo_location(client):
     assert "999.123456" not in r.json()["error"]["message"]
 
 
-def test_unknown_stop_404(client):
-    r = client.get("/stops/999999999")
+def test_unknown_stop_404(client_with_db):
+    r = client_with_db.get("/stops/999999999")
     assert r.status_code == 404
     assert r.json()["error"]["code"] == "stop_not_found"
 
 
-def test_walk_route_coordinates_are_lon_lat(client):
+def test_walk_route_coordinates_are_lon_lat(client, monkeypatch):
+    def offline(a, b, client=None):
+        raise valhalla.ValhallaError("no network in tests")
+
+    monkeypatch.setattr(valhalla, "route", offline)
     r = client.get("/routes/walk", params={"from_lat": 24.1477, "from_lon": 120.6736, "to_lat": 24.15, "to_lon": 120.68})
     lon, lat = r.json()["coordinates"][0]
     assert 119 < lon < 123 and 21 < lat < 26
 
 
-def test_stop_eta_shape(client):
-    stop_id = client.get("/stops/nearby", params={"lat": 24.1477, "lon": 120.6736}).json()[0]["id"]
-    r = client.get(f"/stops/{stop_id}/eta")
+def test_stop_eta_shape(client_with_db, add_stop):
+    sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
+    r = client_with_db.get(f"/stops/{sid}/eta")
     assert r.status_code == 200
     assert r.json()["status"] in {"live", "historical", "schedule_only", "stale", "passed", "no_data"}
     assert {"eta", "eta_low", "eta_high", "data_time", "scheduled_start", "scheduled_end", "method"} <= set(r.json())

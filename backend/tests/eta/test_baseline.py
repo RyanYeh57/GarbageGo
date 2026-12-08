@@ -128,14 +128,25 @@ def test_habit_counts_all_weekdays(db_session, stop, rec):
     assert habit_stops(db_session, [stop], DAY) == {stop}
 
 
-def test_habit_window_uses_before(db_session, stop, rec):
+def test_habit_window_lower_bound(db_session, stop, rec):
     for n in (1, 2, 3):
         rec(stop, n, n == 1)
-    rec(stop, 9, False)  # older than 8 weeks -> not counted
+    rec(stop, 9, False)  # older than history_weeks -> not counted; if it were, 4 records with 1 early
     assert habit_stops(db_session, [stop], DAY) == set()
-    rec(stop, 4, False)
+
+
+def test_habit_window_uses_before(db_session, stop, rec):
+    for n in (1, 2, 3, 4):
+        rec(stop, n, n == 1)
     assert habit_stops(db_session, [stop], DAY) == {stop}
-    assert habit_stops(db_session, [stop], weeks_ago(2)) == set()  # only weeks 3 and 4 remain
+    assert habit_stops(db_session, [stop], weeks_ago(2)) == set()  # only weeks 3 and 4 are before the cut-off
+
+
+def test_habit_excludes_before_date_itself(db_session, stop, rec):
+    for n in (1, 2, 3):
+        rec(stop, n, n == 1)
+    rec(stop, 0, False, on=DAY)  # service_date == before -> not history yet
+    assert habit_stops(db_session, [stop], DAY) == set()
 
 
 def test_habit_empty_ids(db_session):

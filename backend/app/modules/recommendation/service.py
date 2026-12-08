@@ -2,8 +2,20 @@
 Calls the gis and eta services only; no SQL here."""
 from datetime import datetime
 
-from app.api.schemas import EtaEstimate, EtaStatus, GeocodeLevel, RecommendationItem, Risk, StopCandidate, WalkEstimate
+from sqlalchemy.orm import Session
+
+from app.api.schemas import (
+    EtaEstimate, EtaStatus, GeocodeLevel, RecommendationItem, RecommendationResponse, Risk, StopCandidate,
+    WalkEstimate,
+)
 from app.core.clock import TAIPEI
+from app.core.config import get_settings
+from app.modules.eta import service as eta_service
+from app.modules.gis import service as gis
+
+HOLIDAY_MESSAGE = "今天是國定假日，停止沿街收運，請查環保局國定假日定點班表"  # backend-architecture.md §1
+NO_STOPS_MESSAGE = "附近 {radius_m} 公尺內今天沒有收一般垃圾的點。"
+NONE_FEASIBLE_MESSAGE = "附近 {radius_m} 公尺內目前沒有確定趕得上的收運點。"
 
 # Fresher data first when walking times tie (spec §5).
 STATUS_ORDER = {EtaStatus.live: 0, EtaStatus.stale: 1, EtaStatus.historical: 2, EtaStatus.schedule_only: 3}
@@ -45,3 +57,28 @@ def assess(stop: StopCandidate, eta: EtaEstimate, walk: WalkEstimate, at: dateti
 def rank(items: list[RecommendationItem]) -> list[RecommendationItem]:
     """Feasible first, then shorter walk, then fresher data, then stop id (stable output)."""
     return sorted(items, key=lambda i: (not i.feasible, i.walk.duration_s, STATUS_ORDER[i.eta.status], i.stop.id))
+
+
+def _empty(at: datetime, message: str) -> RecommendationResponse:
+    return RecommendationResponse(at=at, primary=None, alternatives=[], message=message)
+
+
+def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: datetime | None = None,
+              radius_m: int = 500) -> RecommendationResponse:
+    """Primary stop + up to 2 backups, all feasible; a message instead when none is (spec §4)."""
+    settings = get_settings()
+    if at.astimezone(TAIPEI).date() in settings.national_holidays:
+        return _empty(at, HOLIDAY_MESSAGE)
+    stops = gis.find_nearby_stops(session, lat=lat, lon=lon, radius_m=radius_m, at=at)
+    etas = eta_service.estimate_many(session, [s.id for s in stops], at)
+    if all(e.status is EtaStatus.no_data for e in etas.values()):
+        return _empty(at, NO_STOPS_MESSAGE.format(radius_m=radius_m))
+    open_stops = [s for s in stops if s.id in etas and etas[s.id].status in STATUS_ORDER]
+    picked = open_stops[:settings.recommend_max_walk_targets]  # stops come nearest first
+    walks = gis.walk_times((lat, lon), {s.id: (s.lat, s.lon) for s in picked})
+    items = [assess(s, etas[s.id], walks[s.id], at, deadline, settings.recommend_buffer_s) for s in picked]
+    feasible = [i for i in rank(items) if i.feasible]
+    if not feasible:
+        return _empty(at, NONE_FEASIBLE_MESSAGE.format(radius_m=radius_m))
+    backups = [i.model_copy(update={"reason": "備案：" + i.reason}) for i in feasible[1:3]]
+    return RecommendationResponse(at=at, primary=feasible[0], alternatives=backups)

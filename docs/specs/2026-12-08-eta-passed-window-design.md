@@ -1,7 +1,7 @@
 # ETA「誤判已過」修正：只算表定時段附近的經過
 
 > **日期：** 2026-12-08
-> **狀態：** 已確認（2026-12-08）
+> **狀態：** 已實作（2026-12-08）；計畫 `docs/plans/2026-12-08-eta-passed-window.md`；評分結果 `docs/research/eta-evaluation.md`（提前 10 分的誤判已過 22.5% → 16.9%，沒有達到 §6 預期的 15% 以下）
 > **對應：** `docs/specs/2026-12-07-eta-design.md` §4.1、§4.4、§4.6；`docs/research/eta-evaluation.md` §2；`docs/research/eta-arrivals.md`
 
 ## 1. 要做什麼、為什麼

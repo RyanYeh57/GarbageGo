@@ -368,12 +368,12 @@ Update documentation and implementation status
 | `d1`～`d7` 星期對應 | Verified（部分推論） | = 星期一～日（GPS 驗證，見 `opendata-api-check.md` §10.1）。`d2`、`d4`、`d5`、`d6` 有直接證據；`d1` 證據弱；`d3`、`d7` 無法直接驗證，是推論 |
 | Deploy Host + Tunnel | Implemented / Unverified | `docker-compose.yml` 的 `tunnel` 服務（Quick Tunnel，`--profile tunnel`）。2026-11-25 在試用主機測通 `https` `/health`（電腦端＋手機行動網路）；重開機測試與備份要等正式部署主機（試用主機設定不能改）。操作見 `docs/architecture/deploy-host.md` |
 | GIS Engine | Implemented / Verified（部分） | `GET /stops/nearby` 換成真資料（`backend/app/modules/gis/service.py`）：PostGIS 直線距離、最多 50 點、不回 `suspect`、TGOS 座標當 `approx_nearby_number`、國定假日不標時段（2026-12-07 pytest 與本機 2 萬點實測）。`GET /stops/{id}` 也換成真資料：沒座標或 `suspect` 回 404、沒車牌回 `""`（2026-12-07 pytest 與本機實測）。`GET /routes/walk` 接 Valhalla，失敗或超過 5 秒改直線粗估 `fallback`（2026-12-07 pytest 與真 Valhalla 實測）。多點步行時間 `walk_times`：Valhalla `/sources_to_targets` 一次算多點，整批失敗或單點走不到改直線粗估（2026-12-08 pytest 與真 Valhalla 實測） |
-| ETA Engine | Implemented / Verified | `backend/app/modules/eta/`：GPS 內插判斷到點（本機回補 357,819 筆）、表定／歷史平均／今天遲到修正、狀態判斷；`GET /stops/{id}/eta` 換成真資料（2026-12-07 pytest 與本機實測）。測試段評分（2026-12-08 修正評分方法後）：**表定法最準**（MAE 8.7～9.5 分），歷史與遲到修正沒有更準；**到點前 10 分鐘問有 22.5% 會被誤判「已經過了」**（車更早就進過 100 m 內），是下一個要解決的問題，見 `docs/research/eta-evaluation.md`。即時 GPS 收集 worker 仍是 Planned |
+| ETA Engine | Implemented / Verified | `backend/app/modules/eta/`：GPS 內插判斷到點（只算表定 −30／+45 分內的經過；本機回補 345,064 筆）、表定／歷史平均／今天遲到修正、狀態判斷；`GET /stops/{id}/eta` 換成真資料（2026-12-07 pytest 與本機實測）。測試段評分（2026-12-08 改到點規則後）：表定與歷史 MAE 約 5.0～5.4 分，遲到修正最差；**到點前 10 分鐘問的「誤判已過」從 22.5% 降到 16.9%**（沒達到預期的 15% 以下，剩下的多是時段內重複經過），提前 30 分降到約 1%，見 `docs/research/eta-evaluation.md`。即時 GPS 收集 worker 仍是 Planned |
 | Recommendation Engine | Implemented / Verified（部分） | `POST /recommendations` 換成真資料（`backend/app/modules/recommendation/service.py`）：附近點 → ETA → Valhalla 一次算最近 10 點的步行（失敗改直線）→ slack = `eta_low` − 步行 − 3 分 → 可行的點依步行短、資料新排序，1 個主推薦 + 最多 2 個備案；全部不可行回 `message`（2026-12-08 pytest 171 passed；本機開發 DB + 公用 Valhalla 手動打一次，1.74 秒）。趕上率未評估 |
 | LLM Agent | Implemented / Unverified | `POST /chat`：Claude Haiku 5.5 呼叫 `recommend_stops`、`nearby_stops` 兩個工具，最多 3 輪；只有 Mock 測試，還沒用真的 Key 打過（`docs/specs/2026-12-08-chat-design.md`） |
 | RAG | Planned / Optional | 依實際需求確認 |
 | UI / Map | Planned | 尚未實作 |
-| Evaluation | Implemented / Verified（ETA） | ETA：測試段 117,712 筆偵測到點 × 提前 10／30／60 分 × 3 種方法；每題只用問題時間以前的 GPS 重新判斷今天的到點（2026-12-08 重跑，附誤差分布與提前時間曲線圖，`docs/research/eta-evaluation.md`）。答案是偵測出來的，不是人工記錄。推薦、GIS、Agent 評估仍是 Planned |
+| Evaluation | Implemented / Verified（ETA） | ETA：測試段 115,742 筆偵測到點 × 提前 10／30／60 分（另問到點後 10／30 分算「漏報已過」）× 3 種方法；每題只用問題時間以前的 GPS 重新判斷今天的到點（2026-12-08 改到點規則後重跑，附誤差分布與提前時間曲線圖，`docs/research/eta-evaluation.md`）。答案是偵測出來的，不是人工記錄。推薦、GIS、Agent 評估仍是 Planned |
 
 ## 14. Change Log
 
@@ -391,3 +391,4 @@ Update documentation and implementation status
 | v0.10 | 2026-12-08 | ETA 評分修正：今天的到點改成每題用問題時間以前的 GPS 重新判斷（初版低估「誤判已過」：3.9% → 22.5%），初版數字作廢；評分可多程序平行跑並輸出曲線圖（`docs/research/eta-evaluation.md`） |
 | v0.11 | 2026-12-08 | `POST /recommendations` 換成真資料；新增 `gis.walk_times`（Valhalla `/sources_to_targets`，一次算多點）（`docs/specs/2026-12-08-recommendation-design.md`） |
 | v0.12 | 2026-12-08 | `POST /chat` 換成真的：Claude 用工具查推薦和附近收運點後回答；工具結果送給 Claude 前拿掉座標；每分鐘 10 次限制、失敗回 503（`docs/specs/2026-12-08-chat-design.md`）。全部 API 都已換成真資料 |
+| v0.13 | 2026-12-08 | ETA 到點規則：只算表定開始 −30 分～結束 +45 分內的經過，選時間上最接近表定的那次；表定偏差用開發段重算為 −9／+9 分；評分加「漏報已過」。提前 10 分的誤判已過 22.5% → 16.9%（`docs/specs/2026-12-08-eta-passed-window-design.md`、`docs/research/eta-evaluation.md`） |

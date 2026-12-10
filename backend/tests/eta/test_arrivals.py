@@ -73,6 +73,38 @@ def test_outside_window_is_ignored(db_session, stop, add_ping):
     assert detect_arrivals(db_session, MON, MON) == 0
 
 
+# --- only passes near the slot count (docs/specs/2026-12-08-eta-passed-window-design.md §4) ---
+# Slot 19:00 -> passes count from 18:30 to 19:45; GPS is still read from 18:00 to 20:30.
+
+def test_pass_before_window_is_ignored(db_session, stop, add_ping):
+    add_ping(CAR, -0.002, T(18, 15))  # passes at 18:20: inside the GPS range, before 18:30
+    add_ping(CAR, 0.002, T(18, 25))
+    assert detect_arrivals(db_session, MON, MON) == 0
+
+
+@pytest.mark.parametrize("first,counts", [((19, 35), 1), ((19, 50), 0)])  # passes at 19:40 / 19:55
+def test_pass_after_window(db_session, stop, add_ping, first, counts):
+    add_ping(CAR, -0.002, T(*first))
+    add_ping(CAR, 0.002, T(*first) + timedelta(minutes=10))
+    assert detect_arrivals(db_session, MON, MON) == counts
+
+
+# Both first pings are before 18:30; only the interpolated pass time decides.
+@pytest.mark.parametrize("first,counts", [((18, 20), 0), ((18, 26), 1)])  # passes at 18:27 / 18:33
+def test_pass_window_uses_interpolated_time(db_session, stop, add_ping, first, counts):
+    add_ping(CAR, -0.002, T(*first))
+    add_ping(CAR, 0.002, T(*first) + timedelta(minutes=14))
+    assert detect_arrivals(db_session, MON, MON) == counts
+
+
+def test_picks_pass_closest_to_slot_time(db_session, stop, add_ping):
+    add_ping(CAR, 0, T(18, 40))  # 0 m, 20 min before the slot
+    add_ping(CAR, 0.0007, T(19, 10))  # ~78 m, 10 min after: closer in time wins
+    detect_arrivals(db_session, MON, MON)
+    [row] = arrival_rows(db_session)
+    assert row.arrived_at == T(19, 10)
+
+
 def test_late_night_slot_keeps_service_date(db_session, add_stop, add_ping):
     add_stop(1, dlat=0, slots=[(1, "general", time(23, 40), time(23, 40))])
     add_ping(CAR, -0.002, T(0, 5, TUE))
@@ -125,13 +157,18 @@ def test_radius_param(db_session, stop, add_ping):
 # --- detect_as_of: what a live worker would have recorded by `at` ----------------------------
 
 def test_detect_as_of_ignores_later_pings(db_session, stop, add_ping):
-    add_ping(CAR, 0.0007, T(19, 0))  # ~78 m, first pass
-    add_ping(CAR, 0, T(19, 30))  # closer pass later
+    add_ping(CAR, 0.0007, T(18, 40))  # ~78 m, first pass (20 min before the slot)
+    add_ping(CAR, 0, T(19, 0))  # on the slot: the day's arrival
     detect_arrivals(db_session, MON, MON)
     [full_day] = arrival_rows(db_session)
-    assert full_day.arrived_at == T(19, 30)
-    [row] = detect_as_of(db_session, MON, T(19, 10), [stop], [])
-    assert (row.stop_id, row.arrived_at, row.evidence_at) == (stop, T(19, 0), T(19, 0))
+    assert full_day.arrived_at == T(19, 0)
+    [row] = detect_as_of(db_session, MON, T(18, 50), [stop], [])
+    assert (row.stop_id, row.arrived_at, row.evidence_at) == (stop, T(18, 40), T(18, 40))
+    assert detect_as_of(db_session, MON, T(18, 35), [stop], []) == []
+
+
+def test_detect_as_of_ignores_pass_before_window(db_session, stop, add_ping):
+    add_ping(CAR, 0, T(18, 10))  # a drive-by before 18:30
     assert detect_as_of(db_session, MON, T(18, 50), [stop], []) == []
 
 

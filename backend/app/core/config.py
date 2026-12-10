@@ -46,13 +46,18 @@ class Settings:
     arrival_radius_m: float = 100  # stop-to-GPS-segment distance that counts as an arrival
     arrival_window_before_min: int = 60  # GPS searched from slot start - 60 min ...
     arrival_window_after_min: int = 90  # ... to slot end + 90 min
+    # Only a pass between slot start - 30 min and slot end + 45 min counts as an arrival
+    # (docs/specs/2026-12-08-eta-passed-window-design.md §4).
+    arrival_pass_before_min: int = 30
+    arrival_pass_after_min: int = 45
     max_ping_gap_min: int = 15  # pings further apart are not linked into a segment
     live_gps_max_age_min: int = 15  # newer GPS -> live, older -> stale
     history_min_records: int = 3
     history_weeks: int = 8
-    # Development-period calibration (docs/research/eta-arrivals.md, 2026-12-07, 240,107 arrivals at 100 m).
-    schedule_offset_low_min: int = -16  # P10 of (arrival - slot start)
-    schedule_offset_high_min: int = 23  # P90 of (arrival - slot end)
+    # Development-period calibration (docs/research/eta-arrivals.md §4, 2026-12-08, 229,322 arrivals,
+    # slot pass window -30/+45; was -16/+23 under the old rule).
+    schedule_offset_low_min: int = -9  # P10 of (arrival - slot start)
+    schedule_offset_high_min: int = 9  # P90 of (arrival - slot end)
     delay_max_records: int = 3  # today's arrivals used for the delay median
     delay_window_min: int = 60  # ... and only those within the last 60 min
     # Recommendation (docs/specs/2026-12-08-recommendation-design.md).

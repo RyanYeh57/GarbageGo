@@ -4,6 +4,7 @@ from datetime import date, datetime, time, timedelta
 import pytest
 
 from app.api.schemas import EtaEstimate, EtaStatus
+from app.core.config import get_settings
 from app.core.clock import TAIPEI
 from app.modules.eta.charts import by_lead_svg, error_cdf_svg
 from app.modules.eta.evaluate import Answer, evaluate, render, score, split_by_day
@@ -79,6 +80,28 @@ def test_evaluate_counts_early_in_radius_pass_as_false_passed(db_session, add_st
     result = evaluate(db_session)
     assert result.scores[("schedule", 10)].false_passed == 1  # asked at 18:55
     assert result.scores[("schedule", 60)].false_passed == 0  # asked at 18:05
+
+
+def test_evaluate_counts_missed_after_arrival(db_session, add_stop, add_arrival):
+    # No GPS at all: only the schedule can say passed (at > eta_high = slot end + schedule_offset_high_min).
+    monday = date(2026, 11, 9)
+    sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
+    eta_high = T(19, 0) + timedelta(minutes=get_settings().schedule_offset_high_min)
+    add_arrival(sid, monday, eta_high - timedelta(minutes=15))
+    result = evaluate(db_session)
+    assert result.missed[("schedule", 10)] == 1  # asked 5 min before eta_high -> still an ETA
+    assert result.missed[("schedule", 30)] == 0  # asked 15 min after eta_high -> passed
+    assert "漏報已過" in render(result, "python -m app.modules.eta.evaluate")
+
+
+def test_evaluate_seen_pass_is_not_missed(db_session, add_stop, add_arrival, add_ping):
+    monday = date(2026, 11, 9)
+    sid = add_stop(1, dlat=0, slots=[(1, "general", time(19, 0), time(19, 0))])
+    add_ping("KED-0001", -0.002, T(19, 0))
+    add_ping("KED-0001", 0.002, T(19, 10))  # pass at 19:05, seen at 19:10
+    add_arrival(sid, monday, T(19, 5))
+    result = evaluate(db_session)
+    assert result.missed[("schedule", 10)] == 0
 
 
 def test_split_by_day_keeps_days_whole_and_balanced():

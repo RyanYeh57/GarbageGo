@@ -148,12 +148,13 @@ api  →  agent  →  recommendation  →  gis, eta  →  db
 
 | 欄位 | 意思 |
 |---|---|
-| `status` | `live`（用即時 GPS）／`historical`（沒有可用 GPS，用過去到達時間）／`schedule_only`（只有表定時間）／`stale`（GPS 太舊）／`passed`（車已經過了）／`no_data` |
+| `status` | `live`（用即時 GPS）／`historical`（沒有可用 GPS，用過去到達時間）／`schedule_only`（只有表定時間）／`stale`（GPS 太舊）／`passed`（車已經過了）／`maybe_passed`（車可能已經過了，不確定）／`no_data` |
 | `eta` | 預計到達時間；`no_data` 時為空 |
 | `eta_low`、`eta_high` | 可能範圍（不確定性） |
 | `method` | 用了哪個方法：`schedule`、`historical_avg`、`delay_shift`（今天遲到修正，取代原本的 `distance_speed`，2026-12-07） |
 | `data_time` | 用到的 GPS 資料時間 |
 | `scheduled_start`、`scheduled_end` | 表定時段（一定附上，但**不等於**實際到達） |
+| `seen_at` | 只有 `maybe_passed` 且是「看到車提早經過」才有：今天看到車經過的時間；其他為空 |
 
 **各狀態怎麼填（架構師決定；2026-11-24 改成「即時 → 歷史 → 表定」）：**
 
@@ -163,12 +164,13 @@ api  →  agent  →  recommendation  →  gis, eta  →  db
 | `historical` | 沒有可用 GPS，但這個點**同一個星期幾**有足夠的過去到達紀錄（`stop_arrivals`，預設至少 3 筆、最近 8 週，放設定檔） | 過去到達時刻的平均／最早／最晚，`method = historical_avg` |
 | `schedule_only` | 沒有可用 GPS，也沒有足夠的歷史紀錄 | 時段中點；範圍 = `scheduled_start` + P10 偏差 ～ `scheduled_end` + P90 偏差（開發段實測，放設定檔），`method = schedule` |
 | `stale` | 車今天有 GPS，但最後一筆超過 15 分鐘 | 有足夠歷史 → 同 `historical`；沒有 → 同 `schedule_only`。用 `method` 分辨，`data_time` = 最後一筆 GPS 時間，回應要標「GPS 過期」 |
-| `passed` | `stop_arrivals` 有今天的到點紀錄（且 `evidence_at` ≤ 現在）；或現在已超過 `eta_high` | 都為空，推薦排除 |
+| `passed` | `stop_arrivals` 有今天的到點紀錄（且 `evidence_at` ≤ 現在），而且不符合下一列的條件；或現在已超過表定結束 +45 分仍沒看到車（`at` > `eta_high`） | 都為空，推薦排除 |
+| `maybe_passed` | A：今天看到一次經過，這個點是「常繞回來的點」（`stop_arrivals.early_pass_at` 習慣），經過時間 < 表定開始 −10 分，而且 `at` ≤ 表定結束 +45 分。B：今天沒看到經過，`at` > `eta_high` 而且 `at` ≤ 表定結束 +45 分 | A：`at` ≤ 基準的 `eta_high` 時照給 `eta`／範圍（車可能回來的時間），有 `seen_at`；B 和 A 超過 `eta_high` 時都為空。推薦排除 |
 | `no_data` | 今天沒有一般垃圾時段，或今天是國定假日 | 都為空，推薦排除 |
 
-判斷順序：`no_data` → 到點紀錄 `passed` → `live`（超過平移後的 `eta_high` 也算 `passed`）→ 超過 `eta_high` 算 `passed` → `stale` → `historical` → `schedule_only`。完整規則見 `docs/specs/2026-12-07-eta-design.md` §4.4。
+判斷順序（2026-12-10 改）：`no_data` → 今天看到經過：常繞回來的點且提早經過且 `at` ≤ 表定結束 +45 分 → `maybe_passed`，其他 → `passed` → 沒看到經過：算基準（`live` 用平移後的 `eta_high`）；`at` > `eta_high` 時，≤ 表定結束 +45 分 → `maybe_passed`，超過 → `passed` → `stale` → `historical` → `schedule_only`。完整規則見 `docs/specs/2026-12-08-eta-maybe-passed-design.md` §5.2（原順序：`docs/specs/2026-12-07-eta-design.md` §4.4）。
 
-84004 只有時段、沒有收運點在路線上的順序，所以 v1 不推算順序；`passed` 只靠到點紀錄和 `eta_high`。用 `eta_high` 而不是表定結束，是因為很多時段開始＝結束，車又常晚到，表定時刻一過就判「過了」會誤判（架構師決定 2026-12-07）。
+84004 只有時段、沒有收運點在路線上的順序，所以 v1 不推算順序；`passed` 只靠到點紀錄和 `eta_high`，而且證據不夠時先回 `maybe_passed`，到表定結束 +45 分才說 `passed`。用 `eta_high` 而不是表定結束，是因為很多時段開始＝結束，車又常晚到，表定時刻一過就判「過了」會誤判（架構師決定 2026-12-07）。
 
 **歷史資料不能偷看未來：** 算 `at` 那天的歷史平均，只能用 `at` **那天以前**的到達紀錄。做 ETA 評估時，歷史平均只能用開發段的資料（`DESIGN.md` §8.1）。
 
@@ -180,7 +182,7 @@ slack = eta_low − (現在 + 步行時間) − 安全緩衝
 
 - 用 `eta_low`（最早可能到）而不是 `eta`，偏保守，避免推薦「可能趕不上」的點。
 - `slack ≥ 0` → 可行；排序先看可行，再看步行時間短、資料新。
-- `status` 是 `stale`／`historical`／`schedule_only` 的點要標「風險較高」（`risks` 分別加 `gps_stale`、`historical_only`、`schedule_only`），`passed` 的點直接排除。
+- `status` 是 `stale`／`historical`／`schedule_only` 的點要標「風險較高」（`risks` 分別加 `gps_stale`、`historical_only`、`schedule_only`），`passed` 和 `maybe_passed` 的點直接排除（`maybe_passed` 之後如果要推薦「可能回來」的點，要另外評估趕上率）。
 - 至少回 1 個主推薦 + 最多 2 個備案；全部不可行時明說，不硬推。
 - 安全緩衝預設 3 分鐘，放設定檔（架構師之後可調）。
 
@@ -191,7 +193,7 @@ slack = eta_low − (現在 + 步行時間) − 安全緩衝
 | `collection_stops` | 收運點 | `id`、`area`、`village`、`caption`、`task_type`、`car_licence`、`geom`（Point, 4326）、`geocode_source`（local／tgos／manual）、`geocode_level`（exact／approx_*） | 待定 |
 | `collection_schedules` | 每週時段（把 84004 的 `d1`～`d7` 攤平） | `stop_id`、`day_index`（1–7，84004 原始值）、`kind`（general／recycle）、`start_time`、`end_time` | 待定 |
 | `vehicle_observations` | GPS 紀錄 | `car`、`observed_at`、`collected_at`、`geom`、`speed`、`source`（api／historical）、`raw`（JSONB） | 待定 |
-| `stop_arrivals` | 由 GPS 推出的「實際到點」，ETA 的歷史與評估用 | `stop_id`、`car`、`service_date`、`arrived_at`、`method`（`interpolated`）、`evidence_at`（證明到點的那筆 GPS 時間；估 `at` 時只能用 `evidence_at` ≤ `at` 的紀錄） | 待定 |
+| `stop_arrivals` | 由 GPS 推出的「實際到點」，ETA 的歷史與評估用 | `stop_id`、`car`、`service_date`、`arrived_at`、`method`（`interpolated`）、`evidence_at`（證明到點的那筆 GPS 時間；估 `at` 時只能用 `evidence_at` ≤ `at` 的紀錄）、`early_pass_at`（可空：同一天、到點前 10 分鐘以上的另一次算數經過，用來判斷「常繞回來的點」） | 待定 |
 
 - 時間一律存 `timestamptz`，對外輸出 ISO 8601 含 `+08:00`。
 - `day_index` 轉成星期幾由設定決定。**已確認 `d1`～`d7` = 星期一～日**（2026-11-24 用 GPS 驗證，見 `docs/research/opendata-api-check.md` §10.1）。這樣匯入不用等結論。

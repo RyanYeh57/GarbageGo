@@ -115,14 +115,17 @@
 | 順序 | 條件 | `status` |
 |---|---|---|
 | 1 | 今天是國定假日，或今天沒有一般垃圾時段 | `no_data` |
-| 2 | 今天已有這個點的到點紀錄，且 `evidence_at ≤ at` | `passed` |
-| 3 | 車 15 分鐘內有 GPS，且 4.3 算得出來；**如果 `at` > 平移後的 `eta_high`** → `passed` | `live` |
-| 4 | 算出 baseline（有歷史用歷史，沒有用表定）；**如果 `at` > `eta_high`** | `passed` |
+| 2 | 今天已有這個點的到點紀錄，且 `evidence_at ≤ at` | `passed`；常繞回來的點提早經過、且 `at` ≤ 表定結束 +45 分 → `maybe_passed`（見下） |
+| 3 | 車 15 分鐘內有 GPS，且 4.3 算得出來；**如果 `at` > 平移後的 `eta_high`** → `maybe_passed`（`at` > 表定結束 +45 分才 `passed`） | `live` |
+| 4 | 算出 baseline（有歷史用歷史，沒有用表定）；**如果 `at` > `eta_high`** | `maybe_passed`（`at` > 表定結束 +45 分才 `passed`） |
 | 5 | 車今天有 GPS 但超過 15 分鐘 | `stale`（`method` 看用了哪個 baseline） |
 | 6 | 有足夠歷史 | `historical` |
 | 7 | 其他 | `schedule_only` |
 
-`passed`、`no_data` 時 `eta`、`eta_low`、`eta_high` 都是空的，`scheduled_start`、`scheduled_end` 照填（`no_data` 除外）。
+**2026-12-08 更新：** 上表第 2、3、4 列的 `passed` 改成「先回 `maybe_passed`，不可能再有算數經過（表定結束 +45 分）才回 `passed`」。完整判斷順序以 `docs/specs/2026-12-08-eta-maybe-passed-design.md` §5.2 為準。
+摘要：看到提早經過 + 常繞回來的點 → `maybe_passed`（有 `seen_at`）；沒看到經過但超過 `eta_high` → `maybe_passed`；表定結束 +45 分後 → `passed`。
+
+`passed`、`no_data` 時 `eta`、`eta_low`、`eta_high` 都是空的，`scheduled_start`、`scheduled_end` 照填（`no_data` 除外）。`maybe_passed` 的欄位見新 spec §5.3（有 `seen_at`，`eta` 視情況填）。
 `data_time`：`live` 填用到的最新 GPS 時間；`stale` 填最後一筆 GPS 時間（讓使用者看到「GPS 停在幾點」）；其他填空。
 沒座標、`suspect` 的點：API 回 404，和 `/stops/{id}` 一致。
 

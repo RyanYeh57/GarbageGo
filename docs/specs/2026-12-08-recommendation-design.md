@@ -20,7 +20,7 @@
 | 不做 | 資源回收（v1 只推一般垃圾，`backend-architecture.md` §1） |
 | 不做 | 用 LLM 寫理由（理由用固定句型） |
 | 絕對不行 | 全部不可行時硬推一個點 |
-| 絕對不行 | 推 `passed`、`no_data` 的點 |
+| 絕對不行 | 推 `passed`、`maybe_passed`、`no_data` 的點（`maybe_passed` 不在排序表 `STATUS_ORDER` 裡，會自動排除；2026-12-10） |
 | 絕對不行 | Log 記使用者座標（`AGENTS.md` §9.4） |
 
 ## 3. 方案（已選 A）
@@ -38,7 +38,7 @@
 1. at 是國定假日 → primary = null、alternatives = []、message = 假日訊息
 2. find_nearby_stops(lat, lon, radius_m, at)        # 直線距離由近到遠，最多 50 個
 3. estimate_many(全部候選 id, at)                    # 只查 DB，便宜
-4. 丟掉 passed、no_data，以及「就算走路 0 秒也來不及」的點（slack 為負，或 eta 晚於 deadline）
+4. 丟掉 passed、maybe_passed、no_data，以及「就算走路 0 秒也來不及」的點（slack 為負，或 eta 晚於 deadline）
 5. 剩下的取直線最近的 10 個                           # 設定檔 recommend_max_walk_targets
 6. walk_times(起點, 這 10 個)                         # 1 次 Valhalla matrix
 7. 每個點算 slack、feasible、risks

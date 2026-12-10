@@ -357,6 +357,28 @@ def test_maybe_window_uses_slot_end(db_session, add_stop):
     assert estimate(db_session, sid, T(20, 16)).status == EtaStatus.passed
 
 
+@pytest.fixture
+def long_slot_habit_stop(add_stop, add_arrival):
+    """A habit stop whose slot has length: 19:00-19:30 (s0 = 19:00, s1 = 19:30)."""
+    sid = add_stop(1, dlat=0, slots=[(1, "general", time(19, 0), time(19, 30))])
+    add_history(add_arrival, sid, 19, 0, early=(18, 40))
+    return sid
+
+
+def test_habit_maybe_window_on_a_slot_with_length(db_session, long_slot_habit_stop, add_arrival):
+    add_arrival(long_slot_habit_stop, DAY, T(18, 44), evidence_at=T(18, 46))
+    # latest = slot END + 45 = 20:15 (slot start + 45 would end at 19:45)
+    e = estimate(db_session, long_slot_habit_stop, T(20, 15))
+    assert (e.status, e.seen_at) == (EtaStatus.maybe_passed, T(18, 44))
+    assert estimate(db_session, long_slot_habit_stop, T(20, 16)).status == EtaStatus.passed
+
+
+def test_habit_early_cutoff_uses_slot_start(db_session, long_slot_habit_stop, add_arrival):
+    # 18:52 is not before s0 - 10 = 18:50; with the slot end it would be (cutoff 19:20) and be held
+    add_arrival(long_slot_habit_stop, DAY, T(18, 52), evidence_at=T(18, 54))
+    assert estimate(db_session, long_slot_habit_stop, T(19, 0)).status == EtaStatus.passed
+
+
 def test_held_pass_does_not_feed_delay(db_session, route, add_arrival, add_ping):
     a, b = route
     add_history(add_arrival, a, 18, 40, early=(18, 20))

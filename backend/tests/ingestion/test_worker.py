@@ -1,11 +1,17 @@
-from datetime import datetime
+import logging
+from contextlib import nullcontext
+from datetime import UTC, date, datetime, time, timedelta
 
 import httpx
 import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from app.core.clock import TAIPEI
 from app.core.config import Settings
-from app.modules.ingestion.worker import FetchError, fetch_snapshot, next_run
+from app.modules.ingestion import worker
+from app.modules.ingestion.worker import FetchError, fetch_snapshot, next_run, round_once, run_round
+from tests.conftest import MONDAY, USER
 
 URL = "https://example.test/gps"
 
@@ -58,3 +64,104 @@ def _timeout(req):
 def test_fetch_failures_raise_fetch_error(handler, reason):
     with pytest.raises(FetchError, match=reason):
         fetch_snapshot(client_returning(handler), URL)
+
+
+# --- one round against the test database (MONDAY = 2026-12-07 18:00 Taipei, day_index 1) ---
+
+def record(car, dlat, hhmmss, lon=USER[1]):
+    """One 83558 record dlat degrees north of USER on 2026-12-07."""
+    return {"lineid": "1", "car": car, "time": f"20261207T{hhmmss}", "location": "臺中市西區 測試路",
+            "X": str(lon), "Y": f"{USER[0] + dlat:.6f}", "SpeedValue": "0", "OverSpeed": "N"}
+
+
+def snapshot_client(records):
+    return client_returning(lambda req: httpx.Response(200, json=records))
+
+
+def boom(*args, **kwargs):
+    raise OperationalError("INSERT SECRET-SQL", {"lon": 120.6736}, Exception("x"))
+
+
+def vo_rows(session):
+    return session.execute(text("SELECT car, source, collected_at FROM vehicle_observations ORDER BY car")).all()
+
+
+def test_round_writes_valid_rows(db_session):
+    recs = [record("A", 0, "180000"), record("B", 0, "180000"), record("C", 0, "180000", lon=0.0)]
+    rep = run_round(db_session, snapshot_client(recs), URL, MONDAY)
+    assert (rep.fetched, rep.rejected, rep.inserted) == (3, 1, 2)
+    rows = vo_rows(db_session)
+    assert [r.car for r in rows] == ["A", "B"]
+    assert all(r.source == "api" and r.collected_at == MONDAY for r in rows)
+
+
+def test_second_identical_round_inserts_nothing(db_session):
+    recs = [record("A", 0, "180000")]
+    run_round(db_session, snapshot_client(recs), URL, MONDAY)
+    assert run_round(db_session, snapshot_client(recs), URL, MONDAY).inserted == 0
+
+
+def test_empty_snapshot_is_success(db_session):
+    rep = run_round(db_session, snapshot_client([]), URL, MONDAY)
+    assert (rep.fetched, rep.inserted) == (0, 0)
+
+
+def test_round_recomputes_today_arrivals(db_session, add_stop, add_ping):
+    stop = add_stop(1, dlat=0, slots=[(1, "general", time(18, 0), time(18, 0))])
+    add_ping("KED-0001", -0.002, MONDAY - timedelta(minutes=5))
+    rep = run_round(db_session, snapshot_client([record("KED-0001", 0.002, "180000")]), URL, MONDAY)
+    assert rep.arrivals == 1
+    assert tuple(db_session.execute(text("SELECT stop_id, service_date FROM stop_arrivals")).one()) == (
+        stop, MONDAY.date())
+
+
+def test_failure_in_recompute_rolls_back_gps(db_session, monkeypatch):
+    monkeypatch.setattr(worker, "detect_arrivals", boom)
+    with pytest.raises(OperationalError):
+        run_round(db_session, snapshot_client([record("A", 0, "180000")]), URL, MONDAY)
+    assert vo_rows(db_session) == []
+
+
+def test_fetch_failure_writes_nothing_and_round_once_returns_false(db_session):
+    c = client_returning(lambda req: httpx.Response(500))
+    assert round_once(lambda: nullcontext(db_session), c, URL, MONDAY) is False
+    assert vo_rows(db_session) == []
+
+
+def test_success_log_has_counts_but_no_location(db_session, caplog):
+    caplog.set_level(logging.INFO, logger="garbagego.worker")
+    assert round_once(lambda: nullcontext(db_session), snapshot_client([record("A", 0, "180000")]), URL, MONDAY)
+    assert "inserted=1" in caplog.text
+    assert "測試路" not in caplog.text and str(USER[1]) not in caplog.text and str(USER[0]) not in caplog.text
+
+
+def test_db_error_log_has_type_only(db_session, monkeypatch, caplog):  # Review Focus 1
+    monkeypatch.setattr(worker, "detect_arrivals", boom)
+    ok = round_once(lambda: nullcontext(db_session), snapshot_client([record("A", 0, "180000")]), URL, MONDAY)
+    assert ok is False
+    assert "OperationalError" in caplog.text
+    assert "120.6736" not in caplog.text and "SECRET-SQL" not in caplog.text
+
+
+def test_non_dict_items_are_rejected(db_session):  # Review Focus 2
+    rep = run_round(db_session, snapshot_client([record("A", 0, "180000"), None, "x"]), URL, MONDAY)
+    assert (rep.fetched, rep.rejected, rep.inserted) == (3, 2, 1)
+
+
+def test_duplicate_inside_one_snapshot(db_session):  # Review Focus 3
+    r = record("A", 0, "180000")
+    assert run_round(db_session, snapshot_client([r, r]), URL, MONDAY).inserted == 1
+
+
+def test_today_is_taipei_date(db_session, monkeypatch):  # Review Focus 4
+    seen = []
+    monkeypatch.setattr(worker, "detect_arrivals", lambda s, a, b: seen.append((a, b)) or 0)
+    run_round(db_session, snapshot_client([]), URL, datetime(2026, 12, 11, 0, 1, tzinfo=TAIPEI).astimezone(UTC))
+    assert seen == [(date(2026, 12, 11), date(2026, 12, 11))]
+
+
+def test_round_once_survives_db_down(caplog):  # Review Focus 5
+    def down():
+        raise OperationalError("connect", {}, Exception("refused"))
+    assert round_once(down, snapshot_client([]), URL, MONDAY) is False
+    assert "failed" in caplog.text

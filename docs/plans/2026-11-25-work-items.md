@@ -30,7 +30,7 @@
 
 | 編號 | 工作 | 誰 |
 |---|---|---|
-| B1 | 資料包 `garbagego-devdata-v1.zip` 上傳組內 Google Drive，在群組通知（也提醒大家把 `.env` 的 `localhost` 改成 `127.0.0.1`） | |
+| B1 | ~~資料包 `garbagego-devdata-v1.zip` 上傳組內 Google Drive~~ → 2026-12-11 改成：架構師跑 `scripts/db/export-devdb.ps1`，把匯出檔上傳組內 Google Drive，在群組通知（附 sha256；也提醒大家把 `.env` 的 `localhost` 改成 `127.0.0.1`）。還原步驟 `docs/docker-guide.md` §4 | |
 | B3 | Demo 前檢查 84004 有沒有出新版本（`DESIGN.md` §11 第 11 點） | |
 
 ## C. 找點與步行

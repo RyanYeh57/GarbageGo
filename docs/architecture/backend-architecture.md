@@ -80,16 +80,17 @@ flowchart LR
 
 | 項目 | 做法 |
 |---|---|
-| 程式 + 資料庫 | 每個人（含做 App 的人）在自己電腦跑 `docker compose up -d --build`，就有自己的 `db` 和 `api`。`api` 啟動時自動建資料表（`alembic upgrade head`） |
-| 資料怎麼來 | **共用資料包** `garbagego-devdata-v1.zip`，放組內 Google Drive（連結問架構師，不寫進 repo）。下載後跑和部署主機**同一套**匯入指令 |
-| 資料包內容 | `84004.json`（v1 鎖定版）、`geocode/all.csv`、`geocode/suspects.csv`、`gps/`（**1 天份**快照 + `collected_at.csv`）、`README.txt`（下載日期、sha256、GPS 是哪一天） |
-| 誰做 | ✅ 架構師已做好 `garbagego-devdata-v1`（2026-11-24），還要上傳到組內 Google Drive |
-| 資料包更新 | 內容一改就升版號（`v2`），在群組通知。本機重建：`docker compose down -v` → `up -d --build` → 重新匯入 |
-| 不用資料包的事 | 跑測試（用 `tests/` 裡的小份假資料）；第 1 週接假資料 API |
-| 只在部署主機做的事 | 即時 GPS 收集、全部歷史 GPS、`d1`～`d7` 驗證、ETA 評估（1 天份 GPS 不夠） |
+| 程式 + 資料庫 | 每個人（含做 App 的人）在自己電腦跑 `docker compose up -d --build`，就有自己的 `db`、`api`、`worker`。`api` 啟動時自動建資料表（`alembic upgrade head`） |
+| 資料怎麼來 | **架構師的資料庫匯出檔**（2026-12-11 起，取代資料包），放組內 Google Drive（連結問架構師，不寫進 repo）。還原：`scripts/db/restore-devdb.ps1`，步驟見 `docs/docker-guide.md` §4 |
+| 匯出檔內容 | `collection_stops`（含 TGOS 補的座標）、`collection_schedules`、`stop_arrivals`（全部歷史到點）。**不含原始 GPS**（`vehicle_observations` 約 800 MB）；只有資料、不含資料表定義（資料表由各自的 `alembic` 建）。檔名帶日期和資料表版本，例如 `garbagego-devdb-2026-12-11-r0004.dump`，約 8 MB |
+| 誰做 | 架構師在自己電腦跑 `scripts/db/export-devdb.ps1`，上傳 Google Drive，在群組通知（附 sha256） |
+| 匯出檔更新 | 收運點、到點規則改了，或資料表改了（新的 migration）就重新匯出。組員重跑還原腳本即可（腳本會先清空那 3 張表），**不用** `down -v` |
+| 即時 GPS | 每個人的 `worker` 自己收（每 5 分鐘抓一次政府 API）。只有電腦開著才收得到 |
+| 不用匯出檔的事 | 跑測試（用 `tests/` 裡的小份假資料） |
+| 只在架構師電腦做的事 | 全部歷史原始 GPS、`d1`～`d7` 驗證、ETA 評估（要原始 GPS） |
 | 前端連本機後端 | 模擬器用 `http://10.0.2.2:8000`；實機先跑 `adb reverse tcp:8000 tcp:8000`，再連 `http://127.0.0.1:8000`。port 只開給本機也能用 |
 
-**為什麼用資料包，不用資料庫備份檔（`pg_dump`）：** 4 週內資料表一定會改好幾次，備份檔每次都要重做；資料包只放原始檔，資料表改了重新匯入就好，也順便測到匯入程式。
+**為什麼從資料包改成匯出檔（2026-12-11，架構師決定）：** 原本（2026-11-22）怕資料表常改，選了只放原始檔的資料包 `garbagego-devdata-v1`。但資料包只有 1 天 GPS、沒有 TGOS 座標，組員的 ETA 幾乎只能照表定。現在資料表已穩定，匯出檔只放資料、還原時由各自的 `alembic` 建表，資料表加了可以是空值（或有預設值）的欄位也還原得進去，其他改法還原會報錯，要重新匯出；組員拿到的收運點和到點紀錄跟架構師一樣，Demo 結果一致。舊資料包不再更新。
 
 > ⚠️ `docker compose down -v` 會**刪掉整個資料庫**。只在自己電腦用，**部署主機不能用**。
 

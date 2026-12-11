@@ -52,39 +52,11 @@ pytest -q
 
 > ⚠️ **2026-11-24 以前複製的 `.env` 要改一個地方：** `HOST_DATABASE_URL`、`TEST_DATABASE_URL` 裡的 `@localhost:5432` 改成 `@127.0.0.1:5432`。資料庫只開在 `127.0.0.1`，寫 `localhost` 的話 Windows 會先試 IPv6，每次連線卡 10 秒以上，`pytest` 看起來像當掉。
 
-### 2.4 本機資料（第 1 週週五之後）
+### 2.4 本機資料
 
-資料包做好之前，本機資料庫是空的，這是正常的。做好之後：
+> **2026-12-11 起改用架構師的資料庫匯出檔**，不再用資料包 `garbagego-devdata-v1`（原因見 `docs/architecture/backend-architecture.md` §2.2）。
 
-| ☐ | 步驟 |
-|---|---|
-| ☐ | 跟架構師要 Google Drive 連結，下載 `garbagego-devdata-v1.zip` |
-| ☐ | 解壓到 `%USERPROFILE%\garbagego-data\`（**放 repo 外面**，才不會被 commit） |
-| ☐ | 照下面匯入 |
-
-先開好 §2.2 的虛擬環境，再用 PowerShell：
-
-```powershell
-docker compose up -d --build     # api 啟動時會自動建資料表
-cd backend
-$D = "$env:USERPROFILE\garbagego-data\garbagego-devdata-v1"
-python -m app.modules.ingestion.stops --stops $D\84004.json --geocode $D\geocode\all.csv --suspects $D\geocode\suspects.csv --expect-sha256 <README.txt 裡的值> --dataset-at 2026-11-16T09:21:00+08:00
-python -m app.modules.ingestion.gps $D\gps
-curl.exe http://localhost:8000/health
-```
-
-**成功的樣子：** `/health` 的 `latest_gps_at` 落在 `README.txt` 寫的那一天。
-
-資料包升版（例如 `v2`）時，本機重建：
-
-```powershell
-docker compose down -v           # ⚠️ 會刪掉整個資料庫，只能在自己電腦用，部署主機不能用
-docker compose up -d --build
-```
-
-然後重做上面的匯入（把 `v1` 改成新版號）。
-
-> 1 天份 GPS 只夠開發用。`d1`～`d7` 驗證、ETA 評估要在部署主機用全部資料跑。
+步驟看 `docs/docker-guide.md` §4：下載 `garbagego-devdb-<日期>-r<版本>.dump`，跑 1 行還原指令。不用 Python。
 
 ### 2.3 各自要多準備的
 

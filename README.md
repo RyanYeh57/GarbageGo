@@ -214,7 +214,8 @@ docker compose logs -f worker        # 即時 GPS 收集：每 5 分鐘一行
 
 | 要做什麼 | 看哪裡 |
 |---|---|
-| 匯入開發資料 | `docs/docker-guide.md` §4 |
+| 還原開發資料（收運點、歷史到點，1 行指令） | `docs/docker-guide.md` §4 |
+| App 怎麼接後端 | `docs/architecture/app-integration.md` |
 | 上線測試（公開 `https` 網址） | `docs/docker-guide.md` §5 |
 | 部署主機設定 | `docs/architecture/deploy-host.md` |
 | 即時 GPS 收集 worker | `docs/specs/2026-12-11-gps-worker-design.md` |

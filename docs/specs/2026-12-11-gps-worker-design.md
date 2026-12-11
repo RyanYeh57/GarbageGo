@@ -1,7 +1,7 @@
 # 即時 GPS 收集 worker
 
 > **日期：** 2026-12-11
-> **狀態：** 設計已確認（2026-12-11），尚未實作（Planned）
+> **狀態：** 設計已確認（2026-12-11）；已實作並實跑驗收（Verified，2026-12-11，計畫 `docs/plans/2026-12-11-gps-worker.md`）
 > **對應：** `DESIGN.md`（GPS 收集 worker：Planned）；工作清單 `docs/plans/2026-11-25-work-items.md` A6；`docs/architecture/backend-architecture.md` §「GPS 收集 worker」；`docs/specs/2026-12-07-eta-design.md`；`docs/specs/2026-12-08-eta-maybe-passed-design.md`；資料來源 `docs/research/opendata-api-check.md`
 
 ## 1. 要做什麼、為什麼

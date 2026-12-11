@@ -248,7 +248,7 @@ sequenceDiagram
 
 ### 7.2 GPS 收集（worker）
 
-每 5 分鐘：呼叫 83558 API（timeout 10 秒）→ 驗證欄位與座標範圍 → 去重寫入 `vehicle_observations`。失敗就記錄並等下一輪，不重試轟炸。連續 3 次失敗，`/health` 顯示資料過期。
+每 5 分鐘（對齊每小時的 :02、:07、:12…，啟動時先跑一輪）：呼叫 83558 API（timeout 10 秒，不重試）→ 用 `parse_observation` 驗證欄位與座標範圍 → 去重寫入 `vehicle_observations`（`source='api'`）→ 重算今天（台北時間）的 `stop_arrivals`。寫 GPS 和重算到點在同一個交易，出錯整輪 rollback，所以 api 不會讀到到點的空窗。失敗只記一行 log（不記座標、地址、DB 錯誤全文）並等下一輪；跑太久就跳到下一個對齊時間，不疊著跑、不補跑。資料過期由 `/health` 的 `latest_gps_at` 看出（不另做「連續失敗 3 次」計數）。程式在 `backend/app/modules/ingestion/worker.py`，設計見 `docs/specs/2026-12-11-gps-worker-design.md`。
 
 ### 7.3 降級
 

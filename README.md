@@ -207,13 +207,17 @@ GarbageGo/
 copy .env.example .env               # 填帳號密碼，見 docs/docker-guide.md §3
 docker compose up -d --build
 curl.exe http://127.0.0.1:8000/health
+docker compose logs -f worker        # 即時 GPS 收集：每 5 分鐘一行
 ```
+
+`docker compose up` 會一起啟動 `worker`：每 5 分鐘抓臺中市垃圾車 GPS、寫進資料庫、重算今天的到點。只有電腦開著才收得到，關機那段補不回來。
 
 | 要做什麼 | 看哪裡 |
 |---|---|
 | 匯入開發資料 | `docs/docker-guide.md` §4 |
 | 上線測試（公開 `https` 網址） | `docs/docker-guide.md` §5 |
 | 部署主機設定 | `docs/architecture/deploy-host.md` |
+| 即時 GPS 收集 worker | `docs/specs/2026-12-11-gps-worker-design.md` |
 
 Android App 尚未實作。
 

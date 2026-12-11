@@ -23,6 +23,7 @@ from app.core.clock import parse_taichung_time
 LON_RANGE = (119.0, 123.0)
 LAT_RANGE = (21.0, 26.0)
 OVER_SPEED = {"Y": True, "N": False}
+MAX_SPEED = 300  # km/h; anything above is a bad reading, stored as NULL
 
 
 @dataclass
@@ -39,14 +40,30 @@ class Observation:
 
 
 def _speed(v) -> int | None:
+    """km/h, or None when missing, not a number, or outside MAX_SPEED (keeps "inf"/"1e20" out of an int column)."""
     try:
-        return int(float(v))
-    except (TypeError, ValueError):
+        s = int(float(v))
+    except (TypeError, ValueError, OverflowError):
         return None
+    return s if 0 <= s <= MAX_SPEED else None
+
+
+def _storable(raw: dict) -> bool:
+    """False when Postgres would refuse the record (NUL in jsonb/text, lone surrogates), so one odd
+    record cannot fail a whole batch insert."""
+    dumped = json.dumps(raw, ensure_ascii=False)
+    if "\\u0000" in dumped:
+        return False
+    try:
+        dumped.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def parse_observation(raw: dict) -> Observation | None:
-    """None when the record cannot be trusted: no car/time, bad time, bad or out-of-area coordinates."""
+    """None when the record cannot be trusted or stored: no car/time, bad time, bad or out-of-area
+    coordinates, text Postgres refuses."""
     if not isinstance(raw, dict) or not raw.get("car") or not raw.get("time"):
         return None
     try:
@@ -56,6 +73,8 @@ def parse_observation(raw: dict) -> Observation | None:
         return None
     if not (LON_RANGE[0] <= lon <= LON_RANGE[1] and LAT_RANGE[0] <= lat <= LAT_RANGE[1]):
         return None  # also rejects (0, 0)
+    if not _storable(raw):
+        return None
     return Observation(
         car=raw["car"], line_id=raw.get("lineid") or "", observed_at=observed_at, lon=lon, lat=lat,
         speed=_speed(raw.get("SpeedValue")), over_speed=OVER_SPEED.get(raw.get("OverSpeed")),

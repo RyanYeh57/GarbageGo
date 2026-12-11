@@ -24,7 +24,7 @@
 | A3 | **跟負責收集的組員拿最新的 `garbage.db` 並匯入**（ETA 評估和 Demo 前要做；目前資料庫裡的 GPS 只到 2026-11-19 06:52，是舊的複製檔） | |
 | A4 | 每週備份資料庫 | |
 | A5 | 每天看 `/health`，GPS 斷了就處理 | |
-| A6 | GPS worker 放進 Docker，取代舊程式 | |
+| A6 | GPS worker 放進 Docker，取代舊程式。**worker 已完成**（2026-12-11 實跑驗收，`docker compose up` 會一起啟動）；舊收集程式要不要停，等確認新 worker 在正式主機穩定後再決定 | |
 
 ## B. 資料
 

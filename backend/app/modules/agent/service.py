@@ -35,11 +35,17 @@ class ChatUnavailable(Exception):
 def get_claude_client() -> anthropic.Anthropic:
     s = get_settings()
     try:
-        return anthropic.Anthropic(api_key=s.anthropic_api_key or None,
-                                   timeout=s.chat_timeout_s, max_retries=s.chat_max_retries)
-    except anthropic.AnthropicError as e:  # e.g. CredentialsError when no key and no `ant auth login`
+        client = anthropic.Anthropic(api_key=s.anthropic_api_key or None,
+                                     timeout=s.chat_timeout_s, max_retries=s.chat_max_retries)
+    except anthropic.AnthropicError as e:  # e.g. CredentialsError from a broken `ant auth login` profile
         log.warning("chat client unavailable: %s", type(e).__name__)
         raise ChatUnavailable from None
+    # With no key, token or profile at all the SDK still builds a client and only fails when sending
+    # (TypeError, not AnthropicError), which would surface as a plain 500.
+    if client.api_key is None and client.auth_token is None and client.credentials is None:
+        log.warning("chat client unavailable: no credentials")
+        raise ChatUnavailable
+    return client
 
 
 def _create(client, messages: list[dict], tool_choice: dict):

@@ -15,7 +15,7 @@
 |---|---|---|
 | 1 | **手機要連得到後端** | 後端只開在主機的 `127.0.0.1`。手機要用模擬器、USB 或公開網址，見 §1 |
 | 2 | **ETA 多了 `maybe_passed`** | App 不認得的 `status` 一律當「已過」，不然會閃退，見 §4 |
-| 3 | **`/chat` 還沒用真的 Claude 試過** | 現在沒設 Key，會回 **500**（bug，見 §6）。App 要能退回用按鈕推薦 |
+| 3 | **`/chat` 還沒用真的 Claude 試過** | 現在沒設 Key，會回 503 `chat_unavailable`（見 §6）。App 要能退回用按鈕推薦 |
 | 4 | **公開網址每次重開都會換** | 不要寫死在 App 裡，做成可以改的設定，見 §1.2 |
 
 ## 1. 後端網址
@@ -197,11 +197,11 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 |---|---|
 | 程式 | 已完成，只有 Mock 測試（假的 Claude） |
 | 真的 Claude | **還沒試過**，要先申請 Key（會花錢） |
-| 沒設 Key 時 | **2026-12-11 實測回 500 純文字**，不是文件寫的 503 `chat_unavailable`。這是 bug（原因：`anthropic` 套件到送出請求才發現沒 Key，丟出的錯誤沒被接住），待修 |
+| 沒設 Key 時 | 回 503 `chat_unavailable`（2026-12-11 實測；這天之前的版本會回 500 純文字） |
 | 次數限制 | 全站每分鐘 10 次，超過回 429 |
 | 回什麼 | `reply`（中文回答）＋ `tool_results`（AI 查了哪些資料，含座標，可以拿來在地圖上標點） |
 
-**App 的做法：** `/chat` 只要不是 200，就顯示「AI 助理暫時不能用」，並給一個按鈕直接打 `/recommendations`。這樣不管 500 還是 503，App 都不會壞。
+**App 的做法：** `/chat` 只要不是 200，就顯示「AI 助理暫時不能用」，並給一個按鈕直接打 `/recommendations`。這樣不管 503 還是其他錯誤，App 都不會壞。
 
 ## 7. 隱私
 
@@ -223,7 +223,7 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 | ☐ | 推薦沒結果 | 帶 `at` 為某天 23:30（當天的車都收完了），`primary` 是 `null`，顯示 `message`，不閃退 |
 | ☐ | 7 種 ETA 都不閃退 | 特別是 `maybe_passed`、`passed`、`no_data`（欄位是 `null`） |
 | ☐ | 路線畫對位置 | `[lon, lat]` 有對調，線在街上 |
-| ☐ | `/chat` 壞掉不閃退 | 現在打就是 500，應顯示「暫時不能用」＋按鈕 |
+| ☐ | `/chat` 壞掉不閃退 | 沒設 Key 時打就是 503，應顯示「暫時不能用」＋按鈕 |
 | ☐ | 錯誤不閃退 | `/stops/999999999` 回 404，顯示「找不到」 |
 | ☐ | 標示 | 「位置是大概的」「粗估」「© OpenStreetMap contributors」 |
 

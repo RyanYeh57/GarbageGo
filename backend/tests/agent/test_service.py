@@ -1,10 +1,14 @@
 import json
 import logging
+import os
+from dataclasses import replace
 from datetime import time
 
 import pytest
 
-from app.modules.agent.service import SYSTEM_PROMPT, ChatUnavailable, chat
+from app.core.config import get_settings
+from app.modules.agent import service
+from app.modules.agent.service import SYSTEM_PROMPT, ChatUnavailable, chat, get_claude_client
 from app.modules.gis import valhalla
 from tests.agent.fakes import FakeClient, connection_error, resp, text, thinking, tool_use
 from tests.conftest import MONDAY, USER
@@ -15,6 +19,35 @@ EVENING = [(1, "general", time(19, 0), time(19, 0))]  # Monday 19:00
 @pytest.fixture
 def matrix(monkeypatch):
     monkeypatch.setattr(valhalla, "matrix", lambda o, t, client=None: [(120, 100)] * len(t))
+
+
+@pytest.fixture
+def claude_env(monkeypatch, tmp_path):
+    """Like the api container: no Anthropic env vars and no config dir at the default place
+    (so no `ant auth login` profile). The key in settings is set by the test."""
+    for name in [k for k in os.environ if k.startswith("ANTHROPIC_")]:
+        monkeypatch.delenv(name)
+    for home in ("HOME", "USERPROFILE", "APPDATA"):  # default config dir lives under these
+        monkeypatch.setenv(home, str(tmp_path))
+    get_claude_client.cache_clear()
+
+    def use_key(key: str):
+        monkeypatch.setattr(service, "get_settings", lambda: replace(get_settings(), anthropic_api_key=key))
+
+    yield use_key
+    get_claude_client.cache_clear()
+
+
+def test_no_credentials_is_chat_unavailable(claude_env):
+    # anthropic 2.18 builds a client with no credentials and only fails when sending (TypeError -> plain 500).
+    claude_env("")
+    with pytest.raises(ChatUnavailable):
+        get_claude_client()
+
+
+def test_api_key_gives_a_client(claude_env):
+    claude_env("sk-test")
+    assert get_claude_client().api_key == "sk-test"
 
 
 def test_chat_direct_answer(db_session):

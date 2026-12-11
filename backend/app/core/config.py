@@ -29,6 +29,12 @@ class Settings:
     test_database_url: str = ""
     # Walking routes. Public FOSSGIS server; point at a self-hosted Valhalla if it is too slow.
     valhalla_url: str = "https://valhalla1.openstreetmap.de"
+    # Live GPS worker (docs/specs/2026-12-11-gps-worker-design.md §4.5): Taichung 83558, no key needed.
+    gps_api_url: str = ("https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download"
+                        "?rid=c923ad20-2ec6-43b9-b3ab-54527e99f7bc")
+    gps_poll_every_min: int = 5
+    gps_poll_offset_min: int = 2  # run at :02, :07, ... (snapshots land ~2 min after :00, :05)
+    gps_fetch_timeout_s: float = 10
     # 84004 d1..d7 -> ISO weekday (1 = Monday). Checked with GPS in plan Task 6:
     # d1..d7 = Monday..Sunday (docs/research/opendata-api-check.md §10).
     schedule_day_index_to_iso_weekday: dict[int, int] = field(

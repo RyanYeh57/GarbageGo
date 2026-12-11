@@ -1,15 +1,16 @@
 # Docker 使用說明（組員版）
 
-> **給誰：** 全部組員（後端、前端都要看 §1–§3）。
-> **最後更新：** 2026-11-27
-> **相關：** 部署主機細節看 `docs/architecture/deploy-host.md`。
+> **給誰：** 全部組員（後端、前端都要看 §1–§4）。
+> **最後更新：** 2026-12-11
+> **相關：** 部署主機細節看 `docs/architecture/deploy-host.md`。App 怎麼接後端看 `docs/architecture/app-integration.md`。
 
-用 Docker 一次開好兩樣東西：
+用 Docker 一次開好這些東西：
 
 | 服務 | 是什麼 | 本機網址 |
 |---|---|---|
 | `db` | 資料庫（PostgreSQL + PostGIS） | `127.0.0.1:5432` |
 | `api` | 後端（FastAPI），啟動時會自動建好資料表 | `http://127.0.0.1:8000` |
+| `worker` | 每 5 分鐘抓一次臺中市垃圾車 GPS，存進資料庫 | 沒有網址，看 `docker compose logs worker` |
 | `tunnel`（選用） | Cloudflare 公開 `https` 網址，上線測試用 | 見 §5 |
 
 ---
@@ -20,7 +21,7 @@
 |---|---|---|
 | ☐ | Git | `git --version` 有版本號 |
 | ☐ | **Docker Desktop**（Windows 要開 WSL2，第一次裝可能要重開機） | `docker compose version` 有版本號 |
-| ☐ | Python 3.12（**要匯入資料或跑測試才需要**） | `py -3.12 --version` |
+| ☐ | Python 3.12（**只有跑測試才需要**，還原資料不用） | `py -3.12 --version` |
 
 ---
 
@@ -74,34 +75,58 @@ docker compose up -d --build
 curl.exe http://127.0.0.1:8000/health
 ```
 
-**成功：** `{"status":"ok","db":"ok","latest_gps_at":null}`
+**成功：** `{"status":"ok","db":"ok","latest_gps_at":...}`
 
-`latest_gps_at` 是 `null`，代表資料庫還是空的，這是正常的。API 說明頁在 <http://127.0.0.1:8000/docs>。
+`latest_gps_at` 剛開始可能是 `null`；`worker` 一啟動就會抓一次 GPS，幾秒後再打一次就會有時間。API 說明頁在 <http://127.0.0.1:8000/docs>。
+
+這時資料庫還**沒有收運點**，`/stops/nearby` 會回 `[]`。做完 §4 才有。
 
 ---
 
-## 4. 匯入開發資料（要真資料才做）
+## 4. 還原開發資料（要真資料就做）
 
-1. 跟架構師要 `garbagego-devdata-v1.zip`，解壓到 `%USERPROFILE%\garbagego-data\`（**放 repo 外面**）。
-2. 建 Python 虛擬環境（放 repo 外面）：
+架構師會把自己的資料庫匯出成一個檔案，放在組內 Google Drive。裡面有：
+
+| 有 | 沒有 |
+|---|---|
+| 全部收運點（含座標）、收運時段 | 原始 GPS（太大，約 800 MB） |
+| 全部歷史到點紀錄（ETA 用的歷史資料） | |
+
+原始 GPS 不用擔心：你的 `worker` 會自己收今天的即時 GPS。
+
+**步驟：**
+
+1. 跟架構師要 Google Drive 連結，下載最新的 `garbagego-devdb-<日期>-r<版本>.dump`，放在 **repo 外面**（例如「下載」資料夾）。
+2. 確認 §3 的 `/health` 回 `"db":"ok"`（資料表要先建好）。
+3. 在 repo 根目錄跑（**1 行**，路徑換成你的檔案）：
 
 ```powershell
-py -3.12 -m venv $env:USERPROFILE\venvs\garbagego
-& $env:USERPROFILE\venvs\garbagego\Scripts\Activate.ps1
-cd backend
-pip install -r requirements.lock
-pip install -e . --no-deps
+powershell -ExecutionPolicy Bypass -File scripts\db\restore-devdb.ps1 "$env:USERPROFILE\Downloads\garbagego-devdb-2026-12-11-r0004.dump"
 ```
 
-3. 匯入（`<sha256>` 抄資料包裡的 `README.txt`）：
+**成功：** 約 10 秒，最後印出筆數和 `restore done`：
 
-```powershell
-$D = "$env:USERPROFILE\garbagego-data\garbagego-devdata-v1"
-python -m app.modules.ingestion.stops --stops $D\84004.json --geocode $D\geocode\all.csv --suspects $D\geocode\suspects.csv --expect-sha256 <sha256> --dataset-at 2026-11-16T09:21:00+08:00
-python -m app.modules.ingestion.gps $D\gps
+```
+ stops | schedules | arrivals
+-------+-----------+----------
+ 20090 |    171495 |   349778
 ```
 
-**成功：** `/health` 的 `latest_gps_at` 是 `README.txt` 寫的那一天。
+（筆數依匯出日期不同，`stops` 和 `schedules` 通常不變。）
+
+再確認：開 <http://127.0.0.1:8000/stops/nearby?lat=24.148&lon=120.674>，有一串收運點。
+
+| 情況 | 怎麼辦 |
+|---|---|
+| 架構師說有新的匯出檔 | 下載新檔，**重跑同一行**。腳本會先清空舊的收運點和到點紀錄，GPS 不動 |
+| 印出 `file not found` | 路徑打錯。路徑有空格要加引號 |
+| 印出 `relation ... does not exist` | 資料表還沒建好。等 `api` 起來（§3 的 `/health` 正常）再跑 |
+| 還原時報錯、說欄位不對 | 你的程式和匯出檔的資料表版本不一樣（檔名的 `r0004`）。先 `git pull` 再 `docker compose up -d --build`；還是不行就跟架構師要新的匯出檔 |
+| 以前匯入過舊資料包 `garbagego-devdata-v1` | 直接跑上面那行就好，會蓋掉舊的收運點和到點紀錄 |
+
+> 腳本做的事：暫停 `worker` → 清空 `collection_stops`、`collection_schedules`、`stop_arrivals` → 還原 → 重開 `worker`。還原出錯時，這 3 張表會是**空的**（不會留一半），`worker` 一樣會重開；修好原因後重跑同一行就好。
+>
+> **架構師匯出：** `powershell -ExecutionPolicy Bypass -File scripts\db\export-devdb.ps1`，會存到「下載」資料夾，印出 sha256，一起貼到群組。
 
 ---
 
@@ -154,9 +179,20 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 | 拉了新程式後重開 | `docker compose up -d --build` |
 | 看狀態 | `docker compose ps`（`db` 要是 `healthy`） |
 | 看後端訊息 | `docker compose logs api --tail 50` |
+| 看 GPS 有沒有在收 | `docker compose logs worker --tail 5`（每 5 分鐘一行 `gps round ...`） |
 | 關（資料留著） | `docker compose stop` |
-| 跑測試 | 進 §4 的虛擬環境，`cd backend`，`pytest -q` |
-| **清空資料庫重來** | `docker compose down -v` ⚠️ **整個資料庫會刪掉**，只能在自己電腦用 |
+| 跑測試 | 進下面的虛擬環境，`cd backend`，`pytest -q` |
+| **清空資料庫重來** | `docker compose down -v` ⚠️ **整個資料庫會刪掉**，只能在自己電腦用。之後要重做 §3、§4 |
+
+跑測試要的 Python 虛擬環境（只要建一次，放 repo 外面）：
+
+```powershell
+py -3.12 -m venv $env:USERPROFILE\venvs\garbagego
+& $env:USERPROFILE\venvs\garbagego\Scripts\Activate.ps1
+cd backend
+pip install -r requirements.lock
+pip install -e . --no-deps
+```
 
 ---
 

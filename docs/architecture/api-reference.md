@@ -3,7 +3,7 @@
 > **建立日期：** 2026-11-24
 > **讀者：** 前端（接 API）、後端（把假資料換成真的）
 > **依據：** `backend/app/api/schemas.py`（欄位以這個檔為準）。範例是 2026-11-24 實際呼叫得到的回應。
-> **相關：** 分工與設計理由看 `docs/architecture/backend-architecture.md` §4、§6。
+> **相關：** 分工與設計理由看 `docs/architecture/backend-architecture.md` §4、§6。App 怎麼接（網址、畫面流程、錯誤處理）看 `docs/architecture/app-integration.md`。
 
 ## 一分鐘看懂
 
@@ -59,7 +59,7 @@
 | 404 | `stop_not_found` | 收運點 id 不存在 |
 | 404 | `not_found` | 網址打錯 |
 | 429 | `rate_limited` | `/chat` 全站每分鐘超過 10 次 |
-| 503 | `chat_unavailable` | `/chat` 暫時用不了（Claude 連不上或沒設 Key） |
+| 503 | `chat_unavailable` | `/chat` 暫時用不了（Claude 連不上）。⚠️ 沒設 Key 時目前回 500，見 §2.7 |
 
 錯誤訊息**不會**重複你傳的值（避免把位置印出來）。
 
@@ -339,7 +339,8 @@
 | 情況 | 回什麼 |
 |---|---|
 | 全站每分鐘超過 10 次 | 429，`code` = `rate_limited`（格式錯的請求 422 不算次數） |
-| Claude 連不上、沒設 Key、回空白、回答被截斷 | 503，`code` = `chat_unavailable`；`/recommendations` 不受影響，App 可以改用按鈕 |
+| Claude 連不上、回空白、回答被截斷 | 503，`code` = `chat_unavailable`；`/recommendations` 不受影響，App 可以改用按鈕 |
+| 沒設 Key | ⚠️ 設計是 503 `chat_unavailable`，但 **2026-12-11 實測回 500 純文字 `Internal Server Error`**（bug：`anthropic` 套件到送出請求才發現沒 Key，丟 `TypeError`，沒被接住）。待修 |
 | Claude 拒絕回答 | 200，`reply` 固定是「這個問題我沒辦法回答。」 |
 
 **隱私：** 交給 Claude 的工具結果會先拿掉所有 `lat`、`lon`（收運點座標離使用者很近，等於透露位置）。App 拿到的 `tool_results` 保留座標。後端 log 只記呼叫次數、工具名稱、token 數和 request id，不記問題內容和位置。

@@ -141,6 +141,8 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 | 實機（外網） | §5 的 `https` 網址 |
 
 > 本機是 `http`，App 的開發版要允許 `http`。
+>
+> 完整的接法（畫面流程、ETA 怎麼顯示、錯誤處理）：`docs/architecture/app-integration.md`。
 
 ---
 

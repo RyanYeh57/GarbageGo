@@ -185,3 +185,18 @@ def test_run_forever_runs_now_then_on_alignment_until_stopped():
 def test_main_exits_1_without_database_url(monkeypatch):
     monkeypatch.setattr(worker, "get_settings", lambda: Settings(database_url=""))
     assert worker.main() == 1
+
+
+def test_run_forever_early_wakeup_does_not_repeat_a_round():
+    # wait() can return a little early (VM clock drift seen in Docker): the clock still reads
+    # 10:01:59.5 after the 10:02 round. The next round must be 10:07, not 10:02 again.
+    clock = iter([at(10, 0, 30), at(10, 0, 40), datetime(2026, 12, 11, 10, 1, 59, 500000, tzinfo=TAIPEI)])
+    ran, waits = [], []
+
+    def wait(seconds):
+        waits.append(seconds)
+        return len(waits) == 2
+
+    run_forever(ran.append, every_min=5, offset_min=2, now=lambda: next(clock), wait=wait)
+    assert ran == [at(10, 0, 30), at(10, 2)]
+    assert waits == [80.0, 300.5]

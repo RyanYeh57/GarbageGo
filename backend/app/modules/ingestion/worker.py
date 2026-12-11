@@ -105,13 +105,16 @@ def run_forever(round_fn: Callable[[datetime], object], *, every_min: int, offse
                 now: Callable[[], datetime], wait: Callable[[float], bool]) -> None:
     """Run once now, then at each aligned time. An overrun skips to the next aligned time (no
     overlap, no catch-up). `wait(seconds)` returns True when asked to stop."""
-    round_fn(now())
+    last = now()
+    round_fn(last)
     while True:
         t = now()
-        target = next_run(t, every_min, offset_min)
+        # max(): wait() may wake a little early (VM clock drift), so never schedule the same slot twice.
+        target = next_run(max(t, last), every_min, offset_min)
         if wait((target - t).total_seconds()):
             return
         round_fn(target)
+        last = target
 
 
 def main() -> int:

@@ -10,7 +10,7 @@ from sqlalchemy.exc import OperationalError
 from app.core.clock import TAIPEI
 from app.core.config import Settings
 from app.modules.ingestion import worker
-from app.modules.ingestion.worker import FetchError, fetch_snapshot, next_run, round_once, run_round
+from app.modules.ingestion.worker import FetchError, fetch_snapshot, next_run, round_once, run_forever, run_round
 from tests.conftest import MONDAY, USER
 
 URL = "https://example.test/gps"
@@ -165,3 +165,23 @@ def test_round_once_survives_db_down(caplog):  # Review Focus 5
         raise OperationalError("connect", {}, Exception("refused"))
     assert round_once(down, snapshot_client([]), URL, MONDAY) is False
     assert "failed" in caplog.text
+
+
+# --- loop and entry point ---
+
+def test_run_forever_runs_now_then_on_alignment_until_stopped():
+    clock = iter([at(10, 0, 30), at(10, 0, 40), at(10, 2, 10)])
+    ran, waits = [], []
+
+    def wait(seconds):
+        waits.append(seconds)
+        return len(waits) == 2  # stop during the second wait
+
+    run_forever(ran.append, every_min=5, offset_min=2, now=lambda: next(clock), wait=wait)
+    assert ran == [at(10, 0, 30), at(10, 2)]
+    assert waits == [80.0, 290.0]
+
+
+def test_main_exits_1_without_database_url(monkeypatch):
+    monkeypatch.setattr(worker, "get_settings", lambda: Settings(database_url=""))
+    assert worker.main() == 1

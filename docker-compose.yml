@@ -26,6 +26,17 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
 
+  # Live GPS collection (docs/specs/2026-12-11-gps-worker-design.md). Same image as api;
+  # this command replaces the image CMD, so only api runs alembic migrations.
+  worker:
+    build: ./backend
+    command: python -m app.modules.ingestion.worker
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Public https URL via Cloudflare Quick Tunnel (no account, no fixed IP).
   # Opt-in: docker compose --profile tunnel up -d
   # The trycloudflare.com URL changes every time this container restarts.

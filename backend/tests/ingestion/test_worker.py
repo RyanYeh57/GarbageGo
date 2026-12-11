@@ -1,3 +1,4 @@
+import json
 import logging
 from contextlib import nullcontext
 from datetime import UTC, date, datetime, time, timedelta
@@ -75,7 +76,8 @@ def record(car, dlat, hhmmss, lon=USER[1]):
 
 
 def snapshot_client(records):
-    return client_returning(lambda req: httpx.Response(200, json=records))
+    body = json.dumps(records).encode()  # ASCII-escaped, so odd characters survive the mock
+    return client_returning(lambda req: httpx.Response(200, content=body))
 
 
 def boom(*args, **kwargs):
@@ -170,7 +172,7 @@ def test_round_once_survives_db_down(caplog):  # Review Focus 5
 # --- loop and entry point ---
 
 def test_run_forever_runs_now_then_on_alignment_until_stopped():
-    clock = iter([at(10, 0, 30), at(10, 0, 40), at(10, 2, 10)])
+    clock = iter([at(10, 0, 30), at(10, 0, 40), at(10, 2), at(10, 2, 10)])  # 3rd: round start
     ran, waits = [], []
 
     def wait(seconds):
@@ -190,7 +192,8 @@ def test_main_exits_1_without_database_url(monkeypatch):
 def test_run_forever_early_wakeup_does_not_repeat_a_round():
     # wait() can return a little early (VM clock drift seen in Docker): the clock still reads
     # 10:01:59.5 after the 10:02 round. The next round must be 10:07, not 10:02 again.
-    clock = iter([at(10, 0, 30), at(10, 0, 40), datetime(2026, 12, 11, 10, 1, 59, 500000, tzinfo=TAIPEI)])
+    early = datetime(2026, 12, 11, 10, 1, 59, 500000, tzinfo=TAIPEI)
+    clock = iter([at(10, 0, 30), at(10, 0, 40), early, early])
     ran, waits = [], []
 
     def wait(seconds):
@@ -198,5 +201,36 @@ def test_run_forever_early_wakeup_does_not_repeat_a_round():
         return len(waits) == 2
 
     run_forever(ran.append, every_min=5, offset_min=2, now=lambda: next(clock), wait=wait)
-    assert ran == [at(10, 0, 30), at(10, 2)]
+    assert ran == [at(10, 0, 30), early]
     assert waits == [80.0, 300.5]
+
+
+def test_bad_speed_keeps_the_record_without_speed(db_session):  # final review #1
+    recs = [record("A", 0, "180000") | {"SpeedValue": "inf"}, record("B", 0, "180000") | {"SpeedValue": "1e20"},
+            record("C", 0, "180000")]
+    rep = run_round(db_session, snapshot_client(recs), URL, MONDAY)
+    assert (rep.rejected, rep.inserted) == (0, 3)
+    speeds = db_session.execute(text("SELECT car, speed FROM vehicle_observations ORDER BY car")).all()
+    assert [tuple(r) for r in speeds] == [("A", None), ("B", None), ("C", 0)]
+
+
+def test_unstorable_text_rejects_only_that_record(db_session):  # final review #1
+    recs = [record("A", 0, "180000") | {"location": "x\x00y"}, record("B", 0, "180000") | {"location": "\ud800"},
+            record("C", 0, "180000")]
+    rep = run_round(db_session, snapshot_client(recs), URL, MONDAY)
+    assert (rep.fetched, rep.rejected, rep.inserted) == (3, 2, 1)
+    assert [r.car for r in vo_rows(db_session)] == ["C"]
+
+
+def test_round_is_stamped_with_actual_start_after_sleep():  # final review #2
+    # The host slept through 10:02: wait() returns at 15:30. collected_at must be the real fetch time.
+    clock = iter([at(10, 0, 30), at(10, 0, 40), at(15, 30), at(15, 30, 5)])
+    ran, waits = [], []
+
+    def wait(seconds):
+        waits.append(seconds)
+        return len(waits) == 2
+
+    run_forever(ran.append, every_min=5, offset_min=2, now=lambda: next(clock), wait=wait)
+    assert ran == [at(10, 0, 30), at(15, 30)]
+    assert waits == [80.0, 115.0]  # next slot 15:32, not 10:07

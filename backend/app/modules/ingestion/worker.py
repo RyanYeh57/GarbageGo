@@ -113,8 +113,10 @@ def run_forever(round_fn: Callable[[datetime], object], *, every_min: int, offse
         target = next_run(max(t, last), every_min, offset_min)
         if wait((target - t).total_seconds()):
             return
-        round_fn(target)
-        last = target
+        # Stamp the round with the real start (spec §4.2): after a host sleep it can be hours past target.
+        started = now()
+        round_fn(started)
+        last = max(target, started)
 
 
 def main() -> int:

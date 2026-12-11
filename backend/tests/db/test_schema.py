@@ -32,6 +32,12 @@ def test_stop_arrivals_has_evidence_at(db_engine):
     assert columns["evidence_at"]["nullable"] is False
 
 
+def test_stop_arrivals_has_early_pass_at(db_engine):
+    columns = {c["name"]: c for c in inspect(db_engine).get_columns("stop_arrivals")}
+    assert "early_pass_at" in columns
+    assert columns["early_pass_at"]["nullable"] is True
+
+
 def _migration(filename):
     """Load a migration module by file name (the names start with a digit, so no plain import)."""
     path = Path(__file__).resolve().parents[2] / "app" / "db" / "migrations" / "versions" / filename

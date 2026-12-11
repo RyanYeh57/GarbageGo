@@ -85,12 +85,13 @@ def add_stop(db_session):
 
 @pytest.fixture
 def add_arrival(db_session):
-    def _add(stop_id, service_date, arrived_at, evidence_at=None, car="KED-0001"):
+    def _add(stop_id, service_date, arrived_at, evidence_at=None, car="KED-0001", early_pass_at=None):
         """Insert one stop_arrivals row; evidence_at defaults to arrived_at."""
         db_session.execute(
-            text("INSERT INTO stop_arrivals (stop_id, car, service_date, arrived_at, method, evidence_at) "
-                 "VALUES (:sid, :car, :d, :a, 'interpolated', :e)"),
-            {"sid": stop_id, "car": car, "d": service_date, "a": arrived_at, "e": evidence_at or arrived_at},
+            text("INSERT INTO stop_arrivals (stop_id, car, service_date, arrived_at, method, evidence_at, "
+                 "early_pass_at) VALUES (:sid, :car, :d, :a, 'interpolated', :e, :early)"),
+            {"sid": stop_id, "car": car, "d": service_date, "a": arrived_at, "e": evidence_at or arrived_at,
+             "early": early_pass_at},
         )
 
     return _add

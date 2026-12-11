@@ -4,7 +4,7 @@ from datetime import time
 
 import pytest
 
-from app.modules.agent.service import ChatUnavailable, chat
+from app.modules.agent.service import SYSTEM_PROMPT, ChatUnavailable, chat
 from app.modules.gis import valhalla
 from tests.agent.fakes import FakeClient, connection_error, resp, text, thinking, tool_use
 from tests.conftest import MONDAY, USER
@@ -109,3 +109,7 @@ def test_chat_log_has_counts_but_no_question_or_location(db_session, add_stop, m
     log = caplog.text
     assert "calls=2" in log and "recommend_stops" in log
     assert "秘密路" not in log and "答案內容" not in log and str(USER[0]) not in log
+
+
+def test_system_prompt_explains_maybe_passed():
+    assert "maybe_passed" in SYSTEM_PROMPT

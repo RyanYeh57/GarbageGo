@@ -32,3 +32,9 @@ def test_arrival_pass_window_defaults():
     # docs/specs/2026-12-08-eta-passed-window-design.md §4
     s = get_settings()
     assert (s.arrival_pass_before_min, s.arrival_pass_after_min) == (30, 45)
+
+
+def test_habit_defaults():
+    # docs/specs/2026-12-08-eta-maybe-passed-design.md §5.5, §6
+    s = get_settings()
+    assert (s.habit_gap_min, s.habit_min_records, s.habit_rate_min, s.habit_hold_min) == (10, 4, 0.25, 10)

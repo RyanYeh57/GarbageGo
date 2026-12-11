@@ -93,6 +93,14 @@ def test_recommend_excludes_passed(db_session, add_stop, add_arrival, matrix_cal
     assert ids == [open_]
 
 
+def test_recommend_excludes_maybe_passed(db_session, add_stop, matrix_calls):
+    add_stop(1, slots=EVENING)  # near, but at 19:15 it is past eta_high: maybe_passed
+    later = add_stop(2, dlat=0.002, slots=[(1, "general", time(19, 30), time(19, 30))])
+    r = run(db_session, at(19, 15))
+    ids = [i.stop.id for i in [r.primary, *r.alternatives] if i]
+    assert ids == [later]
+
+
 def test_recommend_deadline_passes_through(db_session, add_stop, matrix_calls):
     add_stop(1, slots=EVENING)
     r = run(db_session, at(18, 0), deadline=at(18, 30))

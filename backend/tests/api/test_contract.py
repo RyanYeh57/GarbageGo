@@ -147,8 +147,9 @@ def test_stop_eta_shape(client_with_db, add_stop):
     sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 0))])
     r = client_with_db.get(f"/stops/{sid}/eta")
     assert r.status_code == 200
-    assert r.json()["status"] in {"live", "historical", "schedule_only", "stale", "passed", "no_data"}
-    assert {"eta", "eta_low", "eta_high", "data_time", "scheduled_start", "scheduled_end", "method"} <= set(r.json())
+    assert r.json()["status"] in {"live", "historical", "schedule_only", "stale", "passed", "maybe_passed", "no_data"}
+    assert {"eta", "eta_low", "eta_high", "data_time", "scheduled_start", "scheduled_end", "method",
+            "seen_at"} <= set(r.json())
 
 
 def test_openapi_lists_all_endpoints(client):
@@ -159,6 +160,7 @@ def test_openapi_lists_all_endpoints(client):
 def test_eta_status_has_historical_fallback(client):
     # No live GPS -> historical average first, schedule only when there is no history (backend-architecture.md §4)
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
-    assert schemas["EtaStatus"]["enum"] == ["live", "historical", "schedule_only", "stale", "passed", "no_data"]
+    assert schemas["EtaStatus"]["enum"] == ["live", "historical", "schedule_only", "stale", "passed", "maybe_passed",
+                                            "no_data"]
     risks = schemas["RecommendationItem"]["properties"]["risks"]["items"]["enum"]
     assert "historical_only" in risks

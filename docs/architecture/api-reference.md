@@ -162,6 +162,7 @@
 | `status` | 這個估計靠什麼算的，見 §3.2 |
 | `eta` | 預計到達時間 |
 | `eta_low`、`eta_high` | 最早、最晚可能幾點到（不確定的範圍） |
+| `seen_at` | 只有 `maybe_passed` 且是「看到車提早經過」才有：今天看到車經過這個點的時間；其他情況是 `null` |
 | `data_time` | 用到的 GPS 是幾點的資料；沒用 GPS 是 `null` |
 | `scheduled_start`、`scheduled_end` | 表定時段。⚠️ **表定不等於實際到達** |
 | `method` | 用哪個方法算：`schedule`（照表定）、`historical_avg`（歷史平均）、`delay_shift`（平常時間＋這台車今天遲到多少） |
@@ -170,12 +171,13 @@
 
 | 規則 | 說明 |
 |---|---|
-| 判斷順序 | 今天不收／國定假日 → `no_data`；今天已偵測到車經過（只算表定開始 −30 分～結束 +45 分內的經過）→ `passed`；即時（`live`）；現在超過 `eta_high` → `passed`；GPS 過期 → `stale`；有歷史 → `historical`；其他 → `schedule_only` |
+| 判斷順序 | 今天不收／國定假日 → `no_data`。今天已偵測到車經過（只算表定開始 −30 分～結束 +45 分內的經過）→ 如果這個點是「常繞回來的點」、經過時間比表定開始早超過 10 分、而且現在 ≤ 表定結束 +45 分 → `maybe_passed`（有 `seen_at`），否則 `passed`。今天還沒看到經過 → 算基準（歷史或表定、即時遲到修正）：現在超過 `eta_high` 時，≤ 表定結束 +45 分 → `maybe_passed`（沒有 `seen_at`），超過才 `passed`；沒超過 → `live`／`stale`／`historical`／`schedule_only`。完整規則見 `docs/specs/2026-12-08-eta-maybe-passed-design.md` §5.2 |
 | 表定（`method = schedule`） | `eta` = 時段中間。範圍**比表定寬**：開始 −9 分 ～ 結束 +9 分（開發段實測：比表定開始早的 P10、比表定結束晚的 P90，放設定檔，見 `docs/research/eta-arrivals.md`；2026-12-08 到點規則改後重算，原本 −16／+23）。因為有些時段開始＝結束（例如 19:00～19:00，約 5%），車又常晚到 |
 | 歷史（`historical_avg`） | 這個點**同一個星期幾**、最近 8 週的到點時間平均，至少 3 筆。範圍＝最早～最晚 |
 | 即時（`delay_shift`） | 車 15 分鐘內有 GPS，且今天已經過別的點：看最近 3 筆（60 分鐘內）比平常晚多少，取中位數，把這個點的平常時間整段往後推。今天還沒經過任何點 → 退回歷史或表定 |
 | `data_time` | `live`：用到的最新 GPS 時間；`stale`：最後一筆 GPS 時間（讓使用者看到 GPS 停在幾點）；其他 `null` |
 | `passed`、`no_data` | `eta`、`eta_low`、`eta_high`、`method` 都是 `null`；`passed` 照填表定時段，`no_data` 不填 |
+| `maybe_passed`（2026-12-10） | 車可能已經過了，系統沒把握。有 `seen_at`（看到車提早經過）而且現在 ≤ 基準的 `eta_high` 時，照常給 `eta`、`eta_low`、`eta_high`、`method`、`data_time`（車可能回來的時間）；否則都是 `null`。沒看到車、只是超過 `eta_high` 時也都是 `null`。表定時段照填 |
 | 只算一般垃圾 | 資源回收不估 |
 
 即時（`live`）：
@@ -196,6 +198,16 @@
  "data_time": null,
  "scheduled_start": "2026-11-24T19:00:00+08:00", "scheduled_end": "2026-11-24T19:00:00+08:00",
  "method": "schedule"}
+```
+
+可能已過（`maybe_passed`，車 18:41 提早經過，這個點常有這種情況；`eta` 是車可能回來的時間）：
+
+```json
+{"status": "maybe_passed", "eta": "2026-11-24T19:04:00+08:00",
+ "eta_low": "2026-11-24T18:52:00+08:00", "eta_high": "2026-11-24T19:18:00+08:00",
+ "data_time": null, "seen_at": "2026-11-24T18:41:00+08:00",
+ "scheduled_start": "2026-11-24T19:00:00+08:00", "scheduled_end": "2026-11-24T19:00:00+08:00",
+ "method": "historical_avg"}
 ```
 
 ### 2.5 `POST /recommendations` — 我該去哪個點
@@ -353,7 +365,8 @@
 | `historical` | 沒有可用 GPS，用這個點**過去同一個星期幾**的到達時間估計 | 可推薦，標風險 |
 | `schedule_only` | 沒有可用 GPS，也沒有足夠的歷史，只能照表定時間 | 可推薦，標風險 |
 | `stale` | 有 GPS，但超過 15 分鐘沒更新。改用歷史或表定時間估計，看 `method` 就知道是哪個 | 可推薦，標「GPS 過期」 |
-| `passed` | 車已經過了：今天已偵測到車經過這個點，或現在已超過 `eta_high` | 不推薦 |
+| `passed` | 車已經過了：今天已偵測到車經過這個點（不是「常繞回來的點」，或不是提早經過），或現在已超過表定結束 +45 分仍沒看到車 | 不推薦 |
+| `maybe_passed` | 車可能已經過了，不確定：常繞回來的點車提早經過一次（有 `seen_at`），或沒看到車但已超過 `eta_high`（到表定結束 +45 分前）。**舊版 App 不認得這個值時，先當成「已過」處理** | 不推薦 |
 | `no_data` | 今天不收一般垃圾，或今天是國定假日 | 不推薦 |
 
 **估計的優先順序：** 即時 GPS → 歷史到達時間 → 表定時間。前面的沒有，才用後面的。

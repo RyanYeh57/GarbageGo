@@ -23,18 +23,18 @@
 <text x="118.8" y="334.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10</text>
 <text x="244.3" y="334.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">30</text>
 <text x="432.6" y="334.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">60</text>
-<polyline points="118.8,187.2 244.3,184.3 432.6,181.1" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="118.8" cy="187.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 10 分：5.15 分</title></circle>
-<circle cx="244.3" cy="184.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 30 分：5.27 分</title></circle>
+<polyline points="118.8,187.5 244.3,184.1 432.6,181.1" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="118.8" cy="187.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 10 分：5.14 分</title></circle>
+<circle cx="244.3" cy="184.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 30 分：5.27 分</title></circle>
 <circle cx="432.6" cy="181.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 60 分：5.40 分</title></circle>
-<polyline points="118.8,190.8 244.3,187.7 432.6,184.4" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="118.8" cy="190.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 10 分：5.01 分</title></circle>
-<circle cx="244.3" cy="187.7" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 30 分：5.13 分</title></circle>
+<polyline points="118.8,191.4 244.3,187.5 432.6,184.4" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="118.8" cy="191.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 10 分：4.99 分</title></circle>
+<circle cx="244.3" cy="187.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 30 分：5.14 分</title></circle>
 <circle cx="432.6" cy="184.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 60 分：5.27 分</title></circle>
-<polyline points="118.8,183.8 244.3,155.5 432.6,151.4" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="118.8" cy="183.8" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 10 分：5.29 分</title></circle>
-<circle cx="244.3" cy="155.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 30 分：6.42 分</title></circle>
-<circle cx="432.6" cy="151.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 60 分：6.58 分</title></circle>
+<polyline points="118.8,186.7 244.3,165.2 432.6,158.5" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="118.8" cy="186.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 10 分：5.17 分</title></circle>
+<circle cx="244.3" cy="165.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 30 分：6.03 分</title></circle>
+<circle cx="432.6" cy="158.5" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 60 分：6.30 分</title></circle>
 <text x="528.0" y="104.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">誤判「已經過了」的比例（各方法全部題目）</text>
 <line x1="528.0" y1="316.0" x2="936.0" y2="316.0" stroke="#c2c2c2" stroke-width="1"/>
 <text x="520.0" y="320.0" font-size="11" fill="#666666" text-anchor="end" font-weight="400">0%</text>
@@ -49,17 +49,17 @@
 <text x="590.8" y="334.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">10</text>
 <text x="716.3" y="334.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">30</text>
 <text x="904.6" y="334.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400">60</text>
-<polyline points="590.8,147.0 716.3,305.5 904.6,315.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="590.8" cy="147.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 10 分：16.90 %</title></circle>
-<circle cx="716.3" cy="305.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 30 分：1.05 %</title></circle>
+<polyline points="590.8,160.6 716.3,306.6 904.6,315.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="590.8" cy="160.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 10 分：15.54 %</title></circle>
+<circle cx="716.3" cy="306.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 30 分：0.94 %</title></circle>
 <circle cx="904.6" cy="315.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>schedule（表定），提前 60 分：0.10 %</title></circle>
-<polyline points="590.8,149.8 716.3,305.4 904.6,315.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="590.8" cy="149.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 10 分：16.62 %</title></circle>
-<circle cx="716.3" cy="305.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 30 分：1.06 %</title></circle>
-<circle cx="904.6" cy="315.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 60 分：0.10 %</title></circle>
-<polyline points="590.8,123.2 716.3,302.7 904.6,314.9" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="590.8" cy="123.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 10 分：19.28 %</title></circle>
-<circle cx="716.3" cy="302.7" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 30 分：1.33 %</title></circle>
-<circle cx="904.6" cy="314.9" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 60 分：0.11 %</title></circle>
+<polyline points="590.8,249.1 716.3,311.4 904.6,315.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="590.8" cy="249.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 10 分：6.69 %</title></circle>
+<circle cx="716.3" cy="311.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 30 分：0.46 %</title></circle>
+<circle cx="904.6" cy="315.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"><title>history（歷史平均），提前 60 分：0.08 %</title></circle>
+<polyline points="590.8,249.1 716.3,311.4 904.6,315.2" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="590.8" cy="249.1" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 10 分：6.69 %</title></circle>
+<circle cx="716.3" cy="311.4" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 30 分：0.46 %</title></circle>
+<circle cx="904.6" cy="315.2" r="4" fill="#00b894" stroke="#ffffff" stroke-width="2"><title>full（再加今天遲到修正），提前 60 分：0.08 %</title></circle>
 <text x="480.0" y="356.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400">提前幾分鐘問（分鐘）</text>
 </svg>

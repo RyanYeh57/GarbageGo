@@ -4,7 +4,7 @@ import pytest
 
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
-from app.modules.eta.baseline import Baseline, historical_baselines, schedule_baseline
+from app.modules.eta.baseline import Baseline, habit_stops, historical_baselines, schedule_baseline
 
 DAY = date(2026, 11, 2)  # Monday
 EVENING = [(1, "general", time(19, 0), time(19, 0))]
@@ -96,3 +96,58 @@ def test_history_only_for_requested_stops(db_session, add_stop, add_arrival):
         add_arrival(a, weeks_ago(n), T(19, 0, weeks_ago(n)))
         add_arrival(b, weeks_ago(n), T(19, 0, weeks_ago(n)))
     assert set(historical_baselines(db_session, [a], DAY, DAY)) == {a}
+
+
+@pytest.fixture
+def rec(add_arrival):
+    def _rec(stop_id, n, early, on=None):
+        day = on or weeks_ago(n)
+        add_arrival(stop_id, day, T(19, 0, day), early_pass_at=T(18, 40, day) if early else None)
+    return _rec
+
+
+def test_habit_needs_min_records(db_session, stop, rec):
+    for n in (1, 2, 3):
+        rec(stop, n, True)
+    assert habit_stops(db_session, [stop], DAY) == set()
+    rec(stop, 4, False)
+    assert habit_stops(db_session, [stop], DAY) == {stop}  # 3/4 early
+
+
+@pytest.mark.parametrize("total, expected", [(4, True), (5, False)])
+def test_habit_rate_threshold(db_session, stop, rec, total, expected):
+    rec(stop, 1, True)
+    for n in range(2, total + 1):
+        rec(stop, n, False)
+    assert habit_stops(db_session, [stop], DAY) == ({stop} if expected else set())
+
+
+def test_habit_counts_all_weekdays(db_session, stop, rec):
+    for i in range(4):  # Monday .. Thursday of one week
+        rec(stop, 1, i == 0, on=weeks_ago(1) + timedelta(days=i))
+    assert habit_stops(db_session, [stop], DAY) == {stop}
+
+
+def test_habit_window_lower_bound(db_session, stop, rec):
+    for n in (1, 2, 3):
+        rec(stop, n, n == 1)
+    rec(stop, 9, False)  # older than history_weeks -> not counted; if it were, 4 records with 1 early
+    assert habit_stops(db_session, [stop], DAY) == set()
+
+
+def test_habit_window_uses_before(db_session, stop, rec):
+    for n in (1, 2, 3, 4):
+        rec(stop, n, n == 1)
+    assert habit_stops(db_session, [stop], DAY) == {stop}
+    assert habit_stops(db_session, [stop], weeks_ago(2)) == set()  # only weeks 3 and 4 are before the cut-off
+
+
+def test_habit_excludes_before_date_itself(db_session, stop, rec):
+    for n in (1, 2, 3):
+        rec(stop, n, n == 1)
+    rec(stop, 0, False, on=DAY)  # service_date == before -> not history yet
+    assert habit_stops(db_session, [stop], DAY) == set()
+
+
+def test_habit_empty_ids(db_session):
+    assert habit_stops(db_session, [], DAY) == set()

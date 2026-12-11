@@ -89,10 +89,15 @@ def test_arrival_with_future_evidence_is_ignored(db_session, stop, add_arrival):
     assert estimate(db_session, stop, T(19, 5)).status == EtaStatus.schedule_only
 
 
-def test_passed_after_eta_high(db_session, stop):
+def test_maybe_passed_after_eta_high(db_session, stop):
     _, high = offsets()
     assert estimate(db_session, stop, T(19, 0) + high).status == EtaStatus.schedule_only
-    assert estimate(db_session, stop, T(19, 1) + high).status == EtaStatus.passed
+    e = estimate(db_session, stop, T(19, 1) + high)
+    assert e.status == EtaStatus.maybe_passed
+    assert e.eta is None and e.seen_at is None
+    assert e.scheduled_start == T(19, 0)
+    assert estimate(db_session, stop, T(19, 45)).status == EtaStatus.maybe_passed  # slot end + 45
+    assert estimate(db_session, stop, T(19, 46)).status == EtaStatus.passed
 
 
 def test_stale(db_session, stop, add_ping):
@@ -214,14 +219,14 @@ def test_delay_uses_schedule_baseline_for_stops_without_history(db_session, rout
     assert (e.eta, e.eta_low, e.eta_high) == (T(19, 20), T(19, 10), T(19, 30))
 
 
-def test_live_passed_after_shifted_high(db_session, route, add_arrival, add_ping):
+def test_live_maybe_passed_after_shifted_high(db_session, route, add_arrival, add_ping):
     a, b = route
     add_arrival(a, DAY, T(18, 50), evidence_at=T(18, 52))
     _, _, high = shifted(10)
     add_ping(CAR, 0.005, high - timedelta(minutes=1))
     assert estimate(db_session, b, high).status == EtaStatus.live
     add_ping(CAR, 0.005, high)
-    assert estimate(db_session, b, high + timedelta(minutes=1)).status == EtaStatus.passed
+    assert estimate(db_session, b, high + timedelta(minutes=1)).status == EtaStatus.maybe_passed
 
 
 def test_delay_is_median_of_last_three(db_session, add_stop, add_arrival, add_ping):
@@ -264,3 +269,119 @@ def test_redetect_today_feeds_live_delay(db_session, route, add_ping):
     e = estimate_many(db_session, [b], T(18, 56), redetect_today=True)[b]
     assert e.status == EtaStatus.live
     assert e.eta == T(19, 10)
+
+
+# --- maybe_passed (docs/specs/2026-12-08-eta-maybe-passed-design.md §5.2) ---------------------
+
+def add_history(add_arrival, stop_id, hh, mm, early=None):
+    """4 Monday arrivals at hh:mm in weeks 1..4; the week-1 one also had an early pass at `early`."""
+    for n in range(1, 5):
+        d = weeks_ago(n)
+        add_arrival(stop_id, d, T(hh, mm, d), early_pass_at=T(*early, d) if early and n == 1 else None)
+
+
+@pytest.fixture
+def habit_stop(stop, add_arrival):
+    """1 of 4 past days had an early pass (rate 0.25); history mean / low / high all 19:00."""
+    add_history(add_arrival, stop, 19, 0, early=(18, 40))
+    return stop
+
+
+def test_habit_early_pass_is_maybe_passed(db_session, habit_stop, add_arrival):
+    add_arrival(habit_stop, DAY, T(18, 44), evidence_at=T(18, 46))
+    e = estimate(db_session, habit_stop, T(18, 50))
+    assert e.status == EtaStatus.maybe_passed
+    assert e.seen_at == T(18, 44)
+    assert (e.eta, e.eta_low, e.eta_high, e.method) == (T(19, 0), T(19, 0), T(19, 0), "historical_avg")
+    assert e.scheduled_start == T(19, 0)
+
+
+def test_habit_maybe_past_eta_high_has_no_eta(db_session, habit_stop, add_arrival):
+    add_arrival(habit_stop, DAY, T(18, 44), evidence_at=T(18, 46))
+    e = estimate(db_session, habit_stop, T(19, 5))
+    assert e.status == EtaStatus.maybe_passed
+    assert e.seen_at == T(18, 44)
+    assert e.eta is None and e.eta_high is None
+
+
+def test_habit_maybe_ends_after_slot_end_plus_45(db_session, habit_stop, add_arrival):
+    add_arrival(habit_stop, DAY, T(18, 44), evidence_at=T(18, 46))
+    assert estimate(db_session, habit_stop, T(19, 45)).status == EtaStatus.maybe_passed
+    assert estimate(db_session, habit_stop, T(19, 46)).status == EtaStatus.passed
+
+
+@pytest.mark.parametrize("arrived", [T(18, 50), T(18, 52)])  # 18:50 is exactly s0 - 10: not early
+def test_habit_late_pass_is_passed(db_session, habit_stop, add_arrival, arrived):
+    add_arrival(habit_stop, DAY, arrived)
+    assert estimate(db_session, habit_stop, T(18, 55)).status == EtaStatus.passed
+
+
+def test_non_habit_early_pass_is_passed(db_session, stop, add_arrival):
+    add_history(add_arrival, stop, 19, 0)
+    add_arrival(stop, DAY, T(18, 44))
+    assert estimate(db_session, stop, T(18, 50)).status == EtaStatus.passed
+
+
+def test_habit_respects_history_before(db_session, habit_stop, add_arrival):
+    add_arrival(habit_stop, DAY, T(18, 44))
+    e = estimate_many(db_session, [habit_stop], T(18, 50), history_before=weeks_ago(2))[habit_stop]
+    assert e.status == EtaStatus.passed  # only weeks 3 and 4 are before the cut
+
+
+def test_use_history_false_ignores_habit(db_session, habit_stop, add_arrival):
+    add_arrival(habit_stop, DAY, T(18, 44))
+    e = estimate_many(db_session, [habit_stop], T(18, 50), use_history=False)[habit_stop]
+    assert e.status == EtaStatus.passed
+
+
+def test_habit_redetect_from_gps(db_session, habit_stop, add_ping):
+    add_ping(CAR, 0.0005, T(18, 44))  # ~55 m
+    e = estimate_many(db_session, [habit_stop], T(18, 50), redetect_today=True)[habit_stop]
+    assert e.status == EtaStatus.maybe_passed
+    assert e.seen_at == T(18, 44)
+
+
+def test_habit_is_per_stop_in_one_call(db_session, habit_stop, add_stop, add_arrival):
+    other = add_stop(2, dlat=0.002, slots=EVENING)
+    for sid in (habit_stop, other):
+        add_arrival(sid, DAY, T(18, 44))
+    result = estimate_many(db_session, [habit_stop, other], T(18, 50))
+    assert [result[habit_stop].status, result[other].status] == [EtaStatus.maybe_passed, EtaStatus.passed]
+
+
+def test_maybe_window_uses_slot_end(db_session, add_stop):
+    sid = add_stop(1, slots=[(1, "general", time(19, 0), time(19, 30))])
+    _, high = offsets()
+    assert estimate(db_session, sid, T(19, 31) + high).status == EtaStatus.maybe_passed
+    assert estimate(db_session, sid, T(20, 15)).status == EtaStatus.maybe_passed
+    assert estimate(db_session, sid, T(20, 16)).status == EtaStatus.passed
+
+
+@pytest.fixture
+def long_slot_habit_stop(add_stop, add_arrival):
+    """A habit stop whose slot has length: 19:00-19:30 (s0 = 19:00, s1 = 19:30)."""
+    sid = add_stop(1, dlat=0, slots=[(1, "general", time(19, 0), time(19, 30))])
+    add_history(add_arrival, sid, 19, 0, early=(18, 40))
+    return sid
+
+
+def test_habit_maybe_window_on_a_slot_with_length(db_session, long_slot_habit_stop, add_arrival):
+    add_arrival(long_slot_habit_stop, DAY, T(18, 44), evidence_at=T(18, 46))
+    # latest = slot END + 45 = 20:15 (slot start + 45 would end at 19:45)
+    e = estimate(db_session, long_slot_habit_stop, T(20, 15))
+    assert (e.status, e.seen_at) == (EtaStatus.maybe_passed, T(18, 44))
+    assert estimate(db_session, long_slot_habit_stop, T(20, 16)).status == EtaStatus.passed
+
+
+def test_habit_early_cutoff_uses_slot_start(db_session, long_slot_habit_stop, add_arrival):
+    # 18:52 is not before s0 - 10 = 18:50; with the slot end it would be (cutoff 19:20) and be held
+    add_arrival(long_slot_habit_stop, DAY, T(18, 52), evidence_at=T(18, 54))
+    assert estimate(db_session, long_slot_habit_stop, T(19, 0)).status == EtaStatus.passed
+
+
+def test_held_pass_does_not_feed_delay(db_session, route, add_arrival, add_ping):
+    a, b = route
+    add_history(add_arrival, a, 18, 40, early=(18, 20))
+    add_arrival(a, DAY, T(18, 25), evidence_at=T(18, 27))  # 15 min early at a habit stop: held
+    add_ping(CAR, 0.005, T(18, 55))
+    assert estimate(db_session, b, T(18, 56)).status == EtaStatus.schedule_only  # not live (-15 min)

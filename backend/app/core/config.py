@@ -54,6 +54,14 @@ class Settings:
     live_gps_max_age_min: int = 15  # newer GPS -> live, older -> stale
     history_min_records: int = 3
     history_weeks: int = 8
+    # maybe_passed (docs/specs/2026-12-08-eta-maybe-passed-design.md §5.5): stop_arrivals.early_pass_at is
+    # the pass a live worker saw this many minutes before the day's arrival.
+    habit_gap_min: int = 10
+    # A "habit" stop: enough history, and a large enough share of it had an early pass
+    # (docs/specs/2026-12-08-eta-maybe-passed-design.md §5.5, §6).
+    habit_min_records: int = 4
+    habit_rate_min: float = 0.25
+    habit_hold_min: int = 10  # minutes a habit stop keeps maybe_passed before turning passed
     # Development-period calibration (docs/research/eta-arrivals.md §4, 2026-12-08, 229,322 arrivals,
     # slot pass window -30/+45; was -16/+23 under the old rule).
     schedule_offset_low_min: int = -9  # P10 of (arrival - slot start)

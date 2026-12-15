@@ -2,14 +2,25 @@
 
 Replays past days: a simulated user near a stop asks shortly before its slot, each method recommends using
 only what was known at that time, and the detected arrival (stop_arrivals) says whether the walk made it.
+
+CLI (HOST_DATABASE_URL, read-only):
+    python -m app.modules.recommendation.evaluate [--sample 5000] [--seed 42] [--workers 8] [--out PATH]
+                                                  [--from YYYY-MM-DD] [--to YYYY-MM-DD]
+History is cut at --from. Development range: --from 2026-10-24 --to 2026-11-06 (program check only);
+test range: --from 2026-11-07 --to 2026-11-19, run once.
 """
+import argparse
 import math
 import random
 import statistics
-from collections import defaultdict
+import sys
+import time as clock
+from collections import Counter, defaultdict
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 from typing import Literal, NamedTuple
 
 from sqlalchemy import text
@@ -17,8 +28,9 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas import StopCandidate, WasteKind
 from app.core.clock import TAIPEI
+from app.core.config import get_settings
 from app.modules.eta.arrivals import day_indexes
-from app.modules.eta.evaluate import load_answers
+from app.modules.eta.evaluate import TEST_START, load_answers, split_by_day
 from app.modules.gis import service as gis
 from app.modules.gis.service import EARTH_RADIUS_M, VISIBLE
 from app.modules.recommendation.service import EtaOptions, recommend
@@ -30,6 +42,7 @@ LEAD_MIN = (0, 60)  # question time = anchor slot start minus this many minutes
 RADIUS_M = 500  # same as recommend()'s default
 EARLIEST_START = time(1, 0)  # earlier slots minus 60 min would fall on the previous date
 MIN_DAY_ARRIVALS = 1000  # dates with fewer detected arrivals are partial GPS days: no questions
+DEFAULT_SAMPLE = 5000
 METHODS = ("nearest", "schedule", "history", "full")
 ETA_CONFIGS = {"schedule": (False, False), "history": (True, False), "full": (True, True)}  # (history, live)
 
@@ -312,3 +325,124 @@ def bootstrap_ci(results: list[QuestionResult], stat: Callable[[list[QuestionRes
         return values[0], values[0]
     cuts = statistics.quantiles(values, n=40, method="inclusive")
     return cuts[0], cuts[-1]
+
+
+@dataclass
+class Report:
+    questions: int
+    per_day: dict[date, int]
+    scores: dict[str, MethodScore]
+    cis: dict[str, tuple[float, float] | None]
+
+
+def _report(results: list[QuestionResult]) -> Report:
+    per_day = dict(sorted(Counter(r.service_date for r in results).items()))
+    return Report(len(results), per_day, summarize(results),
+                  {name: bootstrap_ci(results, stat) for name, stat in CI_STATS.items()})
+
+
+def evaluate(session: Session, sample: int = DEFAULT_SAMPLE, seed: int = 42, start: date = TEST_START,
+             end: date | None = None) -> Report:
+    questions = make_questions(load_anchors(session, start, end), sample, seed)
+    return _report(ask(session, questions, load_truth(session, start, end), start))
+
+
+def _ask_chunk(job: tuple[str, list[Question], date, date | None]) -> list[QuestionResult]:
+    """One worker process: its own engine and read-only session."""
+    from app.db.session import get_engine
+
+    url, questions, start, end = job
+    with Session(get_engine(url)) as session:
+        results = ask(session, questions, load_truth(session, start, end), start)
+        session.rollback()
+    return results
+
+
+def evaluate_parallel(url: str, sample: int, seed: int, workers: int, start: date = TEST_START,
+                      end: date | None = None) -> Report:
+    from app.db.session import get_engine
+
+    with Session(get_engine(url)) as session:
+        questions = make_questions(load_anchors(session, start, end), sample, seed)
+    chunks = split_by_day(questions, workers)
+    with ProcessPoolExecutor(len(chunks)) as pool:
+        parts = list(pool.map(_ask_chunk, [(url, c, start, end) for c in chunks]))
+    return _report([r for part in parts for r in part])
+
+
+def _pct(x: float | None) -> str:
+    return "—" if x is None else f"{x * 100:.1f}%"
+
+
+def _ci(x: tuple[float, float] | None) -> str:
+    return "—" if x is None else f"{x[0] * 100:.1f}%～{x[1] * 100:.1f}%"
+
+
+def _min(x: float | None) -> str:
+    return "—" if x is None else f"{x:.1f}"
+
+
+def render(report: Report, command: str) -> str:
+    days = list(report.per_day)
+    span = f"{days[0].isoformat()} ～ {days[-1].isoformat()}（{len(days)} 天）" if days else "無"
+    lines = [f"指令：`{command}`", "", f"題數：{report.questions:,}（日期 {span}）", "", "## 各方法", "",
+             "| 方法 | 回答率 | 95% 區間 | 趕上率 | 95% 區間 | 誤判率 | 有推薦但不知道 | 備案救回率 | 錯失率 | "
+             "等多久 中位數／P90（分） | 走多久 中位數（分） |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for m in METHODS:
+        s = report.scores[m]
+        lines.append(f"| {m} | {_pct(s.answer_rate)} | {_ci(report.cis[f'{m}.answer_rate'])} | {_pct(s.catch_rate)} | "
+                     f"{_ci(report.cis[f'{m}.catch_rate'])} | {_pct(s.false_go_rate)} | {s.unknown:,} | "
+                     f"{_pct(s.backup_rate)} | {_pct(s.missed_opportunity_rate)} | "
+                     f"{_min(s.wait_median)}／{_min(s.wait_p90)} | {_min(s.walk_median_min)} |")
+    full, nearest = report.scores["full"], report.scores["nearest"]
+    diff = (None if full.catch_rate is None or nearest.catch_rate is None
+            else (full.catch_rate - nearest.catch_rate) * 100)
+    lines += ["", "## 理想上限", "",
+              f"半徑 {RADIUS_M} m 內至少有 1 個點趕得上：{full.catchable:,} 題（{_pct(full.ceiling_rate)}）", "",
+              "## full 比 nearest", "",
+              f"趕上率差：{'—' if diff is None else f'{diff:+.1f} 個百分點'}"
+              f"（95% 區間 {_ci(report.cis['full-nearest.catch_rate'])}）", "",
+              "## full 依主推薦的 ETA 狀態", "", "| status | 有答案 | 趕上 | 趕上率 |", "|---|---|---|---|"]
+    for status, (caught, known) in sorted(full.by_status.items()):
+        lines.append(f"| {status} | {known:,} | {caught:,} | {_pct(_ratio(caught, known))} |")
+    lines += ["", "## 每天題數", "", "| 日期 | 題數 |", "|---|---|"]
+    lines += [f"| {d.isoformat()} | {n:,} |" for d, n in report.per_day.items()]
+    return "\n".join(lines) + "\n"
+
+
+def run_cli(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="python -m app.modules.recommendation.evaluate")
+    p.add_argument("--sample", type=int, default=DEFAULT_SAMPLE, help="number of questions")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--out")
+    p.add_argument("--from", dest="start", type=date.fromisoformat, default=TEST_START,
+                   help="first service date; history is cut here (default 2026-11-07)")
+    p.add_argument("--to", dest="end", type=date.fromisoformat, default=None,
+                   help="last service date, inclusive (default: no upper bound)")
+    a = p.parse_args(argv)
+
+    from app.db.session import get_engine
+
+    url = get_settings().host_database_url
+    if not url:
+        print("HOST_DATABASE_URL is not set")
+        return 1
+    started = clock.monotonic()
+    if a.workers > 1:
+        report = evaluate_parallel(url, a.sample, a.seed, a.workers, a.start, a.end)
+    else:
+        with Session(get_engine(url)) as session:
+            report = evaluate(session, a.sample, a.seed, a.start, a.end)
+            session.rollback()
+    body = render(report, ("python -m app.modules.recommendation.evaluate " + " ".join(argv)).strip())
+    print(body)
+    print(f"{clock.monotonic() - started:.0f} s")
+    if a.out:
+        Path(a.out).write_text(body, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run_cli(sys.argv[1:]))

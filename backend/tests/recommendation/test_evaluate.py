@@ -1,9 +1,11 @@
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 
 import pytest
 
 from app.api.schemas import GeocodeLevel, ScheduleSlot, StopCandidate, WasteKind
 from app.core.clock import TAIPEI
+from app.core.config import get_settings
 from app.modules.gis.service import _straight_m
 from app.modules.recommendation import evaluate
 from app.modules.recommendation.evaluate import (
@@ -164,3 +166,21 @@ def test_full_minus_nearest_direction():
     rs = [qr(D1, True, full=pick("caught"), nearest=pick("missed")),
           qr(D2, True, full=pick("caught"), nearest=pick("missed"))]
     assert bootstrap_ci(rs, CI_STATS["full-nearest.catch_rate"]) == (pytest.approx(1.0), pytest.approx(1.0))
+
+
+def test_evaluate_end_to_end(db_session, add_stop, add_arrival, monkeypatch):
+    monkeypatch.setattr(evaluate, "MIN_DAY_ARRIVALS", 1)
+    sid = add_stop(1, slots=EVENING_MON)
+    add_arrival(sid, NOV9, T(19, 5))
+    rep = evaluate.evaluate(db_session, sample=20, start=NOV9, end=NOV9)
+    assert rep.questions == 20 and rep.per_day == {NOV9: 20}
+    assert set(rep.scores) == set(METHODS)
+    assert set(rep.cis) == set(CI_STATS)
+    body = evaluate.render(rep, "python -m app.modules.recommendation.evaluate")
+    assert "| full |" in body and "| nearest |" in body
+    assert "24.1" not in body and "120.6" not in body  # no coordinates
+
+
+def test_run_cli_without_url_returns_1(monkeypatch):
+    monkeypatch.setattr(evaluate, "get_settings", lambda: replace(get_settings(), host_database_url=""))
+    assert evaluate.run_cli([]) == 1

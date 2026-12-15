@@ -48,7 +48,7 @@
 | 編號 | 工作 | 誰 | 完成 |
 |---|---|---|---|
 | 2-1 | 確認論文格式（例如 IEEE 雙欄）和頁數限制 | | [ ] |
-| 2-2 | 補推薦評估：趕上率（真的趕得上垃圾車的比例）。設計見 `docs/specs/2026-12-15-recommendation-catch-rate-design.md` | | [ ] |
+| 2-2 | 補推薦評估：趕上率（真的趕得上垃圾車的比例）。設計見 `docs/specs/2026-12-15-recommendation-catch-rate-design.md`；結果見 `docs/research/recommendation-evaluation.md` | | [x] |
 | 2-3 | 視時間補 GIS、Agent 評估（目前是 Planned） | | [ ] |
 | 2-3a | 論文「未來工作」寫機器學習改良 ETA（分位數迴歸、路過 vs 真的收運分類），用 2026-12-11 之後新收的 GPS 當新測試段。2026-12-15 決定期末不做 | | [ ] |
 | 2-4 | 把 Proposal 6 章改寫成論文：Abstract、Introduction、Related Work、Method、Experiments、Results、Conclusion | | [ ] |

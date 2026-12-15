@@ -5,13 +5,22 @@ import pytest
 from app.api.schemas import GeocodeLevel, ScheduleSlot, StopCandidate, WasteKind
 from app.core.clock import TAIPEI
 from app.modules.gis.service import _straight_m
-from app.modules.recommendation.evaluate import Anchor, judge, make_questions, nearest_pick, offset_point
+from app.modules.recommendation import evaluate
+from app.modules.recommendation.evaluate import (
+    METHODS, Anchor, Question, ask_one, judge, load_anchors, load_truth, make_questions, nearest_pick, offset_point,
+)
+from tests.conftest import USER
 
 NOV9 = date(2026, 11, 9)  # Monday, day_index 1
+EVENING_MON = [(1, "general", time(19, 0), time(19, 0))]  # add_stop puts it ~111 m north of USER (~120 s walk)
+HISTORY_BEFORE = date(2026, 11, 7)
 
 
 def T(h, m, day=NOV9):
     return datetime.combine(day, time(h, m), TAIPEI)
+
+
+Q = Question(NOV9, *USER, T(18, 30))
 
 
 def candidate(stop_id, slots):
@@ -57,3 +66,51 @@ def test_nearest_pick_skips_ended_and_non_general():
     ok = candidate(3, [("general", time(19, 0), time(19, 0))])
     assert nearest_pick([ended, recycle, ok], T(18, 30)).id == 3
     assert nearest_pick([ended], T(18, 30)) is None
+
+
+def test_ask_one_caught(db_session, add_stop, add_arrival):
+    sid = add_stop(1, slots=EVENING_MON)
+    add_arrival(sid, NOV9, T(19, 5))
+    r = ask_one(db_session, Q, load_truth(db_session, NOV9, NOV9), HISTORY_BEFORE)
+    assert r.catchable
+    for m in METHODS:
+        assert r.picks[m].outcome == "caught"
+    assert r.picks["full"].wait_min == pytest.approx(33, abs=1)
+
+
+def test_ask_one_missed(db_session, add_stop, add_arrival):
+    sid = add_stop(1, slots=EVENING_MON)
+    add_arrival(sid, NOV9, T(18, 31), evidence_at=T(18, 31))
+    r = ask_one(db_session, Q, load_truth(db_session, NOV9, NOV9), HISTORY_BEFORE)
+    assert not r.catchable
+    assert r.picks["full"].outcome == "missed"
+
+
+def test_ask_one_unknown_without_record(db_session, add_stop):
+    add_stop(1, slots=EVENING_MON)
+    r = ask_one(db_session, Q, {}, HISTORY_BEFORE)
+    assert r.picks["full"].outcome == "unknown"
+
+
+def test_ask_one_redetects_instead_of_reading_backfill(db_session, add_stop, add_arrival):
+    sid = add_stop(1, slots=EVENING_MON)
+    add_arrival(sid, NOV9, T(18, 20), evidence_at=T(18, 20))  # backfill only, no GPS pings
+    r = ask_one(db_session, Q, load_truth(db_session, NOV9, NOV9), HISTORY_BEFORE)
+    assert r.picks["full"].outcome == "missed"  # a primary was given: backfill not read as passed
+
+
+def test_ask_one_caught_implies_catchable(db_session, add_stop, add_arrival):
+    for n, minute in ((1, 5), (2, 40), (3, 25)):
+        sid = add_stop(n, dlat=0.001 * n, slots=EVENING_MON)
+        add_arrival(sid, NOV9, T(19, minute))
+    r = ask_one(db_session, Q, load_truth(db_session, NOV9, NOV9), HISTORY_BEFORE)
+    assert all(p.outcome != "caught" or r.catchable for p in r.picks.values())
+
+
+def test_load_anchors_skips_slots_before_1am(db_session, add_stop, add_arrival, monkeypatch):
+    monkeypatch.setattr(evaluate, "MIN_DAY_ARRIVALS", 1)
+    early = add_stop(1, slots=[(1, "general", time(0, 30), time(0, 30))])
+    late = add_stop(2, dlat=0.002, slots=EVENING_MON)
+    add_arrival(late, NOV9, T(19, 5))
+    ids = {a.stop_id for a in load_anchors(db_session, NOV9, NOV9)}
+    assert late in ids and early not in ids

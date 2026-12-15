@@ -75,6 +75,7 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 | 畫面 | 打哪支 | 什麼時候打 |
 |---|---|---|
 | 開 App | `GET /health` | 一次。連不到 → 顯示「連不到伺服器」 |
+| 頁首：「📍 西區」 | `GET /stops/nearby` | 出發位置改變時（見 §3.2） |
 | 主畫面：「我該去哪倒」 | `POST /recommendations` | 使用者按按鈕時 |
 | 主畫面：畫路線 | `GET /routes/walk` | 使用者點了某個推薦點 |
 | 地圖：附近的點 | `GET /stops/nearby` | 打開地圖、或使用者移動地圖後 |
@@ -101,6 +102,28 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 
 - 支援的 API：`/stops/nearby`、`/stops/{id}/eta`、`/recommendations`、`/chat`。
 - **正式版不要帶 `at`**，讓後端用現在時間。可以做成 debug 選項。
+
+### 3.2 頁首顯示目前在哪區
+
+右上角的「📍 西區」**只是顯示**，不能拿來查詢。推薦一定要有經緯度，才算得出走路要多久。
+
+| 步驟 | 做什麼 |
+|---|---|
+| 1 | 使用者按「使用目前位置」或「在地圖上選位置」→ 拿到 `lat`、`lon` |
+| 2 | 打 `GET /stops/nearby?lat=24.14&lon=120.67&radius=2000`（參數是 `radius`，不是 `radius_m`） |
+| 3 | 取清單**第一筆**（最近的站）的 `area`，顯示成「📍 西區」 |
+| 4 | 同一組 `lat`、`lon` 拿去打 `POST /recommendations` |
+
+- 第 2、4 步可以一起打，不用等。
+- 清單已經按距離排好，第一筆就是最近的（`backend/app/modules/gis/service.py` 的 `NEARBY_SQL`）。
+- `area` 只有區名（例如 `西區`）。要顯示「臺中市」請 App 自己加。
+
+| ⚠️ 情況 | 會怎樣 | App 要做 |
+|---|---|---|
+| 位置在兩區交界附近 | 最近的站可能在隔壁區，標籤會不準 | 可以接受，這只是顯示用 |
+| 2 公里內沒有站（例如點到臺中以外） | 回傳空清單 `[]` | 顯示「不在服務範圍」 |
+
+這是用「最近的收運點在哪一區」來猜，**不是**查行政區界。後端沒有行政區界資料，也沒有用行政區查詢的參數（2026-12-15 決定：先不做）。
 
 ## 4. 解析回應（最容易閃退的地方）
 
@@ -219,6 +242,7 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 | ☐ | 模擬器連得到 | 模擬器用 `http://10.0.2.2:8000`，開 App 不顯示「連不到」 |
 | ☐ | 實機外網連得到 | 手機關 Wi-Fi，用 `https` 公開網址 |
 | ☐ | 網址可以改 | 換一個網址，不用重新安裝 App |
+| ☐ | 頁首區名對 | 在地圖上選西區的一個點，頁首顯示「西區」；選臺中以外的點，顯示「不在服務範圍」 |
 | ☐ | 推薦有結果 | 帶 `at` 為某天 18:30，在臺中市區按推薦，有 `primary` |
 | ☐ | 推薦沒結果 | 帶 `at` 為某天 23:30（當天的車都收完了），`primary` 是 `null`，顯示 `message`，不閃退 |
 | ☐ | 7 種 ETA 都不閃退 | 特別是 `maybe_passed`、`passed`、`no_data`（欄位是 `null`） |

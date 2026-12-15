@@ -1,6 +1,8 @@
 """Recommendation module: which nearby stop to walk to (docs/specs/2026-12-08-recommendation-design.md).
 Calls the gis and eta services only; no SQL here."""
-from datetime import datetime
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
@@ -26,6 +28,18 @@ SOURCE_TEXT = {
     EtaStatus.live: "即時 GPS", EtaStatus.historical: "依過去紀錄",
     EtaStatus.schedule_only: "只有表定時間", EtaStatus.stale: "GPS 已過期",
 }
+
+WalkFn = Callable[[tuple[float, float], dict[int, tuple[float, float]]], dict[int, WalkEstimate]]
+
+
+@dataclass(frozen=True)
+class EtaOptions:
+    """Passed as-is to eta_service.estimate_many; the defaults are the live API's behaviour.
+    The catch-rate evaluation switches methods off and re-detects today's arrivals."""
+    history_before: date | None = None
+    use_history: bool = True
+    use_live: bool = True
+    redetect_today: bool = False
 
 
 def _risks(stop: StopCandidate, eta: EtaEstimate, walk: WalkEstimate) -> list[Risk]:
@@ -71,13 +85,17 @@ def _empty(at: datetime, message: str) -> RecommendationResponse:
 
 
 def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: datetime | None = None,
-              radius_m: int = 500) -> RecommendationResponse:
-    """Primary stop + up to 2 backups, all feasible; a message instead when none is (spec §4)."""
+              radius_m: int = 500, eta_options: EtaOptions = EtaOptions(),
+              walk_fn: WalkFn | None = None) -> RecommendationResponse:
+    """Primary stop + up to 2 backups, all feasible; a message instead when none is (spec §4).
+    walk_fn defaults to gis.walk_times (Valhalla, straight-line fallback)."""
     settings = get_settings()
     if at.astimezone(TAIPEI).date() in settings.national_holidays:
         return _empty(at, HOLIDAY_MESSAGE)
     stops = gis.find_nearby_stops(session, lat=lat, lon=lon, radius_m=radius_m, at=at)
-    etas = eta_service.estimate_many(session, [s.id for s in stops], at)
+    etas = eta_service.estimate_many(session, [s.id for s in stops], at, history_before=eta_options.history_before,
+                                     use_history=eta_options.use_history, use_live=eta_options.use_live,
+                                     redetect_today=eta_options.redetect_today)
     if all(e.status is EtaStatus.no_data for e in etas.values()):
         return _empty(at, NO_STOPS_MESSAGE.format(radius_m=radius_m))
     # Drop stops that are too late even with a zero-second walk before picking the nearest few,
@@ -85,7 +103,7 @@ def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: 
     open_stops = [s for s in stops if s.id in etas and etas[s.id].status in STATUS_ORDER
                   and _in_time(etas[s.id], _slack_s(etas[s.id], at, 0, settings.recommend_buffer_s), deadline)]
     picked = open_stops[:settings.recommend_max_walk_targets]  # stops come nearest first
-    walks = gis.walk_times((lat, lon), {s.id: (s.lat, s.lon) for s in picked})
+    walks = (walk_fn or gis.walk_times)((lat, lon), {s.id: (s.lat, s.lon) for s in picked})
     items = [assess(s, etas[s.id], walks[s.id], at, deadline, settings.recommend_buffer_s) for s in picked]
     feasible = [i for i in rank(items) if i.feasible]
     if not feasible:

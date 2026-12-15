@@ -232,7 +232,7 @@ RAG 的任務是**檢索與引用規則**，不是取代 GIS 路徑計算或 ETA
 | Evaluation Target | Candidate Metrics | Comparison / Method |
 |---|---|---|
 | ETA Accuracy | MAE、RMSE、誤差分布 | Schedule / Historical / 今天遲到修正（`docs/research/eta-evaluation.md`） |
-| Recommendation Feasibility | 趕上率、誤判率、備案有效率 | 最近點策略 vs 時間可行性策略 |
+| Recommendation Feasibility | 趕上率、誤判率、備案有效率 | 最近點策略 vs 時間可行性策略（`docs/research/recommendation-evaluation.md`） |
 | GIS & Walking | 路線合理性、步行時間誤差 | 路網估計與實際／可信參考資料比較 |
 | System Reliability | API 失敗處理、資料過期識別、回應時間 | 測試情境與故障注入 |
 | Agent Quality | 工具調用正確性、資訊可追溯性、錯誤說明 | 測試問題集與人工檢核 |
@@ -370,11 +370,11 @@ Update documentation and implementation status
 | Deploy Host + Tunnel | Implemented / Unverified | `docker-compose.yml` 的 `tunnel` 服務（Quick Tunnel，`--profile tunnel`）。2026-11-25 在試用主機測通 `https` `/health`（電腦端＋手機行動網路）；重開機測試與備份要等正式部署主機（試用主機設定不能改）。操作見 `docs/architecture/deploy-host.md` |
 | GIS Engine | Implemented / Verified（部分） | `GET /stops/nearby` 換成真資料（`backend/app/modules/gis/service.py`）：PostGIS 直線距離、最多 50 點、不回 `suspect`、TGOS 座標當 `approx_nearby_number`、國定假日不標時段（2026-12-07 pytest 與本機 2 萬點實測）。`GET /stops/{id}` 也換成真資料：沒座標或 `suspect` 回 404、沒車牌回 `""`（2026-12-07 pytest 與本機實測）。`GET /routes/walk` 接 Valhalla，失敗或超過 5 秒改直線粗估 `fallback`（2026-12-07 pytest 與真 Valhalla 實測）。多點步行時間 `walk_times`：Valhalla `/sources_to_targets` 一次算多點，整批失敗或單點走不到改直線粗估（2026-12-08 pytest 與真 Valhalla 實測） |
 | ETA Engine | Implemented / Verified | `backend/app/modules/eta/`：GPS 內插判斷到點（只算表定 −30／+45 分內的經過；本機回補 345,064 筆）、表定／歷史平均／今天遲到修正、狀態判斷；`GET /stops/{id}/eta` 換成真資料（2026-12-07 pytest 與本機實測）。2026-12-08 改到點規則後的測試段評分：表定與歷史 MAE 約 5.0～5.4 分，遲到修正最差；到點前 10 分鐘問的「誤判已過」22.5% → 16.9%（表定；遲到修正 19.3%）。**2026-12-10 新增 `maybe_passed`（可能已過）**：常繞回來的點車提早經過、或沒看到車但已超過 `eta_high` 時，先回 `maybe_passed`，到表定結束 +45 分才回 `passed`；推薦不選它（`stop_arrivals.early_pass_at`、migration 0004；單元測試＋離線評分，Implemented / Verified）。測試段只跑一次、沒調參：提前 10 分的硬「誤判已過」遲到修正 19.3% → 6.7%、表定 16.9% → 15.5%；另有 11.5%（遲到修正）／1.4%（表定）回 `maybe_passed`，那是「不確定」，不算答對。到點後 10 分「說沒過」仍是 0.0%。開發段後 2 週已用來挑參數；沒偵測到到點的（點、日期）測不到規則 B 的代價。**App 還沒處理這個新值**（App 程式不在此 repo）。見 `docs/research/eta-evaluation.md` §10。即時 GPS 由 worker 每 5 分鐘更新（2026-12-11 起） |
-| Recommendation Engine | Implemented / Verified（部分） | `POST /recommendations` 換成真資料（`backend/app/modules/recommendation/service.py`）：附近點 → ETA → Valhalla 一次算最近 10 點的步行（失敗改直線）→ slack = `eta_low` − 步行 − 3 分 → 可行的點依步行短、資料新排序，1 個主推薦 + 最多 2 個備案；全部不可行回 `message`（2026-12-08 pytest 171 passed；本機開發 DB + 公用 Valhalla 手動打一次，1.74 秒）。趕上率未評估 |
+| Recommendation Engine | Implemented / Verified（部分） | `POST /recommendations` 換成真資料（`backend/app/modules/recommendation/service.py`）：附近點 → ETA → Valhalla 一次算最近 10 點的步行（失敗改直線）→ slack = `eta_low` − 步行 − 3 分 → 可行的點依步行短、資料新排序，1 個主推薦 + 最多 2 個備案；全部不可行回 `message`（2026-12-08 pytest 171 passed；本機開發 DB + 公用 Valhalla 手動打一次，1.74 秒）。趕上率離線評估（2026-12-15，測試段只跑一次、沒調參）：`full` 99.9%、直線最近 93.6%，差 6.3 個百分點（95% 區間 5.5～7.1）；只算有偵測到點的主推薦（約 22% 沒有）；等待中位數約 55 分、P90 約 4.5 小時（`docs/research/recommendation-evaluation.md`） |
 | LLM Agent | Implemented / Unverified | `POST /chat`：Claude Haiku 5.5 呼叫 `recommend_stops`、`nearby_stops` 兩個工具，最多 3 輪；只有 Mock 測試，還沒用真的 Key 打過（`docs/specs/2026-12-08-chat-design.md`） |
 | RAG | Planned / Optional | 依實際需求確認 |
 | UI / Map | Planned | 尚未實作 |
-| Evaluation | Implemented / Verified（ETA） | ETA：測試段 115,742 筆偵測到點 × 提前 10／30／60 分（另問到點後 10／30 分算「漏報已過」）× 3 種方法；每題只用問題時間以前的 GPS 重新判斷今天的到點（2026-12-08 改到點規則後重跑，附誤差分布與提前時間曲線圖，`docs/research/eta-evaluation.md`）。2026-12-10 加 `maybe_passed` 後重評：硬誤判已過和可能已過分開算；開發段改版前後各跑一次（驗收三項通過），測試段只跑一次、沒調參（`eta-evaluation.md` §10）。答案是偵測出來的，不是人工記錄。推薦、GIS、Agent 評估仍是 Planned |
+| Evaluation | Implemented / Verified（ETA、推薦） | ETA：測試段 115,742 筆偵測到點 × 提前 10／30／60 分（另問到點後 10／30 分算「漏報已過」）× 3 種方法；每題只用問題時間以前的 GPS 重新判斷今天的到點（2026-12-08 改到點規則後重跑，附誤差分布與提前時間曲線圖，`docs/research/eta-evaluation.md`）。2026-12-10 加 `maybe_passed` 後重評：硬誤判已過和可能已過分開算；開發段改版前後各跑一次（驗收三項通過），測試段只跑一次、沒調參（`eta-evaluation.md` §10）。答案是偵測出來的，不是人工記錄。推薦：測試段 5,000 題假使用者（收運點旁 100～400 m、表定前 0～60 分發問）× 4 種方法（直線最近／表定／歷史／完整 ETA），以偵測到點判斷趕不趕得上，95% 區間以日期為單位重抽（`backend/app/modules/recommendation/evaluate.py`、`docs/research/recommendation-evaluation.md`）。GIS、Agent 評估仍是 Planned |
 
 ## 14. Change Log
 
@@ -395,3 +395,4 @@ Update documentation and implementation status
 | v0.13 | 2026-12-08 | ETA 到點規則：只算表定開始 −30 分～結束 +45 分內的經過，選時間上最接近表定的那次；表定偏差用開發段重算為 −9／+9 分；評分加「漏報已過」。提前 10 分的誤判已過 22.5% → 16.9%（`docs/specs/2026-12-08-eta-passed-window-design.md`、`docs/research/eta-evaluation.md`） |
 | v0.14 | 2026-12-10 | ETA 新增 status `maybe_passed`（可能已過）和欄位 `seen_at`：證據不夠時不硬說 `passed`；推薦排除；`stop_arrivals` 加 `early_pass_at`（migration 0004）。測試段（只跑一次）`full` 提前 10 分硬誤判已過 19.3% → 6.7%，另 11.5% 回可能已過（`docs/specs/2026-12-08-eta-maybe-passed-design.md`、`docs/research/eta-evaluation.md` §10） |
 | v0.15 | 2026-12-11 | 新增即時 GPS 收集 `worker` 服務：每 5 分鐘抓 83558、寫入 GPS、重算今天的到點（`docs/specs/2026-12-11-gps-worker-design.md`） |
+| v0.16 | 2026-12-15 | 推薦趕上率離線評估：`recommend()` 可注入 ETA 設定和步行函式；測試段（只跑一次）`full` 趕上率 99.9%、直線最近 93.6%（`docs/specs/2026-12-15-recommendation-catch-rate-design.md`、`docs/research/recommendation-evaluation.md`） |

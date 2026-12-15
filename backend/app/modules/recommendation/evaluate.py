@@ -5,8 +5,10 @@ only what was known at that time, and the detected arrival (stop_arrivals) says 
 """
 import math
 import random
+import statistics
 from collections import defaultdict
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from typing import Literal, NamedTuple
 
@@ -176,3 +178,137 @@ def ask_one(session: Session, q: Question, truth: Truth, history_before: date) -
 
 def ask(session: Session, questions: list[Question], truth: Truth, history_before: date) -> list[QuestionResult]:
     return [ask_one(session, q, truth, history_before) for q in questions]
+
+
+def _ratio(n: int, total: int) -> float | None:
+    return n / total if total else None
+
+
+def _p90(values: list[float]) -> float | None:
+    if len(values) < 2:
+        return values[0] if values else None
+    return statistics.quantiles(values, n=10, method="inclusive")[-1]
+
+
+@dataclass
+class MethodScore:
+    questions: int = 0
+    answered: int = 0  # gave a primary
+    known: int = 0  # primary with a detected arrival that day
+    caught: int = 0
+    unknown: int = 0
+    missed: int = 0
+    backup_rescued: int = 0  # missed primary, some backup caught
+    no_answer: int = 0
+    no_answer_catchable: int = 0
+    catchable: int = 0
+    wait_median: float | None = None
+    wait_p90: float | None = None
+    walk_median_min: float | None = None
+    by_status: dict[str, tuple[int, int]] = field(default_factory=dict)  # status -> (caught, known)
+
+    @property
+    def answer_rate(self) -> float | None:
+        return _ratio(self.answered, self.questions)
+
+    @property
+    def catch_rate(self) -> float | None:
+        return _ratio(self.caught, self.known)
+
+    @property
+    def false_go_rate(self) -> float | None:
+        return _ratio(self.missed, self.known)
+
+    @property
+    def backup_rate(self) -> float | None:
+        return _ratio(self.backup_rescued, self.missed)
+
+    @property
+    def missed_opportunity_rate(self) -> float | None:
+        return _ratio(self.no_answer_catchable, self.no_answer)
+
+    @property
+    def ceiling_rate(self) -> float | None:
+        return _ratio(self.catchable, self.questions)
+
+
+def score(results: list[QuestionResult], method: str) -> MethodScore:
+    s = MethodScore(questions=len(results))
+    waits, walks, status = [], [], defaultdict(lambda: [0, 0])
+    for r in results:
+        p = r.picks[method]
+        s.catchable += r.catchable
+        if p.outcome is None:
+            s.no_answer += 1
+            s.no_answer_catchable += r.catchable
+            continue
+        s.answered += 1
+        walks.append(p.walk_s / 60)
+        if p.outcome == "unknown":
+            s.unknown += 1
+            continue
+        s.known += 1
+        status[p.status][1] += 1
+        if p.outcome == "caught":
+            s.caught += 1
+            status[p.status][0] += 1
+            waits.append(p.wait_min)
+        else:
+            s.missed += 1
+            s.backup_rescued += p.backup_caught
+    s.wait_median = statistics.median(waits) if waits else None
+    s.wait_p90 = _p90(waits)
+    s.walk_median_min = statistics.median(walks) if walks else None
+    s.by_status = {k: (v[0], v[1]) for k, v in status.items()}
+    return s
+
+
+def summarize(results: list[QuestionResult]) -> dict[str, MethodScore]:
+    return {m: score(results, m) for m in METHODS}
+
+
+def _answer_rate(method: str) -> Callable[[list[QuestionResult]], float | None]:
+    return lambda rs: _ratio(sum(r.picks[method].outcome is not None for r in rs), len(rs))
+
+
+def _catch_rate(method: str) -> Callable[[list[QuestionResult]], float | None]:
+    def rate(rs: list[QuestionResult]) -> float | None:
+        outcomes = [r.picks[method].outcome for r in rs]
+        return _ratio(outcomes.count("caught"), outcomes.count("caught") + outcomes.count("missed"))
+    return rate
+
+
+def _catch_diff(a: str, b: str) -> Callable[[list[QuestionResult]], float | None]:
+    def diff(rs: list[QuestionResult]) -> float | None:
+        x, y = _catch_rate(a)(rs), _catch_rate(b)(rs)
+        return None if x is None or y is None else x - y
+    return diff
+
+
+CI_STATS: dict[str, Callable[[list[QuestionResult]], float | None]] = {
+    **{f"{m}.answer_rate": _answer_rate(m) for m in METHODS},
+    **{f"{m}.catch_rate": _catch_rate(m) for m in METHODS},
+    "full-nearest.catch_rate": _catch_diff("full", "nearest"),
+}
+
+
+def bootstrap_ci(results: list[QuestionResult], stat: Callable[[list[QuestionResult]], float | None],
+                 n: int = 1000, seed: int = 42) -> tuple[float, float] | None:
+    """95% interval from resampling whole service dates with replacement (questions on one date are
+    correlated). Resamples where stat is None are skipped; None when all are."""
+    by_day: dict[date, list[QuestionResult]] = defaultdict(list)
+    for r in results:
+        by_day[r.service_date].append(r)
+    days = sorted(by_day)
+    rng = random.Random(seed)
+    values = []
+    for _ in range(n):
+        v = stat([r for _ in days for r in by_day[rng.choice(days)]])
+        if v is not None:
+            values.append(v)
+    if not values:
+        return None
+    if len(values) == 1:
+        return values[0], values[0]
+    cuts = statistics.quantiles(values, n=40, method="inclusive")
+    return cuts[0], cuts[-1]

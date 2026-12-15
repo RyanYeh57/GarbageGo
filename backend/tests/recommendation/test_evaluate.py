@@ -7,7 +7,8 @@ from app.core.clock import TAIPEI
 from app.modules.gis.service import _straight_m
 from app.modules.recommendation import evaluate
 from app.modules.recommendation.evaluate import (
-    METHODS, Anchor, Question, ask_one, judge, load_anchors, load_truth, make_questions, nearest_pick, offset_point,
+    CI_STATS, METHODS, Anchor, Pick, Question, QuestionResult, ask_one, bootstrap_ci, judge, load_anchors, load_truth,
+    make_questions, nearest_pick, offset_point, summarize,
 )
 from tests.conftest import USER
 
@@ -114,3 +115,52 @@ def test_load_anchors_skips_slots_before_1am(db_session, add_stop, add_arrival, 
     add_arrival(late, NOV9, T(19, 5))
     ids = {a.stop_id for a in load_anchors(db_session, NOV9, NOV9)}
     assert late in ids and early not in ids
+
+
+D1, D2 = date(2026, 11, 9), date(2026, 11, 10)
+
+
+def pick(outcome, wait=None, backup=False, status="live", walk_s=120):
+    if outcome is None:
+        return Pick(None, None, None, None, False)
+    return Pick(outcome, status, walk_s, wait, backup)
+
+
+def qr(day, catchable, **picks):
+    return QuestionResult(day, catchable, {m: picks.get(m, pick(None)) for m in METHODS})
+
+
+def test_summarize_rates():
+    rs = [qr(D1, True, full=pick("caught", wait=4)), qr(D1, True, full=pick("missed", backup=True)),
+          qr(D2, True, full=pick("unknown")), qr(D2, True, full=pick(None)), qr(D2, False, full=pick(None))]
+    s = summarize(rs)["full"]
+    assert (s.questions, s.answered, s.known, s.caught) == (5, 3, 2, 1)
+    assert s.answer_rate == pytest.approx(3 / 5) and s.catch_rate == pytest.approx(1 / 2)
+    assert s.backup_rate == pytest.approx(1.0)
+    assert s.missed_opportunity_rate == pytest.approx(1 / 2)
+    assert s.ceiling_rate == pytest.approx(4 / 5)
+    assert s.wait_median == pytest.approx(4) and s.by_status == {"live": (1, 2)}
+
+
+def test_summarize_no_answers_gives_none_rates():
+    s = summarize([qr(D1, False, full=pick(None))])["full"]
+    assert s.catch_rate is None and s.backup_rate is None and s.wait_median is None
+
+
+def test_bootstrap_fixed_seed_and_single_day_is_point():
+    rs = [qr(D1, True, full=pick("caught")), qr(D1, True, full=pick("missed"))]
+    stat = CI_STATS["full.catch_rate"]
+    assert bootstrap_ci(rs, stat) == bootstrap_ci(rs, stat) == (pytest.approx(0.5), pytest.approx(0.5))
+
+
+def test_bootstrap_skips_empty_resamples():
+    rs = [qr(D1, True, full=pick("caught")), qr(D2, False, full=pick(None))]
+    low, high = bootstrap_ci(rs, CI_STATS["full.catch_rate"])
+    assert low == pytest.approx(1.0) and high == pytest.approx(1.0)
+    assert bootstrap_ci([qr(D1, False, full=pick(None))], CI_STATS["full.catch_rate"]) is None
+
+
+def test_full_minus_nearest_direction():
+    rs = [qr(D1, True, full=pick("caught"), nearest=pick("missed")),
+          qr(D2, True, full=pick("caught"), nearest=pick("missed"))]
+    assert bootstrap_ci(rs, CI_STATS["full-nearest.catch_rate"]) == (pytest.approx(1.0), pytest.approx(1.0))

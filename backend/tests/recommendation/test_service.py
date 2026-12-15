@@ -2,13 +2,16 @@ from datetime import date, datetime, time
 
 import pytest
 
+from app.api.schemas import EtaStatus
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
+from app.modules.gis import service as gis
 from app.modules.gis import valhalla
-from app.modules.recommendation.service import recommend
+from app.modules.recommendation.service import EtaOptions, recommend
 from tests.conftest import USER
 
 MONDAY = date(2026, 10, 5)  # day_index 1
+NOV9 = date(2026, 11, 9)  # Monday, day_index 1
 EVENING = [(1, "general", time(19, 0), time(19, 0))]
 
 
@@ -116,3 +119,19 @@ def test_recommend_skips_stops_that_cannot_make_it_before_walking(db_session, ad
     r = run(db_session, at(18, 0), deadline=at(19, 0))
     assert r.primary is not None and r.primary.stop.id == in_time
     assert len(matrix_calls[0]) == 1
+
+
+def test_recommend_walk_fn_skips_valhalla(db_session, add_stop, matrix_calls):
+    add_stop(1, slots=EVENING)
+    r = run(db_session, at(18, 0), walk_fn=gis.straight_walk)
+    assert matrix_calls == []
+    assert r.primary.walk.method == "fallback"
+
+
+def test_recommend_eta_options_switch_history_off(db_session, add_stop, add_arrival, matrix_calls):
+    sid = add_stop(1, slots=EVENING)
+    for d in (date(2026, 10, 19), date(2026, 10, 26), date(2026, 11, 2)):
+        add_arrival(sid, d, datetime.combine(d, time(19, 10), TAIPEI))
+    assert run(db_session, at(18, 0, NOV9)).primary.eta.status == EtaStatus.historical
+    off = run(db_session, at(18, 0, NOV9), eta_options=EtaOptions(use_history=False, use_live=False))
+    assert off.primary.eta.status == EtaStatus.schedule_only

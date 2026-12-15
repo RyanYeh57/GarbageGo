@@ -52,9 +52,11 @@ def _base_fields(r) -> dict:
                 geocode_level=LEVEL_ALIASES.get(r.geocode_level) or GeocodeLevel(r.geocode_level))
 
 
-def find_nearby_stops(session: Session, lat: float, lon: float, radius_m: int, at: datetime) -> list[StopCandidate]:
-    """Up to MAX_NEARBY stops within radius_m metres (straight line) of (lat, lon), nearest first, with at's slots."""
-    rows = session.execute(NEARBY_SQL, {"lat": lat, "lon": lon, "radius": radius_m, "limit": MAX_NEARBY}).all()
+def find_nearby_stops(session: Session, lat: float, lon: float, radius_m: int, at: datetime,
+                      limit: int | None = MAX_NEARBY) -> list[StopCandidate]:
+    """Up to `limit` stops (None: all) within radius_m metres (straight line) of (lat, lon), nearest first,
+    with at's slots."""
+    rows = session.execute(NEARBY_SQL, {"lat": lat, "lon": lon, "radius": radius_m, "limit": limit}).all()
     slots: dict[int, list[ScheduleSlot]] = {r.id: [] for r in rows}
     day_indexes = _day_indexes(at)
     if rows and day_indexes:
@@ -107,6 +109,16 @@ def walk_route(from_lat: float, from_lon: float, to_lat: float, to_lon: float) -
                          coordinates=[(from_lon, from_lat), (to_lon, to_lat)])
 
 
+def _straight_estimate(origin: tuple[float, float], target: tuple[float, float]) -> WalkEstimate:
+    duration_s, distance_m = _fallback_walk(*origin, *target)
+    return WalkEstimate(duration_s=duration_s, distance_m=distance_m, method="fallback")
+
+
+def straight_walk(origin: tuple[float, float], targets: dict[int, tuple[float, float]]) -> dict[int, WalkEstimate]:
+    """Straight-line walking estimate (marked `fallback`) to many stops, without calling Valhalla."""
+    return {stop_id: _straight_estimate(origin, target) for stop_id, target in targets.items()}
+
+
 def walk_times(origin: tuple[float, float], targets: dict[int, tuple[float, float]]) -> dict[int, WalkEstimate]:
     """Walking time to many stops (id -> (lat, lon)) in one Valhalla call. A failed call, or a stop
     Valhalla cannot reach, falls back to the straight-line estimate marked `fallback`."""
@@ -120,8 +132,7 @@ def walk_times(origin: tuple[float, float], targets: dict[int, tuple[float, floa
     walks = {}
     for stop_id, row in zip(ids, rows):
         if row is None:
-            duration_s, distance_m = _fallback_walk(*origin, *targets[stop_id])
-            walks[stop_id] = WalkEstimate(duration_s=duration_s, distance_m=distance_m, method="fallback")
+            walks[stop_id] = _straight_estimate(origin, targets[stop_id])
         else:
             walks[stop_id] = WalkEstimate(duration_s=row[0], distance_m=row[1], method="valhalla")
     return walks

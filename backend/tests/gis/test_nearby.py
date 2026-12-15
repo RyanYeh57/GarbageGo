@@ -70,3 +70,11 @@ def test_endpoint_uses_database(client_with_db, add_stop):
     assert len(body) == 1
     assert body[0]["today_slots"] == [{"kind": "general", "start": "19:00:00", "end": "19:10:00"}]
     assert "[假資料]" not in body[0]["address"]
+
+
+def test_find_nearby_stops_limit_none_returns_all(db_session, add_stop):
+    for n in range(1, MAX_NEARBY + 3):
+        add_stop(n, dlat=0.00005 * n, slots=[(1, "general", time(19, 0), time(19, 0))])
+    assert len(nearby(db_session)) == MAX_NEARBY
+    everything = find_nearby_stops(db_session, lat=USER[0], lon=USER[1], radius_m=500, at=MONDAY, limit=None)
+    assert len(everything) == MAX_NEARBY + 2

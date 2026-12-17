@@ -148,7 +148,7 @@ Screen --Intent--> ViewModel.onIntent() --reduce--> StateFlow<UiState> --> Scree
 還沒驗證：
 
 - 線上 `/stops/nearby` 回 0 筆，所以有推薦結果的流程還沒用**線上**後端測過。
-- `/chat` 線上回 503（`chat_unavailable`），真的 AI 回答還沒看過。
+- `/chat` 原本回 503；2026-12-16 後端設定 Key 後，在 App 問了 1 題，3.2 秒收到真的回答，「回答依據」也正常顯示。但線上沒有收運點，AI 把「查無資料」說成「今天都沒有收」，有資料時的回答品質還沒測過。
 - 還沒在實體手機測；release 版還沒編譯和簽章。
 
 Android 8 模擬器抓到一個單元測試測不到的問題：正則的 `\p{IsHan}` 在 Android 8 會讓 App 一開就閃退，已改成直接寫漢字範圍。單元測試跑在電腦的 JVM 上，改到正則時要另外在舊版 Android 確認。

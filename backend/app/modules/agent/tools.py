@@ -3,18 +3,23 @@
 Tool inputs never carry the user's location or time: the backend fills them in, so Claude cannot make them up.
 """
 import re
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, ValidationError
 from sqlalchemy.orm import Session
 
+from app.api.schemas import WasteKind
 from app.core.clock import TAIPEI
+from app.core.config import get_settings
 from app.modules.eta import service as eta_service
 from app.modules.gis import service as gis
 from app.modules.recommendation import service as recommendation
 
 NEARBY_LIMIT = 10
 _HHMM = re.compile(r"(\d{1,2}):(\d{2})")
+_YMD = re.compile(r"\d{4}-\d{2}-\d{2}")
+DAY_HOLIDAY_MESSAGE = "那天是國定假日，停止沿街收運，請查環保局國定假日定點班表"
+DAY_NO_STOPS_MESSAGE = "附近 {radius_m} 公尺內那天沒有收一般垃圾的點。"
 
 TOOLS: list[dict] = [
     {
@@ -53,6 +58,30 @@ TOOLS: list[dict] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "day_schedule",
+        "description": (
+            "查附近收運點在某一天幾點收一般垃圾（直線距離由近到遠，最多 10 個）。"
+            "使用者問今天以外的日子（例如「昨天」「上週二」「明天」），或問「今天車來過了嗎、幾點來的」時用這個。"
+            "每個點附 arrival：source 是 actual（GPS 紀錄）、estimated（推測）、seen（今天看到經過，可能再來）"
+            "或 none（今天到現在還沒有紀錄）。使用者的位置由系統自動帶入，不用提供。"
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "description": "要查的臺北日期，YYYY-MM-DD。用訊息開頭的「現在時間」換算「昨天」「明天」這類說法。",
+                },
+                "radius_m": {
+                    "type": "integer", "minimum": 100, "maximum": 1000,
+                    "description": "搜尋半徑（公尺），預設 500。",
+                },
+            },
+            "required": ["date"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -68,6 +97,25 @@ class _RecommendArgs(BaseModel):
 class _NearbyArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
     radius_m: StrictInt = Field(default=500, ge=100, le=1000)
+
+
+class _DayScheduleArgs(_NearbyArgs):
+    date: StrictStr
+
+
+def parse_day(text: str, at: datetime) -> date:
+    """'YYYY-MM-DD' between day_schedule_earliest and at's Taipei date + day_schedule_future_days."""
+    s = get_settings()
+    earliest = s.day_schedule_earliest
+    latest = at.astimezone(TAIPEI).date() + timedelta(days=s.day_schedule_future_days)
+    try:
+        # fullmatch first: date.fromisoformat also takes '20261208' and other ISO forms.
+        day = date.fromisoformat(text) if _YMD.fullmatch(text) else None
+    except ValueError:
+        day = None
+    if day is None or not earliest <= day <= latest:
+        raise ToolError(f"date 不能用：{text!r}。請用 YYYY-MM-DD，可查 {earliest} 到 {latest}。")
+    return day
 
 
 def parse_deadline(text: str, at: datetime) -> datetime:
@@ -110,4 +158,24 @@ def run_tool(session: Session, name: str, args: dict, lat: float, lon: float, at
              "eta": etas[s.id].model_dump(mode="json") if s.id in etas else None}
             for s in stops
         ]}
+    if name == "day_schedule":
+        a = _args(_DayScheduleArgs, args)
+        return _day_schedule(session, parse_day(a.date, at), a.radius_m, lat, lon, at)
     raise ToolError(f"沒有這個工具：{name}")
+
+
+def _day_schedule(session: Session, day: date, radius_m: int, lat: float, lon: float, at: datetime) -> dict:
+    """Nearest stops collecting general waste on `day`, each with its DayArrival (spec §4.2-4.3)."""
+    out = {"date": day.isoformat(), "weekday": day.isoweekday(),
+           "relation": eta_service.day_relation(day, at), "message": None, "stops": []}
+    if day in get_settings().national_holidays:
+        return out | {"message": DAY_HOLIDAY_MESSAGE}
+    nearby = gis.find_nearby_stops(session, lat=lat, lon=lon, radius_m=radius_m,
+                                   at=datetime.combine(day, time(0), TAIPEI), limit=None)
+    stops = [s for s in nearby if any(t.kind is WasteKind.general for t in s.today_slots)][:NEARBY_LIMIT]
+    arrivals = eta_service.day_arrivals(session, [s.id for s in stops], day, at)
+    out["stops"] = [{"stop": s.model_dump(mode="json"), "arrival": arrivals[s.id].model_dump(mode="json")}
+                    for s in stops if s.id in arrivals]
+    if not out["stops"]:
+        out["message"] = DAY_NO_STOPS_MESSAGE.format(radius_m=radius_m)
+    return out

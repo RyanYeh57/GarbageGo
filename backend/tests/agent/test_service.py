@@ -146,3 +146,8 @@ def test_chat_log_has_counts_but_no_question_or_location(db_session, add_stop, m
 
 def test_system_prompt_explains_maybe_passed():
     assert "maybe_passed" in SYSTEM_PROMPT
+
+
+def test_system_prompt_explains_day_schedule():
+    for word in ("day_schedule", "推測", "seen", "none"):
+        assert word in SYSTEM_PROMPT

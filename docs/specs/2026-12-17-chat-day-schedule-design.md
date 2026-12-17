@@ -1,7 +1,7 @@
 # AI 助理查別天（`day_schedule` 工具）設計
 
 > **日期：** 2026-12-17
-> **狀態：** 設計中（Planned）
+> **狀態：** 已實作（2026-12-17，Implemented / Unverified：只有 Mock Claude 測試；真的 Claude 會不會選對工具、算對日期還沒驗證）；計畫：`docs/plans/2026-12-17-chat-day-schedule.md`
 > **對應：** `docs/specs/2026-12-08-chat-design.md` §5、§6、§7；`docs/specs/2026-12-07-eta-design.md`
 
 ## 1. 要做什麼、為什麼
@@ -173,3 +173,18 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
 | 今天只回報已發生的事，不推測 | 使用者 | 純粹查詢；今天幾點會來交給 `nearby_stops`，兩個工具不打架 |
 | 今天的 held 紀錄標 `seen`，不標 `actual` | Claude | 沿用 maybe-passed 設計，不把可能只是路過說成實際 |
 | 過去的日子不做 held 判斷 | Claude | 那天已結束，`arrived_at` 是最終結果；held 只在時段結束 + 45 分鐘內有意義（`eta/service.py:62-68`） |
+
+## 12. 實作結果（2026-12-17）
+
+| 檔案 | 改了什麼 |
+|---|---|
+| `backend/app/core/config.py` | `day_schedule_earliest`、`day_schedule_future_days` |
+| `backend/app/api/schemas.py` | `ArrivalSource`、`DayArrival`（一個 model，欄位依 `source` 選填） |
+| `backend/app/modules/eta/service.py` | `day_relation()`、`day_arrivals()`；重用 `TODAY_SQL`、`habit_stops`、`_held`、`historical_baselines`、`schedule_baseline`，`estimate_many` 沒動 |
+| `backend/app/modules/agent/tools.py` | `day_schedule` 工具、`parse_day()`、`_day_schedule()` |
+| `backend/app/modules/agent/service.py` | 系統提示加 §5 的規則 |
+| `backend/tests/eta/test_day_arrivals.py`、`backend/tests/agent/test_tools.py`、`test_service.py` | 新測試；全套 pytest 341 passed |
+
+跟設計不同的地方：
+
+- 今天同一站**同時**有 held 和非 held 紀錄（例如兩台車）時，給 `actual`（取非 held 的最早一筆）。設計沒寫到這個情況，這樣做跟 `estimate_many` 判 `passed` 一致。

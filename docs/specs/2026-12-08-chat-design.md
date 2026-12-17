@@ -49,12 +49,13 @@
 
 ## 5. 工具
 
-工具的輸入**沒有** `lat`、`lon`、`at`。後端從 `/chat` 的請求自動帶入，Claude 想編也編不了。
+工具的輸入**沒有** `lat`、`lon`、`at`。後端從 `/chat` 的請求自動帶入，Claude 想編也編不了。`day_schedule` 的 `date` 是唯一由 Claude 決定的日期，後端檢查範圍。
 
 | 工具 | 輸入（都可省略） | 背後呼叫 | 交回 Claude 的內容 |
 |---|---|---|---|
 | `recommend_stops` | `deadline`：今天最晚幾點要倒完，`HH:MM` | `recommendation.recommend(session, lat, lon, at, deadline)` | `RecommendationResponse` |
 | `nearby_stops` | `radius_m`：100～1000，預設 500 | `gis.find_nearby_stops` + `eta_service.estimate_many` | 直線最近的 10 個點，每個附 ETA |
+| `day_schedule`（2026-12-17 新增） | `date`（必填）、`radius_m` | `gis.find_nearby_stops` + `eta_service.day_arrivals` | 某一天最近 10 個點幾點到；見 `docs/specs/2026-12-17-chat-day-schedule-design.md` |
 
 - `deadline` 用 `at` 那天的日期組成臺北時間。格式錯 → 回 `is_error` 的工具結果，讓 Claude 自己修正。
 - `radius_m` 超出範圍或型別錯 → 同上。

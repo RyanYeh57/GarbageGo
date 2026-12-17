@@ -149,5 +149,5 @@ def test_system_prompt_explains_maybe_passed():
 
 
 def test_system_prompt_explains_day_schedule():
-    for word in ("day_schedule", "推測", "seen", "none"):
+    for word in ("day_schedule", "推測", "seen", "none", "gps_stale"):
         assert word in SYSTEM_PROMPT

@@ -5,7 +5,7 @@ import pytest
 
 from app.api.schemas import ArrivalSource
 from app.core.clock import TAIPEI
-from app.modules.eta.service import day_arrivals, day_relation
+from app.modules.eta.service import day_arrivals, day_relation, latest_gps_at
 
 DAY = date(2026, 11, 2)  # Monday
 EVENING = [(1, "general", time(19, 0), time(19, 0))]
@@ -79,11 +79,36 @@ def test_past_estimate_ignores_later_days(db_session, stop, add_arrival):
     assert r.source == ArrivalSource.estimated and r.method == "schedule"
 
 
-def test_past_held_record_still_actual(db_session, stop, add_arrival):
+def test_past_early_habit_record_is_seen(db_session, stop, add_arrival):
+    """A worker that stopped after an early pass leaves only that pass; it is not proof (review finding 1)."""
     add_habit_history(add_arrival, stop)
     add_arrival(stop, DAY, T(18, 44))
     r = one(db_session, stop, LATER)
-    assert r.source == ArrivalSource.actual and r.arrived_at == T(18, 44)
+    assert r.source == ArrivalSource.seen and r.seen_at == T(18, 44) and r.arrived_at is None
+
+
+def test_past_habit_record_near_slot_is_actual(db_session, stop, add_arrival):
+    add_habit_history(add_arrival, stop)
+    add_arrival(stop, DAY, T(18, 55))  # within habit_hold_min of the slot start
+    assert one(db_session, stop, LATER).source == ArrivalSource.actual
+
+
+def test_past_early_record_at_ordinary_stop_is_actual(db_session, stop, add_arrival):
+    add_arrival(stop, DAY, T(18, 44))
+    assert one(db_session, stop, LATER).source == ArrivalSource.actual
+
+
+def test_today_early_habit_record_after_window_is_seen(db_session, stop, add_arrival):
+    add_habit_history(add_arrival, stop)
+    add_arrival(stop, DAY, T(18, 44), evidence_at=T(18, 46))
+    assert one(db_session, stop, T(20, 0)).source == ArrivalSource.seen  # past slot end + 45 min
+
+
+def test_latest_gps_at_ignores_later_pings(db_session, add_ping):
+    add_ping("KED-0001", 0, T(18, 30))
+    add_ping("KED-0001", 0, T(18, 50))
+    assert latest_gps_at(db_session, T(18, 40)) == T(18, 30)
+    assert latest_gps_at(db_session, T(18, 0)) is None
 
 
 def test_today_record_is_actual(db_session, stop, add_arrival):

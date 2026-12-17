@@ -165,9 +165,15 @@ def run_tool(session: Session, name: str, args: dict, lat: float, lon: float, at
 
 
 def _day_schedule(session: Session, day: date, radius_m: int, lat: float, lon: float, at: datetime) -> dict:
-    """Nearest stops collecting general waste on `day`, each with its DayArrival (spec §4.2-4.3)."""
-    out = {"date": day.isoformat(), "weekday": day.isoweekday(),
-           "relation": eta_service.day_relation(day, at), "message": None, "stops": []}
+    """Nearest stops collecting general waste on `day`, each with its DayArrival (spec §4.2-4.3).
+    Today also reports the newest GPS time, so `none` can be told apart from a stopped worker."""
+    relation = eta_service.day_relation(day, at)
+    latest = stale = None
+    if relation == "today":
+        latest = eta_service.latest_gps_at(session, at)
+        stale = latest is None or at - latest > timedelta(minutes=get_settings().live_gps_max_age_min)
+    out = {"date": day.isoformat(), "weekday": day.isoweekday(), "relation": relation, "message": None,
+           "latest_gps_at": latest.isoformat() if latest else None, "gps_stale": stale, "stops": []}
     if day in get_settings().national_holidays:
         return out | {"message": DAY_HOLIDAY_MESSAGE}
     nearby = gis.find_nearby_stops(session, lat=lat, lon=lon, radius_m=radius_m,

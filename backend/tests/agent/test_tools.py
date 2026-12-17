@@ -137,3 +137,26 @@ def test_run_tool_day_schedule_holiday(db_session, add_stop):
 def test_run_tool_day_schedule_no_stops_message(db_session):
     out = run_tool(db_session, "day_schedule", {"date": "2026-11-30"}, *USER, MONDAY)
     assert out["stops"] == [] and out["message"] == "附近 500 公尺內那天沒有收一般垃圾的點。"
+
+
+@pytest.mark.parametrize("ping_min,stale", [(30, True), (55, False)])
+def test_run_tool_day_schedule_today_reports_gps_freshness(db_session, add_stop, add_ping, ping_min, stale):
+    """Today's `none` must be told apart from a worker that stopped (review finding 2)."""
+    add_stop(1, slots=EVENING)
+    ping = MONDAY.replace(hour=17, minute=ping_min)
+    add_ping("KED-0001", 0, ping)
+    out = run_tool(db_session, "day_schedule", {"date": "2026-12-07"}, *USER, MONDAY)
+    assert out["relation"] == "today"
+    assert (out["latest_gps_at"], out["gps_stale"]) == (ping.isoformat(), stale)
+
+
+def test_run_tool_day_schedule_today_without_gps_is_stale(db_session, add_stop):
+    add_stop(1, slots=EVENING)
+    out = run_tool(db_session, "day_schedule", {"date": "2026-12-07"}, *USER, MONDAY)
+    assert (out["latest_gps_at"], out["gps_stale"]) == (None, True)
+
+
+def test_run_tool_day_schedule_past_has_no_gps_freshness(db_session, add_stop):
+    add_stop(1, slots=EVENING)
+    out = run_tool(db_session, "day_schedule", {"date": "2026-11-30"}, *USER, MONDAY)
+    assert (out["latest_gps_at"], out["gps_stale"]) == (None, None)

@@ -60,12 +60,17 @@ def _shift(b: Baseline, delay: timedelta) -> Baseline:
     return Baseline(b.eta + delay, b.low + delay, b.high + delay, "delay_shift")
 
 
+def _early_habit_pass(r, habit: set[int], day: date) -> bool:
+    """r is at a habit stop and more than habit_hold_min before the slot start: maybe a pass, not the collection."""
+    hold = timedelta(minutes=get_settings().habit_hold_min)
+    return r.stop_id in habit and r.arrived_at < datetime.combine(day, r.start_time, TAIPEI) - hold
+
+
 def _held(r, habit: set[int], day: date, at: datetime) -> bool:
     """Today's pass r is not proof (spec §5.2 step 1): a habit stop, passed more than habit_hold_min
     before the slot start, and `at` is still within slot end + arrival_pass_after_min."""
     s = get_settings()
-    return (r.stop_id in habit
-            and r.arrived_at < datetime.combine(day, r.start_time, TAIPEI) - timedelta(minutes=s.habit_hold_min)
+    return (_early_habit_pass(r, habit, day)
             and at <= datetime.combine(day, r.end_time, TAIPEI) + timedelta(minutes=s.arrival_pass_after_min))
 
 
@@ -177,7 +182,9 @@ def day_arrivals(session: Session, stop_ids: list[int], day: date, now: datetime
     """When the truck reached each stop on `day`, for the visible stops with a general slot that day
     (docs/specs/2026-12-17-chat-day-schedule-design.md §4.2). Past: the record, else an estimate.
     Today: only what happened by `now` (actual / seen / none), never an estimate. Future: an estimate.
-    Only records with evidence_at <= now count; estimates use history before min(day, now's date)."""
+    Only records with evidence_at <= now count; estimates use history before min(day, now's date).
+    An early pass at a habit stop is `seen` on any day: a worker that stopped right after it leaves
+    no later record, so it is never proof of the collection."""
     now = now.astimezone(TAIPEI)
     indexes = day_indexes(day)
     rows = session.execute(STOPS_SQL, {"ids": list(stop_ids), "day_indexes": indexes}).all()
@@ -188,11 +195,8 @@ def day_arrivals(session: Session, stop_ids: list[int], day: date, now: datetime
     ids = sorted(stops)
     records = [] if relation == "future" else session.execute(
         TODAY_SQL, {"day": day, "at": now, "ids": ids, "cars": [], "day_indexes": indexes}).all()
-    # A held pass is not proof while the day is running (spec §4.2); a finished day's records are final.
-    held: set = set()
-    if relation == "today":
-        habit = habit_stops(session, sorted({r.stop_id for r in records}), day)
-        held = {r for r in records if _held(r, habit, day, now)}
+    habit = habit_stops(session, sorted({r.stop_id for r in records}), day)
+    held = {r for r in records if _early_habit_pass(r, habit, day)}
     first_pass: dict[int, datetime] = {}
     first_held: dict[int, datetime] = {}
     for r in records:
@@ -203,17 +207,28 @@ def day_arrivals(session: Session, stop_ids: list[int], day: date, now: datetime
     history: dict[int, Baseline] = {}
     if relation != "today":
         before = day if relation == "past" else now.date()
-        history = historical_baselines(session, [i for i in ids if i not in first_pass], day, before)
+        history = historical_baselines(session, [i for i in ids if i not in first_pass and i not in first_held],
+                                       day, before)
 
     result: dict[int, DayArrival] = {}
     for stop_id, s in stops.items():
         if stop_id in first_pass:
             result[stop_id] = DayArrival(source=ArrivalSource.actual, arrived_at=first_pass[stop_id])
+        elif stop_id in first_held:
+            result[stop_id] = DayArrival(source=ArrivalSource.seen, seen_at=first_held[stop_id])
         elif relation == "today":
-            seen_at = first_held.get(stop_id)
-            result[stop_id] = DayArrival(source=ArrivalSource.seen if seen_at else ArrivalSource.none, seen_at=seen_at)
+            result[stop_id] = DayArrival(source=ArrivalSource.none)
         else:
             b = history.get(stop_id) or schedule_baseline(day, s.start_time, s.end_time)
             result[stop_id] = DayArrival(source=ArrivalSource.estimated, eta=b.eta, eta_low=b.low, eta_high=b.high,
                                          method=b.method)
     return result
+
+
+LATEST_GPS_SQL = text("SELECT max(observed_at) FROM vehicle_observations WHERE observed_at <= :now")
+
+
+def latest_gps_at(session: Session, now: datetime) -> datetime | None:
+    """Newest GPS ping at or before `now`, from any truck: how far today's records can reach."""
+    latest = session.execute(LATEST_GPS_SQL, {"now": now}).scalar()
+    return None if latest is None else latest.astimezone(TAIPEI)

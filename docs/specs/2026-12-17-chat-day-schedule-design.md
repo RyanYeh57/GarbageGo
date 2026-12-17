@@ -64,16 +64,20 @@
 2. 用 `gis.find_nearby_stops(at = day 的 00:00 臺北, limit=None)` 找附近的點，先只留**那天有一般垃圾時段**的，再取最近 10 個（同 `NEARBY_LIMIT`）。一個都沒有 → 回 `message`「附近 N 公尺內那天沒有收一般垃圾的點」。
 3. 呼叫新的 `eta.service.day_arrivals(session, stop_ids, day, now)`，每站得到一個 `DayArrival`。規則依 `day` 跟 `now` 臺北日期的關係分三種：
 
-**過去（`day` < 今天）**：那天已經結束，紀錄是最終的。
+**先套用到每一天的規則（審查後補，2026-12-17）**：常繞回來的站（`habit_stops`），紀錄比表定開始早超過 `habit_hold_min`（10 分）→ 這筆**不是**收運的證據，標 `seen`，給 `seen_at`。原因：worker 只重算今天，車提早路過後 worker 剛好停掉，那天就只留這一筆「路過」，之後也不會再更正。判斷沿用 `eta/service.py` 的 `_early_habit_pass`（`_held` 去掉時間條件），見 `2026-12-08-eta-maybe-passed-design.md` §5.2。
 
-- 有 `stop_arrivals`（`service_date = day`）→ `actual`，取**最早**的 `arrived_at`。
-- 沒有 → `estimated`：`historical_baselines(ids, day, before = day)`，不夠筆數改用 `schedule_baseline`。給 `eta`、`eta_low`、`eta_high`、`method`。
+**過去（`day` < 今天）**：
+
+- 有非 `seen` 的 `stop_arrivals`（`service_date = day`）→ `actual`，取**最早**的 `arrived_at`。
+- 只有 `seen` 的紀錄 → `seen`。
+- 沒有紀錄 → `estimated`：`historical_baselines(ids, day, before = day)`，不夠筆數改用 `schedule_baseline`。給 `eta`、`eta_low`、`eta_high`、`method`。
 
 **今天（純粹查詢，使用者 2026-12-17 決定）**：只回報到 `now` 為止已經發生的事，**不推測**。
 
-- 有 `evidence_at <= now` 的紀錄，且不是 held → `actual`，取最早的 `arrived_at`。
-- 有紀錄但是 held（習慣提早路過再回來的站，判斷沿用 `eta/service.py` 的 `habit_stops` + `_held`，見 `2026-12-08-eta-maybe-passed-design.md` §5.2）→ `seen`，給 `seen_at`。意思是「看到車經過，可能還會再來」，跟 `nearby_stops` 的 `maybe_passed` 一致。
+- 有 `evidence_at <= now` 的非 `seen` 紀錄 → `actual`，取最早的 `arrived_at`。
+- 只有 `seen` 的紀錄 → `seen`。意思是「看到車經過，不確定是不是收運那次，可能還會再來」，跟 `nearby_stops` 的 `maybe_passed` 一致。
 - 沒有紀錄 → `none`。意思是「今天到現在還沒有紀錄」；幾點會來由 `nearby_stops` 回答（見 §5）。
+- 另外回傳 `latest_gps_at`（`now` 以前最新的 GPS 時間，任何車）與 `gps_stale`（沒有 GPS，或比 `now` 舊超過 `live_gps_max_age_min` 15 分）。讓 `none` 分得出「車還沒來」和「worker 停了、沒收到資料」。
 
 **未來（`day` > 今天）**：一律 `estimated`，`before = now 的日期`。
 
@@ -87,6 +91,8 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
   "weekday": 2,
   "relation": "past",
   "message": null,
+  "latest_gps_at": null,
+  "gps_stale": null,
   "stops": [
     {"stop": {"id": 1, "address": "...", "lat": 24.1, "lon": 120.6, "today_slots": [...], "distance_m": 120, "...": "..."},
      "arrival": {"source": "actual", "arrived_at": "2026-12-08T19:12:00+08:00"}},
@@ -101,8 +107,9 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
 |---|---|
 | `date`、`weekday` | 實際查的日期與星期（ISO：1＝週一） |
 | `relation` | `past` / `today` / `future`，以 `now` 的臺北日期比較 |
+| `latest_gps_at`、`gps_stale` | 只有 `today` 才有值，其他是 `null`（§4.2） |
 | `stop` | 沿用 `StopCandidate`。`today_slots` 在這裡代表**那一天**的時段（沿用欄位名，不改格式） |
-| `arrival.source` | `actual`（GPS 紀錄）、`estimated`（推測，只出現在過去與未來）、`seen`（今天看到經過、可能再來）、`none`（今天還沒有紀錄） |
+| `arrival.source` | `actual`（GPS 紀錄）、`estimated`（推測，只出現在過去與未來）、`seen`（看到經過，不確定是不是收運那次；過去或今天）、`none`（今天還沒有紀錄） |
 | `arrival.arrived_at` | 只有 `actual` 才有 |
 | `arrival.seen_at` | 只有 `seen` 才有 |
 | `arrival.eta`、`eta_low`、`eta_high`、`method` | 只有 `estimated` 才有；`method` 是 `historical_avg`（依過去紀錄）或 `schedule`（只有表定時間） |
@@ -116,8 +123,9 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
 - 使用者問今天以外的日子，或問「今天已經來過了嗎、幾點來的」→ 用 `day_schedule`。「現在去哪裡倒」「還沒來的車幾點到」→ 照舊用 `recommend_stops` / `nearby_stops`。
 - 「昨天」「上週二」「明天」這類說法，用訊息開頭的「現在時間」換算成 `YYYY-MM-DD`。
 - `source = actual` → 說「GPS 紀錄幾點到」；`source = estimated` → 一定要說是**推測**，並說依據（過去紀錄或只有表定時間）。
-- `source = seen` → 說「幾點看到車經過，但可能還會再來」，不要說成已經收過。
+- `source = seen` → 說「幾點看到車經過，但不確定是不是收運那次，可能還會再來」，不要說成已經收過。
 - `source = none` → 說「今天到現在還沒有紀錄」；使用者想知道幾點會來，改用 `nearby_stops`。
+- 今天 `gps_stale = true` → 說「GPS 資料只到 `latest_gps_at`」，不要讓人以為車一定還沒來。
 - 日期超出範圍 → 照錯誤訊息告訴使用者能查哪幾天。
 
 現有兩個工具的說明（「今天」）不改。
@@ -172,7 +180,8 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
 | 先篩那天有時段的站，再取 10 個（`limit=None`） | Claude | 避免最近的點那天不收，把有收的點擠掉 |
 | 今天只回報已發生的事，不推測 | 使用者 | 純粹查詢；今天幾點會來交給 `nearby_stops`，兩個工具不打架 |
 | 今天的 held 紀錄標 `seen`，不標 `actual` | Claude | 沿用 maybe-passed 設計，不把可能只是路過說成實際 |
-| 過去的日子不做 held 判斷 | Claude | 那天已結束，`arrived_at` 是最終結果；held 只在時段結束 + 45 分鐘內有意義（`eta/service.py:62-68`） |
+| ~~過去的日子不做 held 判斷~~ → **改成：提早路過的判斷每一天都做** | Claude（審查後改，2026-12-17） | 原本以為過去的紀錄是最終的。審查發現：worker 只重算今天，worker 在車提早路過後停掉，那一筆就永遠留著。保守起見一律標 `seen`；代價是少數真的提早收完的點也會標 `seen` |
+| 今天加回 `latest_gps_at`、`gps_stale` | Claude（審查後加，2026-12-17） | `none` 原本分不出「車還沒來」和「沒收到資料」（`AGENTS.md` §9.2 要保留資料更新時間） |
 
 ## 12. 實作結果（2026-12-17）
 
@@ -180,11 +189,12 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
 |---|---|
 | `backend/app/core/config.py` | `day_schedule_earliest`、`day_schedule_future_days` |
 | `backend/app/api/schemas.py` | `ArrivalSource`、`DayArrival`（一個 model，欄位依 `source` 選填） |
-| `backend/app/modules/eta/service.py` | `day_relation()`、`day_arrivals()`；重用 `TODAY_SQL`、`habit_stops`、`_held`、`historical_baselines`、`schedule_baseline`，`estimate_many` 沒動 |
+| `backend/app/modules/eta/service.py` | `day_relation()`、`day_arrivals()`、`latest_gps_at()`；從 `_held` 抽出 `_early_habit_pass()`（`_held` 行為不變）；重用 `TODAY_SQL`、`habit_stops`、`historical_baselines`、`schedule_baseline`，`estimate_many` 沒動 |
 | `backend/app/modules/agent/tools.py` | `day_schedule` 工具、`parse_day()`、`_day_schedule()` |
 | `backend/app/modules/agent/service.py` | 系統提示加 §5 的規則 |
-| `backend/tests/eta/test_day_arrivals.py`、`backend/tests/agent/test_tools.py`、`test_service.py` | 新測試；全套 pytest 341 passed |
+| `backend/tests/eta/test_day_arrivals.py`、`backend/tests/agent/test_tools.py`、`test_service.py` | 新測試；全套 pytest 349 passed |
 
 跟設計不同的地方：
 
-- 今天同一站**同時**有 held 和非 held 紀錄（例如兩台車）時，給 `actual`（取非 held 的最早一筆）。設計沒寫到這個情況，這樣做跟 `estimate_many` 判 `passed` 一致。
+- 今天同一站**同時**有 `seen` 和非 `seen` 紀錄（例如兩台車）時，給 `actual`（取非 `seen` 的最早一筆）。設計沒寫到這個情況，這樣做跟 `estimate_many` 判 `passed` 一致。
+- 審查（2026-12-17）後改了 2 處，已寫進 §4.2、§4.3、§11：提早路過的判斷改成每一天都做；今天加回 `latest_gps_at`、`gps_stale`。

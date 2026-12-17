@@ -79,12 +79,22 @@ def test_past_estimate_ignores_later_days(db_session, stop, add_arrival):
     assert r.source == ArrivalSource.estimated and r.method == "schedule"
 
 
-def test_past_early_habit_record_is_seen(db_session, stop, add_arrival):
+def test_past_early_habit_record_is_seen(db_session, stop, add_arrival, add_ping):
     """A worker that stopped after an early pass leaves only that pass; it is not proof (review finding 1)."""
     add_habit_history(add_arrival, stop)
     add_arrival(stop, DAY, T(18, 44))
+    add_ping("KED-0001", 0, T(18, 50))  # GPS ends before slot end + 45 min
     r = one(db_session, stop, LATER)
     assert r.source == ArrivalSource.seen and r.seen_at == T(18, 44) and r.arrived_at is None
+
+
+def test_past_early_habit_record_with_full_gps_is_actual(db_session, stop, add_arrival, add_ping):
+    """The truck's GPS ran past slot end + 45 min with no later pass: the early pass was the collection."""
+    add_habit_history(add_arrival, stop)
+    add_arrival(stop, DAY, T(18, 44))
+    add_ping("KED-0001", 0.01, T(20, 30))
+    r = one(db_session, stop, LATER)
+    assert r.source == ArrivalSource.actual and r.arrived_at == T(18, 44)
 
 
 def test_past_habit_record_near_slot_is_actual(db_session, stop, add_arrival):
@@ -98,10 +108,19 @@ def test_past_early_record_at_ordinary_stop_is_actual(db_session, stop, add_arri
     assert one(db_session, stop, LATER).source == ArrivalSource.actual
 
 
-def test_today_early_habit_record_after_window_is_seen(db_session, stop, add_arrival):
+def test_today_early_habit_record_without_later_gps_is_seen(db_session, stop, add_arrival, add_ping):
     add_habit_history(add_arrival, stop)
     add_arrival(stop, DAY, T(18, 44), evidence_at=T(18, 46))
-    assert one(db_session, stop, T(20, 0)).source == ArrivalSource.seen  # past slot end + 45 min
+    add_ping("KED-0001", 0, T(18, 46))  # worker stopped here
+    assert one(db_session, stop, T(20, 0)).source == ArrivalSource.seen
+
+
+def test_today_early_habit_record_after_window_is_actual(db_session, stop, add_arrival, add_ping):
+    """Same as estimate_many: once GPS has covered slot end + 45 min, the early pass counts."""
+    add_habit_history(add_arrival, stop)
+    add_arrival(stop, DAY, T(18, 44), evidence_at=T(18, 46))
+    add_ping("KED-0001", 0.01, T(19, 50))
+    assert one(db_session, stop, T(20, 0)).source == ArrivalSource.actual
 
 
 def test_latest_gps_at_ignores_later_pings(db_session, add_ping):

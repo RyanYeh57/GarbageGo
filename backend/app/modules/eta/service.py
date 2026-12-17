@@ -183,8 +183,9 @@ def day_arrivals(session: Session, stop_ids: list[int], day: date, now: datetime
     (docs/specs/2026-12-17-chat-day-schedule-design.md §4.2). Past: the record, else an estimate.
     Today: only what happened by `now` (actual / seen / none), never an estimate. Future: an estimate.
     Only records with evidence_at <= now count; estimates use history before min(day, now's date).
-    An early pass at a habit stop is `seen` on any day: a worker that stopped right after it leaves
-    no later record, so it is never proof of the collection."""
+    An early pass at a habit stop is `seen`, on any day, until the truck's GPS that day reaches slot end +
+    arrival_pass_after_min: a worker that stopped right after the pass leaves no later record (as _held,
+    with the truck's last ping instead of `now`)."""
     now = now.astimezone(TAIPEI)
     indexes = day_indexes(day)
     rows = session.execute(STOPS_SQL, {"ids": list(stop_ids), "day_indexes": indexes}).all()
@@ -196,7 +197,14 @@ def day_arrivals(session: Session, stop_ids: list[int], day: date, now: datetime
     records = [] if relation == "future" else session.execute(
         TODAY_SQL, {"day": day, "at": now, "ids": ids, "cars": [], "day_indexes": indexes}).all()
     habit = habit_stops(session, sorted({r.stop_id for r in records}), day)
-    held = {r for r in records if _early_habit_pass(r, habit, day)}
+    early = [r for r in records if _early_habit_pass(r, habit, day)]
+    midnight = datetime.combine(day, time(0), TAIPEI)
+    last_ping = dict(session.execute(LAST_PING_SQL, {
+        "cars": sorted({r.car for r in early}), "midnight": midnight,
+        "at": min(now, midnight + timedelta(days=1))}).all()) if early else {}
+    pass_after = timedelta(minutes=get_settings().arrival_pass_after_min)
+    held = {r for r in early
+            if last_ping.get(r.car) is None or last_ping[r.car] <= datetime.combine(day, r.end_time, TAIPEI) + pass_after}
     first_pass: dict[int, datetime] = {}
     first_held: dict[int, datetime] = {}
     for r in records:

@@ -64,7 +64,7 @@
 2. 用 `gis.find_nearby_stops(at = day 的 00:00 臺北, limit=None)` 找附近的點，先只留**那天有一般垃圾時段**的，再取最近 10 個（同 `NEARBY_LIMIT`）。一個都沒有 → 回 `message`「附近 N 公尺內那天沒有收一般垃圾的點」。
 3. 呼叫新的 `eta.service.day_arrivals(session, stop_ids, day, now)`，每站得到一個 `DayArrival`。規則依 `day` 跟 `now` 臺北日期的關係分三種：
 
-**先套用到每一天的規則（審查後補，2026-12-17）**：常繞回來的站（`habit_stops`），紀錄比表定開始早超過 `habit_hold_min`（10 分）→ 這筆**不是**收運的證據，標 `seen`，給 `seen_at`。原因：worker 只重算今天，車提早路過後 worker 剛好停掉，那天就只留這一筆「路過」，之後也不會再更正。判斷沿用 `eta/service.py` 的 `_early_habit_pass`（`_held` 去掉時間條件），見 `2026-12-08-eta-maybe-passed-design.md` §5.2。
+**先套用到每一天的規則（審查後補，2026-12-17）**：常繞回來的站（`habit_stops`），紀錄比表定開始早超過 `habit_hold_min`（10 分），**而且**那台車當天的 GPS 沒有涵蓋到時段結束 + `arrival_pass_after_min`（45 分）→ 這筆**不是**收運的證據，標 `seen`，給 `seen_at`。原因：worker 只重算今天，車提早路過後 worker 剛好停掉，那天就只留這一筆「路過」，之後也不會再更正。GPS 有涵蓋到時段之後、車沒再回來 → 提早那次就是收運，標 `actual`。這跟 `_held` 同一套規則，只是把 `now` 換成那台車當天最後的 GPS 時間（`eta/service.py` 的 `_early_habit_pass`；`2026-12-08-eta-maybe-passed-design.md` §5.2）。
 
 **過去（`day` < 今天）**：
 
@@ -180,7 +180,7 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
 | 先篩那天有時段的站，再取 10 個（`limit=None`） | Claude | 避免最近的點那天不收，把有收的點擠掉 |
 | 今天只回報已發生的事，不推測 | 使用者 | 純粹查詢；今天幾點會來交給 `nearby_stops`，兩個工具不打架 |
 | 今天的 held 紀錄標 `seen`，不標 `actual` | Claude | 沿用 maybe-passed 設計，不把可能只是路過說成實際 |
-| ~~過去的日子不做 held 判斷~~ → **改成：提早路過的判斷每一天都做** | Claude（審查後改，2026-12-17） | 原本以為過去的紀錄是最終的。審查發現：worker 只重算今天，worker 在車提早路過後停掉，那一筆就永遠留著。保守起見一律標 `seen`；代價是少數真的提早收完的點也會標 `seen` |
+| ~~過去的日子不做 held 判斷~~ → **改成：每一天都判斷，看那台車的 GPS 有沒有涵蓋到時段結束 + 45 分** | Claude（審查後改，2026-12-17） | 原本以為過去的紀錄是最終的。審查發現：worker 只重算今天，worker 在車提早路過後停掉，那一筆就永遠留著。第一版改成「一律標 `seen`」，用真資料跑 2026-11-02 時，10 站有 5 站變成 `seen`，太保守；改成看 GPS 涵蓋時間後是 9 站 `actual`、1 站 `estimated` |
 | 今天加回 `latest_gps_at`、`gps_stale` | Claude（審查後加，2026-12-17） | `none` 原本分不出「車還沒來」和「沒收到資料」（`AGENTS.md` §9.2 要保留資料更新時間） |
 
 ## 12. 實作結果（2026-12-17）
@@ -192,9 +192,10 @@ SQL 放在 `eta` 模組。`agent` 只呼叫 service，不寫 SQL（`backend-arch
 | `backend/app/modules/eta/service.py` | `day_relation()`、`day_arrivals()`、`latest_gps_at()`；從 `_held` 抽出 `_early_habit_pass()`（`_held` 行為不變）；重用 `TODAY_SQL`、`habit_stops`、`historical_baselines`、`schedule_baseline`，`estimate_many` 沒動 |
 | `backend/app/modules/agent/tools.py` | `day_schedule` 工具、`parse_day()`、`_day_schedule()` |
 | `backend/app/modules/agent/service.py` | 系統提示加 §5 的規則 |
-| `backend/tests/eta/test_day_arrivals.py`、`backend/tests/agent/test_tools.py`、`test_service.py` | 新測試；全套 pytest 349 passed |
+| `backend/tests/eta/test_day_arrivals.py`、`backend/tests/agent/test_tools.py`、`test_service.py` | 新測試；全套 pytest 351 passed |
 
 跟設計不同的地方：
 
 - 今天同一站**同時**有 `seen` 和非 `seen` 紀錄（例如兩台車）時，給 `actual`（取非 `seen` 的最早一筆）。設計沒寫到這個情況，這樣做跟 `estimate_many` 判 `passed` 一致。
-- 審查（2026-12-17）後改了 2 處，已寫進 §4.2、§4.3、§11：提早路過的判斷改成每一天都做；今天加回 `latest_gps_at`、`gps_stale`。
+- 審查（2026-12-17）後改了 2 處，已寫進 §4.2、§4.3、§11：提早路過的判斷改成每一天都做（看 GPS 涵蓋時間）；今天加回 `latest_gps_at`、`gps_stale`。
+- 本機開發 DB 實跑（2026-12-17，直接呼叫工具、沒經過 Claude）：2026-11-02 → 9 `actual`、1 `estimated`；2026-12-01（沒到站紀錄）→ 10 `estimated`；今天 → 10 `none`，`gps_stale = false`；2026-12-21 → 10 `estimated`；2026-12-25 與 2026-10-04 → 超出範圍錯誤。

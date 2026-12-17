@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|---|
 | D1 | 地圖組合（底圖＋步行路線） | 台灣底圖組合：MapLibre（Android）+ 國土測繪中心「臺灣通用電子地圖」+ Valhalla 步行路線（OSM 路網） | Google 組合：Maps SDK for Android + Routes API | **A** | ☑ **A**（2026-11-22） | W3、W9 |
 | D2 | 地址轉座標（Geocoding） | ~~TGOS 批次比對~~ | ~~Nominatim~~ | — | ☑ **已定：臺中市 GIS 門牌資料本地比對為主，TGOS 為備援**（2026-11-16） | W2（最卡） |
-| D3 | 前端框架 | ~~React + Vite~~ | ~~Vue + Vite~~ | — | ☑ **已定：Android App（Jetpack Compose + MVVM）**（2026-11-16） | W9 |
+| D3 | 前端框架 | ~~React + Vite~~ | ~~Vue + Vite~~ | — | ☑ **已定：Android App（Jetpack Compose + MVVM）**（2026-11-16）；2026-12-17 另外加做網頁版（React + Vite） | W9 |
 | D4 | LLM 供應商 | Claude API（Haiku 5.5） | Gemini API 免費額度 | **A** | ☑ **A**（2026-11-22） | W7 |
 | D5 | 後端與資料庫（確認既有方向） | 照舊：Python + FastAPI + PostgreSQL/PostGIS，Docker Compose | 改用其他 | **A** | ☑ **A**（2026-11-22） | P2、全部 |
 
@@ -134,6 +134,8 @@
 ## D3. 前端框架
 
 **已定（2026-11-16）：Android App，採用 Jetpack Compose + MVVM。** 原本的 React / Vue 網頁選項不再考慮。
+
+**2026-12-17 改變：** 使用者決定另外加做網頁版，採用 React + TypeScript + Vite + MapLibre GL JS，並部署到 GCP。Android App 照舊，兩邊共用同一組後端 API。理由與範圍見 `docs/specs/2026-12-17-web-app-design.md`。
 
 - MVVM：畫面（Compose）只負責顯示，資料與邏輯放在 ViewModel，方便測試。
 - 地圖套件隨 D1：選 A 用 MapLibre（`maplibre-compose`），選 B 用 Google `maps-compose`。

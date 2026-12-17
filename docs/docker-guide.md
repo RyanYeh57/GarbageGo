@@ -169,6 +169,15 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 >
 > 完整的接法（畫面流程、ETA 怎麼顯示、錯誤處理）：`docs/architecture/app-integration.md`。
 
+### 網頁版
+
+| 要做什麼 | 指令 |
+|---|---|
+| 開發（改了馬上看到） | `cd web`，第一次先 `npm ci`，再 `npm run dev`，開 `http://localhost:5173` |
+| 換後端 | 把 `web/.env.example` 複製成 `web/.env.local`，改 `API_TARGET`。沒設定就連本機 `http://localhost:8000` |
+| 跑測試 | `cd web`，`npm test` |
+| 用容器跑正式版 | `docker compose --profile web up -d --build web`，開 `http://localhost:8088` |
+
 ---
 
 ## 7. 常用指令

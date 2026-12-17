@@ -89,7 +89,7 @@ GarbageGo 預計整合垃圾車動態資料、收運點資料、GIS 空間分析
 
 ```mermaid
 flowchart TD
-    U[User / Android App] --> A[LLM Agent / Orchestrator]
+    U[User / Android App / Web] --> A[LLM Agent / Orchestrator]
     A --> G[GIS Engine]
     A --> E[ETA Engine]
     A --> K[Domain Knowledge / RAG]
@@ -301,6 +301,7 @@ RAG 的任務是**檢索與引用規則**，不是取代 GIS 路徑計算或 ETA
 | Walking route provider | Decided: Valhalla pedestrian（OSM 路網，FOSSGIS 公開伺服器；備案自架） | 台中涵蓋率、步行路網、費用與配額 |
 | LLM provider / orchestration | Decided: Claude API，官方 SDK tool calling，不用 Agent 框架 | Tool Calling、成本、測試能力 |
 | RAG / vector store | Undecided（W8 選做） | 是否確有檢索需求、資料量、維護成本 |
+| Web client | Decided: React + TypeScript + Vite + MapLibre GL JS（`web/`，2026-12-17） | 和 Android 共用後端 API；同網域代理，後端不用開 CORS |
 | Deployment | Proposed: Single application + database | Demo 需求、成本、API 金鑰安全 |
 
 **Decision Rule:** 重大技術選型先進行 Brainstorming，確認後再更新本表及對應 Specification；遵循 KISS / YAGNI，避免過早引入大型依賴。
@@ -374,6 +375,7 @@ Update documentation and implementation status
 | LLM Agent | Implemented / Unverified | `POST /chat`：Claude Haiku 5.5 呼叫 `recommend_stops`、`nearby_stops` 兩個工具，最多 3 輪；只有 Mock 測試，還沒用真的 Key 打過（`docs/specs/2026-12-08-chat-design.md`） |
 | RAG | Planned / Optional | 依實際需求確認 |
 | UI / Map | Planned | 尚未實作 |
+| Web UI | Implemented / Unverified | `web/`：Figma 畫面的網頁版，手機寬度照設計稿，960px 以上改成左側導覽列＋內容＋固定地圖。2026-12-17：65 個單元與畫面測試通過（假 API）；無頭 Chrome 用本機後端＋真資料走過主要流程，用假資料看過全部 ETA 狀態與錯誤畫面。容器已部署到 GCP VM，經 Cloudflare 的公開網址測通；正式資料庫沒有收運點，有資料的流程還沒在正式環境測過（`docs/specs/2026-12-17-web-app-design.md`） |
 | Evaluation | Implemented / Verified（ETA、推薦） | ETA：測試段 115,742 筆偵測到點 × 提前 10／30／60 分（另問到點後 10／30 分算「漏報已過」）× 3 種方法；每題只用問題時間以前的 GPS 重新判斷今天的到點（2026-12-08 改到點規則後重跑，附誤差分布與提前時間曲線圖，`docs/research/eta-evaluation.md`）。2026-12-10 加 `maybe_passed` 後重評：硬誤判已過和可能已過分開算；開發段改版前後各跑一次（驗收三項通過），測試段只跑一次、沒調參（`eta-evaluation.md` §10）。答案是偵測出來的，不是人工記錄。推薦：測試段 5,000 題假使用者（收運點旁 100～400 m、表定前 0～60 分發問）× 4 種方法（直線最近／表定／歷史／完整 ETA），以偵測到點判斷趕不趕得上，95% 區間以日期為單位重抽（`backend/app/modules/recommendation/evaluate.py`、`docs/research/recommendation-evaluation.md`）。GIS、Agent 評估仍是 Planned |
 
 ## 14. Change Log
@@ -396,3 +398,4 @@ Update documentation and implementation status
 | v0.14 | 2026-12-10 | ETA 新增 status `maybe_passed`（可能已過）和欄位 `seen_at`：證據不夠時不硬說 `passed`；推薦排除；`stop_arrivals` 加 `early_pass_at`（migration 0004）。測試段（只跑一次）`full` 提前 10 分硬誤判已過 19.3% → 6.7%，另 11.5% 回可能已過（`docs/specs/2026-12-08-eta-maybe-passed-design.md`、`docs/research/eta-evaluation.md` §10） |
 | v0.15 | 2026-12-11 | 新增即時 GPS 收集 `worker` 服務：每 5 分鐘抓 83558、寫入 GPS、重算今天的到點（`docs/specs/2026-12-11-gps-worker-design.md`） |
 | v0.16 | 2026-12-15 | 推薦趕上率離線評估：`recommend()` 可注入 ETA 設定和步行函式；測試段（只跑一次）`full` 趕上率 99.9%、直線最近 93.6%（`docs/specs/2026-12-15-recommendation-catch-rate-design.md`、`docs/research/recommendation-evaluation.md`） |
+| v0.19 | 2026-12-17 | 新增網頁版（`web/`，React + Vite）與 `web` 容器（Caddy：靜態檔＋`/api` 代理）；改變 D3「不做網頁」的決定（`docs/specs/2026-12-17-web-app-design.md`） |

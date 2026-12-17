@@ -74,6 +74,10 @@ class Settings:
     schedule_offset_high_min: int = 9  # P90 of (arrival - slot end)
     delay_max_records: int = 3  # today's arrivals used for the delay median
     delay_window_min: int = 60  # ... and only those within the last 60 min
+    # /chat day_schedule (docs/specs/2026-12-17-chat-day-schedule-design.md §6): first day with arrivals
+    # in the DB (checked 2026-12-17), and how many days ahead an estimate is still worth giving.
+    day_schedule_earliest: date = date(2026, 10, 5)
+    day_schedule_future_days: int = 7
     # Recommendation (docs/specs/2026-12-08-recommendation-design.md).
     recommend_buffer_s: int = 180  # safety buffer in slack (§5); architect may tune
     recommend_max_walk_targets: int = 10  # nearest open stops sent to the Valhalla matrix (§4)

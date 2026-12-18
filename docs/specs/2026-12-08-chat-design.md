@@ -71,7 +71,9 @@
 - ETA 是估計值。資料是表定、歷史或過期 GPS 時，要說出來。
 - 推薦結果有 `message`（例如國定假日、附近沒有可行的點）時，照它的意思說。
 - 不要說出座標。
+- 工具只能查使用者現在的位置附近。問別的地方（例如「逢甲大學附近」），說只能查現在所在位置附近，不要拿現在位置的結果回答（2026-12-18 加）。
 - 跟倒垃圾無關的問題，說明只能回答倒垃圾相關的事。
+- 後來加的規則：`day_schedule` 的用語見 `2026-12-17-chat-day-schedule-design.md`；`depart` 與反問見 `2026-12-18-chat-depart-time-design.md` §4.3。確切字句以 `backend/app/modules/agent/service.py` 的 `SYSTEM_PROMPT` 為準。
 
 ## 7. `tool_results` 格式
 

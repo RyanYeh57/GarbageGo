@@ -160,3 +160,8 @@ def test_system_prompt_asks_back_on_ambiguous_time():
 
 def test_system_prompt_ask_back_is_today_only():
     assert "只限今天" in SYSTEM_PROMPT
+
+
+def test_system_prompt_only_answers_for_current_location():
+    for word in ("只能查使用者現在的位置", "不要拿現在位置的結果回答"):
+        assert word in SYSTEM_PROMPT

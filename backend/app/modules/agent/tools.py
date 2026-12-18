@@ -27,7 +27,8 @@ TOOLS: list[dict] = [
         "description": (
             "推薦使用者現在要走去哪個收運點倒一般垃圾：回傳 1 個主推薦和最多 2 個備案，"
             "每個附步行時間、垃圾車預計抵達時間（ETA）、資料來源與風險。"
-            "使用者問「去哪裡倒」「來不來得及」時用這個。使用者的位置和現在時間由系統自動帶入，不用提供。"
+            "使用者問「去哪裡倒」「來不來得及」時用這個。使用者說今天幾點才出發時填 depart。"
+            "使用者的位置和現在時間由系統自動帶入，不用提供。"
         ),
         "input_schema": {
             "type": "object",
@@ -35,6 +36,10 @@ TOOLS: list[dict] = [
                 "deadline": {
                     "type": "string",
                     "description": "使用者說今天最晚幾點前要倒完時才填，24 小時制 HH:MM，例如 19:30。",
+                },
+                "depart": {
+                    "type": "string",
+                    "description": "使用者說今天幾點才出發（幾點才有空、幾點才出門）時才填，24 小時制 HH:MM，例如 19:00。",
                 },
             },
             "additionalProperties": False,
@@ -92,6 +97,7 @@ class ToolError(Exception):
 class _RecommendArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
     deadline: StrictStr | None = None
+    depart: StrictStr | None = None
 
 
 class _NearbyArgs(BaseModel):
@@ -118,11 +124,11 @@ def parse_day(text: str, at: datetime) -> date:
     return day
 
 
-def parse_deadline(text: str, at: datetime) -> datetime:
-    """'HH:MM' on the Taipei day of `at`."""
+def parse_hhmm(text: str, at: datetime, field: str) -> datetime:
+    """'HH:MM' on the Taipei day of `at`. field names the tool input in the error."""
     m = _HHMM.fullmatch(text.strip())
     if not m or int(m[1]) > 23 or int(m[2]) > 59:
-        raise ToolError(f"deadline 格式錯誤：{text!r}，請用 24 小時制 HH:MM，例如 19:30。")
+        raise ToolError(f"{field} 格式錯誤：{text!r}，請用 24 小時制 HH:MM，例如 19:30。")
     return datetime.combine(at.astimezone(TAIPEI).date(), time(int(m[1]), int(m[2])), TAIPEI)
 
 
@@ -147,8 +153,9 @@ def run_tool(session: Session, name: str, args: dict, lat: float, lon: float, at
     """Run one tool with the user's location and time filled in. Returns JSON-ready data, coordinates included."""
     if name == "recommend_stops":
         a = _args(_RecommendArgs, args)
-        deadline = parse_deadline(a.deadline, at) if a.deadline is not None else None
-        return recommendation.recommend(session, lat, lon, at, deadline).model_dump(mode="json")
+        deadline = parse_hhmm(a.deadline, at, "deadline") if a.deadline is not None else None
+        depart = parse_hhmm(a.depart, at, "depart") if a.depart is not None else None
+        return recommendation.recommend(session, lat, lon, at, deadline, depart=depart).model_dump(mode="json")
     if name == "nearby_stops":
         a = _args(_NearbyArgs, args)
         stops = gis.find_nearby_stops(session, lat=lat, lon=lon, radius_m=a.radius_m, at=at)[:NEARBY_LIMIT]

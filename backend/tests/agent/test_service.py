@@ -151,3 +151,33 @@ def test_system_prompt_explains_maybe_passed():
 def test_system_prompt_explains_day_schedule():
     for word in ("day_schedule", "推測", "seen", "none", "gps_stale"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_asks_back_on_ambiguous_time():
+    for word in ("depart", "deadline", "出發去倒", "前要倒完", "不要呼叫工具"):
+        assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_ask_back_is_today_only():
+    assert "只限今天" in SYSTEM_PROMPT
+
+
+def test_system_prompt_only_answers_for_current_location():
+    for word in ("只能查使用者現在的位置", "不要拿現在位置的結果回答"):
+        assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_limits_offers_and_follow_ups():
+    for word in ("工具做不到", "看不到上一句", "要不要我", "跟工具結果不一樣"):
+        assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_says_feasibility_is_walking_only():
+    for word in ("以走路計算", "早 3 分鐘", "騎車", "開車"):
+        assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_forbids_inventing_departure_times():
+    for word in ("不要自己建議出發時間", "最晚", "沒有確定趕得上的車"):
+        assert word in SYSTEM_PROMPT
+    assert "今天這附近沒有趕得上的車" not in SYSTEM_PROMPT

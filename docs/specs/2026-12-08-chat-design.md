@@ -53,7 +53,7 @@
 
 | 工具 | 輸入（都可省略） | 背後呼叫 | 交回 Claude 的內容 |
 |---|---|---|---|
-| `recommend_stops` | `deadline`：今天最晚幾點要倒完，`HH:MM` | `recommendation.recommend(session, lat, lon, at, deadline)` | `RecommendationResponse` |
+| `recommend_stops` | `deadline`：今天最晚幾點要倒完，`HH:MM`；`depart`：今天幾點才出發，`HH:MM`，比現在早當作現在（2026-12-18 加，`2026-12-18-chat-depart-time-design.md`） | `recommendation.recommend(session, lat, lon, at, deadline, depart=depart)` | `RecommendationResponse` |
 | `nearby_stops` | `radius_m`：100～1000，預設 500 | `gis.find_nearby_stops` + `eta_service.estimate_many` | 直線最近的 10 個點，每個附 ETA |
 | `day_schedule`（2026-12-17 新增） | `date`（必填）、`radius_m` | `gis.find_nearby_stops` + `eta_service.day_arrivals` | 某一天最近 10 個點幾點到；見 `docs/specs/2026-12-17-chat-day-schedule-design.md` |
 
@@ -71,7 +71,12 @@
 - ETA 是估計值。資料是表定、歷史或過期 GPS 時，要說出來。
 - 推薦結果有 `message`（例如國定假日、附近沒有可行的點）時，照它的意思說。
 - 不要說出座標。
+- 工具只能查使用者現在的位置附近。問別的地方（例如「逢甲大學附近」），說只能查現在所在位置附近，不要拿現在位置的結果回答（2026-12-18 加）。
+- 不要答應工具做不到的事（地址查詢、改範圍、記住對話）；不要問「要不要我…？」，改給一句完整的話讓使用者照著問（`/chat` 沒有對話紀錄）；使用者說的跟工具結果不一樣時先講出來（2026-12-18 加，真的 Claude 測試後補）。
+- 「趕得上」只用走路算（走到收運點要比車最早可能到的時間早 3 分鐘）；用 `recommend_stops` 回答時要說「以走路計算」，使用者說騎車、開車時說只能用走路算（2026-12-18 加；後端沒有交通工具參數）。
+- 沒有趕得上的點時不准自己建議出發時間，只照 `recommend_stops` message 裡的「最晚幾點出發」講（2026-12-18 加，見 `2026-12-18-latest-depart-design.md`）。
 - 跟倒垃圾無關的問題，說明只能回答倒垃圾相關的事。
+- 後來加的規則：`day_schedule` 的用語見 `2026-12-17-chat-day-schedule-design.md`；`depart` 與反問見 `2026-12-18-chat-depart-time-design.md` §4.3。確切字句以 `backend/app/modules/agent/service.py` 的 `SYSTEM_PROMPT` 為準。
 
 ## 7. `tool_results` 格式
 

@@ -3,7 +3,7 @@ from datetime import date, datetime, time
 import pytest
 
 from app.core.clock import TAIPEI
-from app.modules.agent.tools import TOOLS, ToolError, parse_day, parse_deadline, run_tool, strip_coords
+from app.modules.agent.tools import TOOLS, ToolError, parse_day, parse_hhmm, run_tool, strip_coords
 from app.modules.gis import valhalla
 from tests.conftest import MONDAY, USER
 
@@ -15,14 +15,14 @@ def matrix(monkeypatch):
     monkeypatch.setattr(valhalla, "matrix", lambda o, t, client=None: [(120, 100)] * len(t))
 
 
-def test_parse_deadline_uses_day_of_at():
-    assert parse_deadline("19:05", MONDAY) == MONDAY.replace(hour=19, minute=5)
+def test_parse_hhmm_uses_day_of_at():
+    assert parse_hhmm("19:05", MONDAY, "deadline") == MONDAY.replace(hour=19, minute=5)
 
 
 @pytest.mark.parametrize("bad", ["七點", "25:00", "19", "", "19:5x"])
-def test_parse_deadline_rejects(bad):
+def test_parse_hhmm_rejects(bad):
     with pytest.raises(ToolError):
-        parse_deadline(bad, MONDAY)
+        parse_hhmm(bad, MONDAY, "deadline")
 
 
 def test_strip_coords_removes_nested():
@@ -55,6 +55,8 @@ def test_run_tool_nearby_limits_to_10(db_session, add_stop):
 @pytest.mark.parametrize("name,args", [
     ("recommend_stops", {"deadline": "七點"}),
     ("recommend_stops", {"deadline": 7}),
+    ("recommend_stops", {"depart": "7pm"}),
+    ("recommend_stops", {"depart": 7}),
     ("nearby_stops", {"radius_m": 5000}),
     ("nearby_stops", {"radius_m": "far"}),
     ("nearby_stops", {"radius_m": True}),
@@ -160,3 +162,20 @@ def test_run_tool_day_schedule_past_has_no_gps_freshness(db_session, add_stop):
     add_stop(1, slots=EVENING)
     out = run_tool(db_session, "day_schedule", {"date": "2026-11-30"}, *USER, MONDAY)
     assert (out["latest_gps_at"], out["gps_stale"]) == (None, None)
+
+
+def test_parse_hhmm_names_field_in_error():
+    with pytest.raises(ToolError, match="depart 格式錯誤"):
+        parse_hhmm("7pm", MONDAY, "depart")
+
+
+def test_recommend_tool_has_depart():
+    props = next(t for t in TOOLS if t["name"] == "recommend_stops")["input_schema"]["properties"]
+    assert set(props) == {"deadline", "depart"}
+
+
+def test_run_tool_recommend_with_depart(db_session, add_stop, matrix):
+    add_stop(1, dlat=0.001, slots=EVENING)
+    late = add_stop(2, dlat=0.003, slots=[(1, "general", time(20, 30), time(20, 30))])
+    out = run_tool(db_session, "recommend_stops", {"depart": "20:00"}, *USER, MONDAY)
+    assert out["primary"]["stop"]["id"] == late

@@ -99,7 +99,10 @@ def _latest_departure(lat: float, lon: float, at: datetime, start: datetime, dea
     """The latest departure, from now on but before `start`, that still makes one stop
     (docs/specs/2026-12-18-latest-depart-design.md §4). Reuses walks already fetched."""
     settings = get_settings()
-    picked = _open_stops(stops, etas, at, deadline, settings.recommend_buffer_s)[:settings.recommend_max_walk_targets]
+    # Latest trucks first (ties stay nearest first): the cap must not crowd out the late ones.
+    open_now = sorted(_open_stops(stops, etas, at, deadline, settings.recommend_buffer_s),
+                      key=lambda s: -etas[s.id].eta_low.timestamp())
+    picked = open_now[:settings.recommend_max_walk_targets]
     missing = {s.id: (s.lat, s.lon) for s in picked if s.id not in walks}
     all_walks = {**walks, **(walk_fn((lat, lon), missing) if missing else {})}
     options = []

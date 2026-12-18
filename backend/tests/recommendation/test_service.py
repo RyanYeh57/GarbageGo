@@ -253,6 +253,14 @@ def test_recommend_latest_departure_floors_to_minute(db_session, add_stop, matri
     assert "最晚 15:01 出發" in r.message  # 15:06 - 1.5 min - 3 min = 15:01:30
 
 
+def test_recommend_latest_departure_looks_past_ten_early_stops(db_session, add_stop, matrix_calls):
+    for n in range(1, 11):
+        add_stop(n, dlat=0.0003 * n, slots=AFTERNOON)
+    add_stop(11, dlat=0.0033, slots=EVENING)
+    r = run(db_session, at(9, 0), depart=at(19, 0))
+    assert r.message == NO_DEPART_HIT + "最晚 18:46 出發，可以趕上臺中市西區測試路11號（車預計 19:00 到）。"
+
+
 def test_recommend_latest_departure_none_when_truck_already_due(db_session, add_stop, matrix_calls):
     # at 15:20 the AFTERNOON truck (eta_low 15:06) is already due or passed, so nothing is open from now
     add_stop(1, slots=AFTERNOON)

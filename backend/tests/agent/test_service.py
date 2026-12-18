@@ -175,3 +175,8 @@ def test_system_prompt_limits_offers_and_follow_ups():
 def test_system_prompt_says_feasibility_is_walking_only():
     for word in ("以走路計算", "早 3 分鐘", "騎車", "開車"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_forbids_inventing_departure_times():
+    for word in ("不要自己建議出發時間", "最晚"):
+        assert word in SYSTEM_PROMPT

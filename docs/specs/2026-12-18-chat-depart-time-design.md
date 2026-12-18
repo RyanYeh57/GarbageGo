@@ -127,9 +127,10 @@ Claude 會不會真的反問、會不會選對 `depart` / `deadline`：只用 Mo
 | 項目 | 結果 |
 |---|---|
 | 程式 | `recommendation/service.py` `recommend(..., depart=None)`（最後一個參數，不動 `GET /recommendations` 的位置參數）；`agent/tools.py` `parse_deadline` 改名 `parse_hhmm(text, at, field)`，`recommend_stops` 加 `depart`；`agent/service.py` `SYSTEM_PROMPT` 加 §4.3 四條規則 |
-| 測試 | 新增 15 個（recommendation 9、agent 6）；全套 pytest 366 passed |
+| 測試 | 新增 17 個（recommendation 10、agent 7）；全套 pytest 368 passed |
 | A1–A8 | 單元測試通過 |
-| A9 | 本機開發 DB，中華路一段143號，現在 11:02（直接呼叫工具，沒經過 Claude）：`depart=19:00` → `NONE_FEASIBLE_MESSAGE`；`depart=18:50` → 中山路359號（ETA 19:10，最早 19:01，走 3 分）＋2 個備案；`depart=18:55` → 同一點，slack 7 秒；不給 `depart` → 中華路一段143號（15:13），跟原本一樣 |
+| A9 | 本機開發 DB，中華路一段143號，現在 11:02（直接呼叫工具，沒經過 Claude）：`depart=19:00` → 沒有可行的點（審查前是 `NONE_FEASIBLE_MESSAGE`，審查後改成下方新訊息）；`depart=18:50` → 中山路359號（ETA 19:10，最早 19:01，走 3 分）＋2 個備案；`depart=18:55` → 同一點，slack 7 秒；不給 `depart` → 中華路一段143號（15:13），跟原本一樣 |
+| 審查後修正 | ① 有比現在晚的 `depart` 卻都來不及時，訊息改成「`{HH:MM}` 出發，附近 `{radius_m}` 公尺內沒有確定趕得上的收運點。」（原本的「目前」會讓人以為是現在）。`depart` 比現在早或沒給時，訊息不變。② 反問規則加「只限今天」：「明天 7 點要倒」不會反問出「今天 19:00…」 |
 
 **A9 跟原本預期不同的原因**：500 m 內 19:00 後才來的車，`eta_low`（最早可能到的時間）是 19:01–19:04。規則是「走到之後還要比 `eta_low` 早 3 分鐘」，所以 19:00 整出發算來不及。這跟「現在出發」用的是同一套保守規則（§4.2：判斷照舊）。原本預期的 433 號 19:02 是 09:14 在 1000 m 內看 `eta`、沒看 `eta_low` 得到的，寫錯了。
 

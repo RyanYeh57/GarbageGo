@@ -156,3 +156,7 @@ def test_system_prompt_explains_day_schedule():
 def test_system_prompt_asks_back_on_ambiguous_time():
     for word in ("depart", "deadline", "出發去倒", "前要倒完", "不要呼叫工具"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_ask_back_is_today_only():
+    assert "只限今天" in SYSTEM_PROMPT

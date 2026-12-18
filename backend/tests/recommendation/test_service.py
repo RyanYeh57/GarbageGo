@@ -180,14 +180,14 @@ def test_recommend_deadline_before_depart_has_message(db_session, add_stop, matr
     add_stop(1, slots=LATE)
     r = run(db_session, at(9, 0), depart=at(19, 0), deadline=at(18, 0))
     assert r.primary is None
-    assert r.message == "附近 500 公尺內目前沒有確定趕得上的收運點。"
+    assert r.message == "19:00 出發，附近 500 公尺內沒有確定趕得上的收運點。"
 
 
 def test_recommend_depart_after_all_trucks_has_message(db_session, add_stop, matrix_calls):
     add_stop(1, slots=AFTERNOON)
     r = run(db_session, at(9, 0), depart=at(19, 0))
     assert r.primary is None
-    assert r.message == "附近 500 公尺內目前沒有確定趕得上的收運點。"
+    assert r.message == "19:00 出發，附近 500 公尺內沒有確定趕得上的收運點。"
 
 
 def test_recommend_depart_reaches_past_ten_early_stops(db_session, add_stop, matrix_calls):
@@ -205,3 +205,9 @@ def test_recommend_depart_on_holiday_keeps_holiday_message(db_session, add_stop,
     r = run(db_session, at(9, 0, day=holiday), depart=at(19, 0, day=holiday))
     assert r.primary is None
     assert r.message == "今天是國定假日，停止沿街收運，請查環保局國定假日定點班表"
+
+
+def test_recommend_depart_none_feasible_message_names_departure(db_session, add_stop, matrix_calls):
+    add_stop(1, slots=AFTERNOON)
+    r = run(db_session, at(9, 0), depart=at(19, 0))
+    assert r.message == "19:00 出發，附近 500 公尺內沒有確定趕得上的收運點。"

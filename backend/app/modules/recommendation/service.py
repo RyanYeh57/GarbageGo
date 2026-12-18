@@ -18,6 +18,7 @@ from app.modules.gis import service as gis
 HOLIDAY_MESSAGE = "今天是國定假日，停止沿街收運，請查環保局國定假日定點班表"  # backend-architecture.md §1
 NO_STOPS_MESSAGE = "附近 {radius_m} 公尺內今天沒有收一般垃圾的點。"
 NONE_FEASIBLE_MESSAGE = "附近 {radius_m} 公尺內目前沒有確定趕得上的收運點。"
+NONE_FEASIBLE_DEPART_MESSAGE = "{depart:%H:%M} 出發，附近 {radius_m} 公尺內沒有確定趕得上的收運點。"
 
 # Fresher data first when walking times tie (spec §5).
 STATUS_ORDER = {EtaStatus.live: 0, EtaStatus.stale: 1, EtaStatus.historical: 2, EtaStatus.schedule_only: 3}
@@ -110,6 +111,8 @@ def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: 
     items = [assess(s, etas[s.id], walks[s.id], start, deadline, settings.recommend_buffer_s) for s in picked]
     feasible = [i for i in rank(items) if i.feasible]
     if not feasible:
-        return _empty(at, NONE_FEASIBLE_MESSAGE.format(radius_m=radius_m))
+        message = (NONE_FEASIBLE_MESSAGE.format(radius_m=radius_m) if start == at
+                   else NONE_FEASIBLE_DEPART_MESSAGE.format(depart=start.astimezone(TAIPEI), radius_m=radius_m))
+        return _empty(at, message)
     backups = [i.model_copy(update={"reason": "備案：" + i.reason}) for i in feasible[1:3]]
     return RecommendationResponse(at=at, primary=feasible[0], alternatives=backups)

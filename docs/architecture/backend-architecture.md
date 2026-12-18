@@ -43,7 +43,7 @@
 
 ```mermaid
 flowchart LR
-    App[Android App<br/>Compose + MVVM] -- REST JSON --> API
+    App[Android App<br/>Compose + MVI] -- REST JSON --> API
     App -- 底圖圖磚 --> NLSC[國土測繪中心 WMTS]
 
     subgraph Backend[後端（Docker Compose，一台主機）]

@@ -37,6 +37,18 @@ services:
       db:
         condition: service_healthy
 
+  # Web app (web/): static files plus a same-origin proxy from /api to the api service.
+  # Opt-in, so backend-only setups do not build it: docker compose --profile web up -d web
+  web:
+    image: garbagego-web
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8088:80"
+    profiles: ["web"]
+
   # Public https URL via Cloudflare Quick Tunnel (no account, no fixed IP).
   # Opt-in: docker compose --profile tunnel up -d
   # The trycloudflare.com URL changes every time this container restarts.

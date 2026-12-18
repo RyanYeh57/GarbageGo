@@ -1,0 +1,39 @@
+# 網頁和 API 用同一個網域，所以後端不用開 CORS。https 由 Cloudflare Tunnel 處理，這裡只聽 http。
+# 不開 access log：API 網址裡有使用者的座標（AGENTS.md §9.4）。
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# 用 http 開的人轉到 https：不然瀏覽器會擋定位，座標也會用明文傳。直接連容器時沒有這個標頭，不受影響。
+	@plain header X-Forwarded-Proto http
+	redir @plain https://{host}{uri} 308
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	# 檔名有內容雜湊，可以永久快取；找不到就回 404，不能回 index.html。
+	handle /assets/* {
+		root * /srv
+		@found file
+		header @found Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# 其他路徑都交給前端路由。
+	handle {
+		root * /srv
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

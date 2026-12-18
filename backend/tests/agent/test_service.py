@@ -165,3 +165,8 @@ def test_system_prompt_ask_back_is_today_only():
 def test_system_prompt_only_answers_for_current_location():
     for word in ("只能查使用者現在的位置", "不要拿現在位置的結果回答"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_limits_offers_and_follow_ups():
+    for word in ("工具做不到", "看不到上一句", "要不要我", "跟工具結果不一樣"):
+        assert word in SYSTEM_PROMPT

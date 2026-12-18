@@ -170,3 +170,8 @@ def test_system_prompt_only_answers_for_current_location():
 def test_system_prompt_limits_offers_and_follow_ups():
     for word in ("工具做不到", "看不到上一句", "要不要我", "跟工具結果不一樣"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_says_feasibility_is_walking_only():
+    for word in ("以走路計算", "早 3 分鐘", "騎車", "開車"):
+        assert word in SYSTEM_PROMPT

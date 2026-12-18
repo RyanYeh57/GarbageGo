@@ -1,7 +1,7 @@
 # /chat：「幾點出發」與時間說不清楚時反問
 
 - 日期：2026-12-18
-- 狀態：Draft（待使用者確認）
+- 狀態：Implemented / Unverified（使用者 2026-12-18 確認設計；真的 Claude 會不會反問、選對 `depart`／`deadline` 未驗證）
 - 分支：`feat/chat-depart-time`（疊在 `feat/chat-day-schedule` / PR #32 上，兩邊都改 `SYSTEM_PROMPT` 與 `agent/tools.py`）
 - 相關：`2026-12-08-chat-design.md` §5、`2026-12-08-recommendation-design.md` §4–§5、`2026-12-17-chat-day-schedule-design.md`
 
@@ -103,7 +103,7 @@ slack = eta_low − start − 走路時間 − 緩衝(recommend_buffer_s)
 | A6 | `depart="7pm"` | `ToolError`，格式錯誤 |
 | A7 | 等待時間 reason 從出發時間算 | 19:00 出發、走 5 分、車 19:30 → 「大約等 25 分鐘」 |
 | A8 | `SYSTEM_PROMPT` 有反問規則與兩句範例 | 單元測試檢查關鍵字 |
-| A9 | 本機真資料：中華路一段143號，`depart=19:00` | 推薦 19:00 後才來的點（預期台灣大道一段 433 號附近） |
+| A9 | 本機真資料：中華路一段143號，`depart=19:00` | ~~推薦 19:00 後才來的點（預期台灣大道一段 433 號附近）~~ 實作後更正，見 §7 |
 
 Claude 會不會真的反問、會不會選對 `depart` / `deadline`：只用 Mock 測不到，標 **Unverified**。
 
@@ -121,3 +121,16 @@ Claude 會不會真的反問、會不會選對 `depart` / `deadline`：只用 Mo
 
 - `parse_deadline` 要不要改名（例如 `parse_hhmm`）：可以，兩邊都用它就好。
 - 測試資料怎麼造：照 `tests/recommendation/` 既有的方式。
+
+## 7. 實作結果（2026-12-18）
+
+| 項目 | 結果 |
+|---|---|
+| 程式 | `recommendation/service.py` `recommend(..., depart=None)`（最後一個參數，不動 `GET /recommendations` 的位置參數）；`agent/tools.py` `parse_deadline` 改名 `parse_hhmm(text, at, field)`，`recommend_stops` 加 `depart`；`agent/service.py` `SYSTEM_PROMPT` 加 §4.3 四條規則 |
+| 測試 | 新增 15 個（recommendation 9、agent 6）；全套 pytest 366 passed |
+| A1–A8 | 單元測試通過 |
+| A9 | 本機開發 DB，中華路一段143號，現在 11:02（直接呼叫工具，沒經過 Claude）：`depart=19:00` → `NONE_FEASIBLE_MESSAGE`；`depart=18:50` → 中山路359號（ETA 19:10，最早 19:01，走 3 分）＋2 個備案；`depart=18:55` → 同一點，slack 7 秒；不給 `depart` → 中華路一段143號（15:13），跟原本一樣 |
+
+**A9 跟原本預期不同的原因**：500 m 內 19:00 後才來的車，`eta_low`（最早可能到的時間）是 19:01–19:04。規則是「走到之後還要比 `eta_low` 早 3 分鐘」，所以 19:00 整出發算來不及。這跟「現在出發」用的是同一套保守規則（§4.2：判斷照舊）。原本預期的 433 號 19:02 是 09:14 在 1000 m 內看 `eta`、沒看 `eta_low` 得到的，寫錯了。
+
+**已知影響**：使用者剛好在某班車表定時間出發時，會聽到「沒有確定趕得上的點」，雖然 10 分鐘內就有車。之後如果要改善（例如沒有可行的點時，附上「提早幾分鐘出發就有」），另開需求。

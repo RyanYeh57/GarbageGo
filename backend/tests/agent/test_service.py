@@ -151,3 +151,8 @@ def test_system_prompt_explains_maybe_passed():
 def test_system_prompt_explains_day_schedule():
     for word in ("day_schedule", "推測", "seen", "none", "gps_stale"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_asks_back_on_ambiguous_time():
+    for word in ("depart", "deadline", "出發去倒", "前要倒完", "不要呼叫工具"):
+        assert word in SYSTEM_PROMPT

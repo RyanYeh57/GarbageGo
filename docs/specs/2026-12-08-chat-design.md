@@ -53,7 +53,7 @@
 
 | 工具 | 輸入（都可省略） | 背後呼叫 | 交回 Claude 的內容 |
 |---|---|---|---|
-| `recommend_stops` | `deadline`：今天最晚幾點要倒完，`HH:MM` | `recommendation.recommend(session, lat, lon, at, deadline)` | `RecommendationResponse` |
+| `recommend_stops` | `deadline`：今天最晚幾點要倒完，`HH:MM`；`depart`：今天幾點才出發，`HH:MM`，比現在早當作現在（2026-12-18 加，`2026-12-18-chat-depart-time-design.md`） | `recommendation.recommend(session, lat, lon, at, deadline, depart=depart)` | `RecommendationResponse` |
 | `nearby_stops` | `radius_m`：100～1000，預設 500 | `gis.find_nearby_stops` + `eta_service.estimate_many` | 直線最近的 10 個點，每個附 ETA |
 | `day_schedule`（2026-12-17 新增） | `date`（必填）、`radius_m` | `gis.find_nearby_stops` + `eta_service.day_arrivals` | 某一天最近 10 個點幾點到；見 `docs/specs/2026-12-17-chat-day-schedule-design.md` |
 

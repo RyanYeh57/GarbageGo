@@ -318,7 +318,7 @@
 | 欄位 | 意思 |
 |---|---|
 | `tool` | `recommend_stops`（推薦，同 §2.5）、`nearby_stops`（附近最近 10 個點，每個附 ETA）或 `day_schedule`（附近最近 10 個點在某一天幾點到，`docs/specs/2026-12-17-chat-day-schedule-design.md`） |
-| `input` | AI 給工具的參數，例如 `{"deadline": "19:00"}`、`{"date": "2026-12-08"}`；位置和時間是後端自動帶的，不在這裡 |
+| `input` | AI 給工具的參數，例如 `{"deadline": "19:00"}`、`{"depart": "19:00"}`（今天幾點才出發，從那時開始算來不來得及，`docs/specs/2026-12-18-chat-depart-time-design.md`）、`{"date": "2026-12-08"}`；位置和時間是後端自動帶的，不在這裡。使用者只說一個時間、沒說是出發還是倒完時，AI 不呼叫工具，`reply` 會反問並給兩句可以照著回的話 |
 | `result` | 完整結果（含座標）。`recommend_stops` 的格式同 §2.5 的回應；`nearby_stops` 是 `{"stops": [{"stop": §2.2 的一筆, "eta": §2.4 的格式或 null}]}`；`day_schedule` 是 `{"date", "weekday", "relation", "message", "latest_gps_at", "gps_stale", "stops": [{"stop": §2.2 的一筆（`today_slots` 是那一天的時段）, "arrival": {"source": "actual" \| "estimated" \| "seen" \| "none", ...}}]}`，欄位見該 spec §4.3 |
 | `error` | 只有工具出錯時才有（例如 AI 給的時間格式錯），這時沒有 `result` |
 

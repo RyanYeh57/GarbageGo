@@ -82,7 +82,7 @@ P1 技術選型已於 2026-11-22 決定（細節見 [`docs/architecture/p1-tech-
 
 | 項目 | 選擇 |
 |---|---|
-| Client | Android App（Jetpack Compose + MVVM） |
+| Client | Android App（Jetpack Compose + MVI） |
 | 地圖 | MapLibre + 國土測繪中心「臺灣通用電子地圖」 |
 | 步行路線 | Valhalla pedestrian（OSM 路網） |
 | Geocoding | 臺中市 GIS 門牌本地比對為主，TGOS 備援 |
@@ -172,7 +172,7 @@ slack = truck_ETA - walking_time - safety_buffer
 | ETA Engine | Planned | 尚未選型或訓練 |
 | Recommendation Engine | Planned | 目前只有概念性規則 |
 | LLM Agent | Planned | 尚未實作 |
-| UI / Map | Planned | 尚未實作 |
+| UI / Map | Implemented / Unverified | Android App（`android/`）：畫面、地圖、問答都已完成；有推薦結果的流程已用本機後端＋真資料測過；線上後端目前沒有收運點資料 |
 | Evaluation | Planned | 尚無實驗結果 |
 
 ## Repository Structure
@@ -183,6 +183,7 @@ GarbageGo/
 ├── CLAUDE.md
 ├── DESIGN.md
 ├── README.md
+├── android/             # Android App（Jetpack Compose + MVI）
 ├── docs/
 │   ├── architecture/
 │   ├── plans/
@@ -220,7 +221,19 @@ docker compose logs -f worker        # 即時 GPS 收集：每 5 分鐘一行
 | 部署主機設定 | `docs/architecture/deploy-host.md` |
 | 即時 GPS 收集 worker | `docs/specs/2026-12-11-gps-worker-design.md` |
 
-Android App 尚未實作。
+### Android App
+
+程式在 `android/`（Jetpack Compose + MVI，Android 8.0 以上）。需要 JDK 17 和 Android SDK 37.2（`platforms;android-37.2`）。
+
+```bash
+cd android
+./gradlew assembleDebug        # APK 在 app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest    # 單元測試
+```
+
+- 預設連 `http://10.0.2.2:8000`，也就是模擬器看到的本機後端。
+- 要連公開網址：在 App 的「出發位置 → 右上角齒輪」填入並套用；或在 `android/local.properties`（不進 Git）加一行 `garbagego.baseUrl=https://…` 再重新編譯。
+- 設計、狀態對照和已知差異見 `docs/specs/2026-12-16-android-app-design.md`。
 
 ## Demo
 
@@ -279,7 +292,7 @@ Android App 尚未實作。
 - 建立 GIS 與 PostGIS 查詢功能。
 - 實作 ETA Baseline 並建立測試資料集。
 - 實作候選收運點推薦與備案邏輯。
-- 開發 Android App 與地圖呈現。
+- 用真實收運點資料驗證 Android App 的完整流程。
 - 視資料品質評估是否加入 Machine Learning。
 - 再評估 LLM Tool Calling 與 RAG 的必要性。
 - 完成實驗、比較、限制分析與 Demo。

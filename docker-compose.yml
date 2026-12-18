@@ -48,5 +48,19 @@ services:
       - api
     profiles: ["tunnel"]
 
+  # Fixed https URL via a Cloudflare account tunnel (docs/architecture/deploy-gcp.md §4).
+  # Opt-in: docker compose --profile tunnel-named up -d
+  # TUNNEL_TOKEN comes from .env; the public hostname is set in the Cloudflare dashboard
+  # and must point at http://api:8000.
+  tunnel-named:
+    image: cloudflare/cloudflared:2026.10.7
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - api
+    profiles: ["tunnel-named"]
+
 volumes:
   pgdata:

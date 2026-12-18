@@ -94,6 +94,25 @@ class EtaEstimate(BaseModel):
     seen_at: TaipeiDatetime | None = None
 
 
+class ArrivalSource(str, Enum):
+    """docs/specs/2026-12-17-chat-day-schedule-design.md §4.3."""
+    actual = "actual"  # a detected arrival (GPS)
+    estimated = "estimated"  # past or future day without a record: history or timetable
+    seen = "seen"  # today: the truck passed a habit stop early and may come back
+    none = "none"  # today: no record yet
+
+
+class DayArrival(BaseModel):
+    """When the truck reached a stop on one day; only the fields of `source` are set."""
+    source: ArrivalSource
+    arrived_at: TaipeiDatetime | None = None
+    seen_at: TaipeiDatetime | None = None
+    eta: TaipeiDatetime | None = None
+    eta_low: TaipeiDatetime | None = None
+    eta_high: TaipeiDatetime | None = None
+    method: str | None = None
+
+
 class WalkEstimate(BaseModel):
     duration_s: int
     distance_m: int

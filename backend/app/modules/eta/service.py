@@ -9,11 +9,12 @@ maybe_passed rules: docs/specs/2026-12-08-eta-maybe-passed-design.md §5.2.
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from statistics import median
+from typing import Literal
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.schemas import EtaEstimate, EtaStatus
+from app.api.schemas import ArrivalSource, DayArrival, EtaEstimate, EtaStatus
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
 from app.modules.eta.arrivals import day_indexes, detect_as_of
@@ -59,12 +60,17 @@ def _shift(b: Baseline, delay: timedelta) -> Baseline:
     return Baseline(b.eta + delay, b.low + delay, b.high + delay, "delay_shift")
 
 
+def _early_habit_pass(r, habit: set[int], day: date) -> bool:
+    """r is at a habit stop and more than habit_hold_min before the slot start: maybe a pass, not the collection."""
+    hold = timedelta(minutes=get_settings().habit_hold_min)
+    return r.stop_id in habit and r.arrived_at < datetime.combine(day, r.start_time, TAIPEI) - hold
+
+
 def _held(r, habit: set[int], day: date, at: datetime) -> bool:
     """Today's pass r is not proof (spec §5.2 step 1): a habit stop, passed more than habit_hold_min
     before the slot start, and `at` is still within slot end + arrival_pass_after_min."""
     s = get_settings()
-    return (r.stop_id in habit
-            and r.arrived_at < datetime.combine(day, r.start_time, TAIPEI) - timedelta(minutes=s.habit_hold_min)
+    return (_early_habit_pass(r, habit, day)
             and at <= datetime.combine(day, r.end_time, TAIPEI) + timedelta(minutes=s.arrival_pass_after_min))
 
 
@@ -161,3 +167,76 @@ def estimate_many(session: Session, stop_ids: list[int], at: datetime, history_b
 def estimate(session: Session, stop_id: int, at: datetime) -> EtaEstimate | None:
     """One stop; None when the stop does not exist or is hidden (no coordinates / suspect)."""
     return estimate_many(session, [stop_id], at).get(stop_id)
+
+
+DayRelation = Literal["past", "today", "future"]
+
+
+def day_relation(day: date, now: datetime) -> DayRelation:
+    """Where day sits relative to now's Taipei date."""
+    today = now.astimezone(TAIPEI).date()
+    return "past" if day < today else "today" if day == today else "future"
+
+
+def day_arrivals(session: Session, stop_ids: list[int], day: date, now: datetime) -> dict[int, DayArrival]:
+    """When the truck reached each stop on `day`, for the visible stops with a general slot that day
+    (docs/specs/2026-12-17-chat-day-schedule-design.md §4.2). Past: the record, else an estimate.
+    Today: only what happened by `now` (actual / seen / none), never an estimate. Future: an estimate.
+    Only records with evidence_at <= now count; estimates use history before min(day, now's date).
+    An early pass at a habit stop is `seen`, on any day, until the truck's GPS that day reaches slot end +
+    arrival_pass_after_min: a worker that stopped right after the pass leaves no later record (as _held,
+    with the truck's last ping instead of `now`)."""
+    now = now.astimezone(TAIPEI)
+    indexes = day_indexes(day)
+    rows = session.execute(STOPS_SQL, {"ids": list(stop_ids), "day_indexes": indexes}).all()
+    stops = {r.id: r for r in rows if r.start_time is not None}
+    if not stops:
+        return {}
+    relation = day_relation(day, now)
+    ids = sorted(stops)
+    records = [] if relation == "future" else session.execute(
+        TODAY_SQL, {"day": day, "at": now, "ids": ids, "cars": [], "day_indexes": indexes}).all()
+    habit = habit_stops(session, sorted({r.stop_id for r in records}), day)
+    early = [r for r in records if _early_habit_pass(r, habit, day)]
+    midnight = datetime.combine(day, time(0), TAIPEI)
+    last_ping = dict(session.execute(LAST_PING_SQL, {
+        "cars": sorted({r.car for r in early}), "midnight": midnight,
+        "at": min(now, midnight + timedelta(days=1))}).all()) if early else {}
+    pass_after = timedelta(minutes=get_settings().arrival_pass_after_min)
+    held = {r for r in early
+            if last_ping.get(r.car) is None or last_ping[r.car] <= datetime.combine(day, r.end_time, TAIPEI) + pass_after}
+    first_pass: dict[int, datetime] = {}
+    first_held: dict[int, datetime] = {}
+    for r in records:
+        target = first_held if r in held else first_pass
+        if r.stop_id not in target or r.arrived_at < target[r.stop_id]:
+            target[r.stop_id] = r.arrived_at
+
+    history: dict[int, Baseline] = {}
+    if relation != "today":
+        before = day if relation == "past" else now.date()
+        history = historical_baselines(session, [i for i in ids if i not in first_pass and i not in first_held],
+                                       day, before)
+
+    result: dict[int, DayArrival] = {}
+    for stop_id, s in stops.items():
+        if stop_id in first_pass:
+            result[stop_id] = DayArrival(source=ArrivalSource.actual, arrived_at=first_pass[stop_id])
+        elif stop_id in first_held:
+            result[stop_id] = DayArrival(source=ArrivalSource.seen, seen_at=first_held[stop_id])
+        elif relation == "today":
+            result[stop_id] = DayArrival(source=ArrivalSource.none)
+        else:
+            b = history.get(stop_id) or schedule_baseline(day, s.start_time, s.end_time)
+            result[stop_id] = DayArrival(source=ArrivalSource.estimated, eta=b.eta, eta_low=b.low, eta_high=b.high,
+                                         method=b.method)
+    return result
+
+
+LATEST_GPS_SQL = text("SELECT max(observed_at) FROM vehicle_observations WHERE observed_at <= :now")
+
+
+def latest_gps_at(session: Session, now: datetime) -> datetime | None:
+    """Newest GPS ping at or before `now`, from any truck: how far today's records can reach."""
+    latest = session.execute(LATEST_GPS_SQL, {"now": now}).scalar()
+    return None if latest is None else latest.astimezone(TAIPEI)

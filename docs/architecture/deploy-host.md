@@ -81,7 +81,7 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 3. 把新網址貼到組內群組，通知前端。
 4. 前端在 App 設定頁改「後端網址」，不用重新打包。
 
-要網址永遠不變，需要 Cloudflare 帳號＋自己的網域（named tunnel）。目前不做。
+要網址永遠不變，需要 Cloudflare 帳號＋自己的網域（named tunnel）：用 `--profile tunnel-named`，做法見 `deploy-gcp.md` §4。這台主機目前不做。
 
 ---
 

@@ -178,5 +178,6 @@ def test_system_prompt_says_feasibility_is_walking_only():
 
 
 def test_system_prompt_forbids_inventing_departure_times():
-    for word in ("不要自己建議出發時間", "最晚"):
+    for word in ("不要自己建議出發時間", "最晚", "沒有確定趕得上的車"):
         assert word in SYSTEM_PROMPT
+    assert "今天這附近沒有趕得上的車" not in SYSTEM_PROMPT

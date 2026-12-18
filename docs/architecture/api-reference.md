@@ -242,6 +242,7 @@
 | 附近沒有今天收一般垃圾的點 | `附近 {radius_m} 公尺內今天沒有收一般垃圾的點。` |
 | 有點但都來不及 | `附近 {radius_m} 公尺內目前沒有確定趕得上的收運點。` |
 | 有點但都來不及（只在 `/chat` 的 `recommend_stops` 帶比現在晚的 `depart` 時） | `{HH:MM} 出發，附近 {radius_m} 公尺內沒有確定趕得上的收運點。` |
+| 同上，但現在到 `depart` 之間出發還趕得上某點（取最晚的出發時間，捨去到分鐘） | `{HH:MM} 出發，附近 {radius_m} 公尺內沒有確定趕得上的收運點。最晚 {HH:MM} 出發，可以趕上{address}（車預計 {HH:MM} 到）。` |
 
 **怎麼算（2026-12-08 起是真資料，`docs/specs/2026-12-08-recommendation-design.md`）：** 直線最近、還沒過、今天有收的 10 個點，用 Valhalla 一次算步行。`slack_s = eta_low − (at + 步行) − 180 秒`；`slack_s ≥ 0` 且（有給 `deadline` 時）`eta ≤ deadline` 才算來得及。只回來得及的點：先比步行短，再比資料新（`live` > `stale` > `historical` > `schedule_only`）。
 

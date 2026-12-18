@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 
 import pytest
 
-from app.api.schemas import EtaStatus
+from app.api.schemas import EtaStatus, WalkEstimate
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
 from app.modules.gis import service as gis
@@ -139,6 +139,8 @@ def test_recommend_eta_options_switch_history_off(db_session, add_stop, add_arri
 
 AFTERNOON = [(1, "general", time(15, 15), time(15, 15))]
 LATE = [(1, "general", time(19, 30), time(19, 30))]
+NO_DEPART_HIT = "19:00 出發，附近 500 公尺內沒有確定趕得上的收運點。"
+LATEST_1 = NO_DEPART_HIT + "最晚 15:01 出發，可以趕上臺中市西區測試路1號（車預計 15:15 到）。"
 
 
 def test_recommend_depart_skips_stops_before_departure(db_session, add_stop, matrix_calls):
@@ -187,7 +189,7 @@ def test_recommend_depart_after_all_trucks_has_message(db_session, add_stop, mat
     add_stop(1, slots=AFTERNOON)
     r = run(db_session, at(9, 0), depart=at(19, 0))
     assert r.primary is None
-    assert r.message == "19:00 出發，附近 500 公尺內沒有確定趕得上的收運點。"
+    assert r.message == LATEST_1
 
 
 def test_recommend_depart_reaches_past_ten_early_stops(db_session, add_stop, matrix_calls):
@@ -210,4 +212,49 @@ def test_recommend_depart_on_holiday_keeps_holiday_message(db_session, add_stop,
 def test_recommend_depart_none_feasible_message_names_departure(db_session, add_stop, matrix_calls):
     add_stop(1, slots=AFTERNOON)
     r = run(db_session, at(9, 0), depart=at(19, 0))
-    assert r.message == "19:00 出發，附近 500 公尺內沒有確定趕得上的收運點。"
+    assert r.message == LATEST_1
+
+
+def test_recommend_latest_departure_picks_latest_stop(db_session, add_stop, matrix_calls):
+    add_stop(1, dlat=0.001, slots=AFTERNOON)
+    add_stop(2, dlat=0.002, slots=EVENING)
+    r = run(db_session, at(9, 0), depart=at(19, 0))
+    assert r.message == NO_DEPART_HIT + "最晚 18:46 出發，可以趕上臺中市西區測試路2號（車預計 19:00 到）。"
+
+
+def test_recommend_latest_departure_none_when_nothing_catchable_now(db_session, add_stop, matrix_calls):
+    add_stop(1, slots=EVENING)
+    r = run(db_session, at(18, 50), depart=at(19, 0))
+    assert r.message == NO_DEPART_HIT
+
+
+def test_recommend_latest_departure_respects_deadline(db_session, add_stop, matrix_calls):
+    add_stop(1, dlat=0.001, slots=AFTERNOON)
+    add_stop(2, dlat=0.002, slots=EVENING)
+    r = run(db_session, at(9, 0), depart=at(19, 0), deadline=at(16, 0))
+    assert r.message == LATEST_1
+
+
+def test_recommend_latest_departure_reuses_walks(db_session, add_stop, matrix_calls):
+    add_stop(1, slots=LATE)  # open at 19:17 with no walk, too late with the 2-min walk
+    r = run(db_session, at(9, 0), depart=at(19, 17))
+    assert r.message == ("19:17 出發，附近 500 公尺內沒有確定趕得上的收運點。"
+                         "最晚 19:16 出發，可以趕上臺中市西區測試路1號（車預計 19:30 到）。")
+    assert len(matrix_calls) == 1
+
+
+def test_recommend_latest_departure_floors_to_minute(db_session, add_stop, matrix_calls):
+    add_stop(1, slots=AFTERNOON)
+
+    def walk90(origin, targets):
+        return {i: WalkEstimate(duration_s=90, distance_m=100, method="valhalla") for i in targets}
+
+    r = run(db_session, at(9, 0), depart=at(19, 0), walk_fn=walk90)
+    assert "最晚 15:01 出發" in r.message  # 15:06 - 1.5 min - 3 min = 15:01:30
+
+
+def test_recommend_latest_departure_none_when_truck_already_due(db_session, add_stop, matrix_calls):
+    # at 15:20 the AFTERNOON truck (eta_low 15:06) is already due or passed, so nothing is open from now
+    add_stop(1, slots=AFTERNOON)
+    r = run(db_session, at(15, 20), depart=at(19, 0))
+    assert r.message == NO_DEPART_HIT

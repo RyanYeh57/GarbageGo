@@ -2,7 +2,7 @@
 Calls the gis and eta services only; no SQL here."""
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -19,6 +19,7 @@ HOLIDAY_MESSAGE = "今天是國定假日，停止沿街收運，請查環保局�
 NO_STOPS_MESSAGE = "附近 {radius_m} 公尺內今天沒有收一般垃圾的點。"
 NONE_FEASIBLE_MESSAGE = "附近 {radius_m} 公尺內目前沒有確定趕得上的收運點。"
 NONE_FEASIBLE_DEPART_MESSAGE = "{depart:%H:%M} 出發，附近 {radius_m} 公尺內沒有確定趕得上的收運點。"
+LATEST_DEPART_MESSAGE = "最晚 {latest:%H:%M} 出發，可以趕上{address}（車預計 {eta:%H:%M} 到）。"
 
 # Fresher data first when walking times tie (spec §5).
 STATUS_ORDER = {EtaStatus.live: 0, EtaStatus.stale: 1, EtaStatus.historical: 2, EtaStatus.schedule_only: 3}
@@ -85,6 +86,35 @@ def _empty(at: datetime, message: str) -> RecommendationResponse:
     return RecommendationResponse(at=at, primary=None, alternatives=[], message=message)
 
 
+def _open_stops(stops: list[StopCandidate], etas: dict[int, EtaEstimate], start: datetime,
+                deadline: datetime | None, buffer_s: int) -> list[StopCandidate]:
+    """Stops still in time from `start` with a zero-second walk, nearest first."""
+    return [s for s in stops if s.id in etas and etas[s.id].status in STATUS_ORDER
+            and _in_time(etas[s.id], _slack_s(etas[s.id], start, 0, buffer_s), deadline)]
+
+
+def _latest_departure(lat: float, lon: float, at: datetime, start: datetime, deadline: datetime | None,
+                      stops: list[StopCandidate], etas: dict[int, EtaEstimate], walks: dict[int, WalkEstimate],
+                      walk_fn: WalkFn) -> tuple[datetime, StopCandidate, EtaEstimate] | None:
+    """The latest departure, from now on but before `start`, that still makes one stop
+    (docs/specs/2026-12-18-latest-depart-design.md §4). Reuses walks already fetched."""
+    settings = get_settings()
+    picked = _open_stops(stops, etas, at, deadline, settings.recommend_buffer_s)[:settings.recommend_max_walk_targets]
+    missing = {s.id: (s.lat, s.lon) for s in picked if s.id not in walks}
+    all_walks = {**walks, **(walk_fn((lat, lon), missing) if missing else {})}
+    options = []
+    for s in picked:
+        eta, walk = etas[s.id], all_walks[s.id]
+        latest = eta.eta_low - timedelta(seconds=walk.duration_s + settings.recommend_buffer_s)
+        if at <= latest < start:
+            options.append((latest, s, eta, walk))
+    if not options:
+        return None
+    latest, stop, eta, _ = min(options, key=lambda o: (-o[0].timestamp(), o[3].duration_s,
+                                                       STATUS_ORDER[o[2].status], o[1].id))
+    return latest, stop, eta
+
+
 def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: datetime | None = None,
               radius_m: int = 500, eta_options: EtaOptions = EtaOptions(),
               walk_fn: WalkFn | None = None, depart: datetime | None = None) -> RecommendationResponse:
@@ -104,15 +134,21 @@ def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: 
         return _empty(at, NO_STOPS_MESSAGE.format(radius_m=radius_m))
     # Drop stops that are too late even with a zero-second walk before picking the nearest few,
     # so a reachable stop further out is not crowded out by unreachable near ones.
-    open_stops = [s for s in stops if s.id in etas and etas[s.id].status in STATUS_ORDER
-                  and _in_time(etas[s.id], _slack_s(etas[s.id], start, 0, settings.recommend_buffer_s), deadline)]
+    open_stops = _open_stops(stops, etas, start, deadline, settings.recommend_buffer_s)
     picked = open_stops[:settings.recommend_max_walk_targets]  # stops come nearest first
-    walks = (walk_fn or gis.walk_times)((lat, lon), {s.id: (s.lat, s.lon) for s in picked})
+    walk_fn = walk_fn or gis.walk_times
+    walks = walk_fn((lat, lon), {s.id: (s.lat, s.lon) for s in picked})
     items = [assess(s, etas[s.id], walks[s.id], start, deadline, settings.recommend_buffer_s) for s in picked]
     feasible = [i for i in rank(items) if i.feasible]
     if not feasible:
-        message = (NONE_FEASIBLE_MESSAGE.format(radius_m=radius_m) if start == at
-                   else NONE_FEASIBLE_DEPART_MESSAGE.format(depart=start.astimezone(TAIPEI), radius_m=radius_m))
+        if start == at:
+            return _empty(at, NONE_FEASIBLE_MESSAGE.format(radius_m=radius_m))
+        message = NONE_FEASIBLE_DEPART_MESSAGE.format(depart=start.astimezone(TAIPEI), radius_m=radius_m)
+        hit = _latest_departure(lat, lon, at, start, deadline, stops, etas, walks, walk_fn)
+        if hit:
+            latest, stop, eta = hit
+            message += LATEST_DEPART_MESSAGE.format(latest=latest.astimezone(TAIPEI), address=stop.address,
+                                                    eta=eta.eta.astimezone(TAIPEI))
         return _empty(at, message)
     backups = [i.model_copy(update={"reason": "備案：" + i.reason}) for i in feasible[1:3]]
     return RecommendationResponse(at=at, primary=feasible[0], alternatives=backups)

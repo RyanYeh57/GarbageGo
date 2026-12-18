@@ -86,10 +86,13 @@ def _empty(at: datetime, message: str) -> RecommendationResponse:
 
 def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: datetime | None = None,
               radius_m: int = 500, eta_options: EtaOptions = EtaOptions(),
-              walk_fn: WalkFn | None = None) -> RecommendationResponse:
+              walk_fn: WalkFn | None = None, depart: datetime | None = None) -> RecommendationResponse:
     """Primary stop + up to 2 backups, all feasible; a message instead when none is (spec §4).
-    walk_fn defaults to gis.walk_times (Valhalla, straight-line fallback)."""
+    walk_fn defaults to gis.walk_times (Valhalla, straight-line fallback).
+    depart: when the user leaves (today); feasibility counts from it instead of `at`, ETAs are still
+    estimated at `at` (docs/specs/2026-12-18-chat-depart-time-design.md §4.2)."""
     settings = get_settings()
+    start = at if depart is None else max(at, depart)
     if at.astimezone(TAIPEI).date() in settings.national_holidays:
         return _empty(at, HOLIDAY_MESSAGE)
     stops = gis.find_nearby_stops(session, lat=lat, lon=lon, radius_m=radius_m, at=at)
@@ -101,10 +104,10 @@ def recommend(session: Session, lat: float, lon: float, at: datetime, deadline: 
     # Drop stops that are too late even with a zero-second walk before picking the nearest few,
     # so a reachable stop further out is not crowded out by unreachable near ones.
     open_stops = [s for s in stops if s.id in etas and etas[s.id].status in STATUS_ORDER
-                  and _in_time(etas[s.id], _slack_s(etas[s.id], at, 0, settings.recommend_buffer_s), deadline)]
+                  and _in_time(etas[s.id], _slack_s(etas[s.id], start, 0, settings.recommend_buffer_s), deadline)]
     picked = open_stops[:settings.recommend_max_walk_targets]  # stops come nearest first
     walks = (walk_fn or gis.walk_times)((lat, lon), {s.id: (s.lat, s.lon) for s in picked})
-    items = [assess(s, etas[s.id], walks[s.id], at, deadline, settings.recommend_buffer_s) for s in picked]
+    items = [assess(s, etas[s.id], walks[s.id], start, deadline, settings.recommend_buffer_s) for s in picked]
     feasible = [i for i in rank(items) if i.feasible]
     if not feasible:
         return _empty(at, NONE_FEASIBLE_MESSAGE.format(radius_m=radius_m))

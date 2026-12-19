@@ -210,6 +210,12 @@ def test_system_prompt_asks_for_plain_text():
         assert word in SYSTEM_PROMPT
 
 
+def test_system_prompt_insists_on_traditional_chinese():
+    # Asked for bold, Claude explained why it couldn't in Simplified Chinese (2026-12-19).
+    for word in ("繁體中文", "每一句", "不要出現簡體字", "不用解釋為什麼不能用"):
+        assert word in SYSTEM_PROMPT
+
+
 def test_chat_reply_drops_markdown_marks(db_session):
     # Claude still wrote **bold** now and then despite the prompt (2026-12-19), and the App shows it raw.
     reply = "**大勇街18號對面**這一站\n## 結論\n- 用 `nearby_stops` 查\n#3 號"

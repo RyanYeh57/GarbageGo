@@ -106,12 +106,24 @@ it('the answer page keeps earlier turns so you can follow up', async () => {
   const { user, calls } = open('/chat')
   await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))
   await screen.findByText('先去示範路 1 號。')
-  await user.click(screen.getByRole('link', { name: '撰寫問題' }))
-  await user.type(screen.getByLabelText('你的問題'), '那 19:30 呢{Enter}')
+  // Follow-ups are typed right on the answer page, like a chat app.
+  await user.type(screen.getByRole('textbox', { name: '接著問' }), '那 19:30 呢{Enter}')
   expect(await screen.findByText('那 19:30 呢')).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: '撰寫問題' })).toBeNull()
   expect(screen.getByText('現在出門，去哪一站比較來得及？')).toBeTruthy()
   await waitFor(() => expect(screen.getAllByText('先去示範路 1 號。')).toHaveLength(2))
   expect(calls.filter((call) => call === 'chat')).toHaveLength(2)
+  expect((screen.getByRole('textbox', { name: '接著問' }) as HTMLTextAreaElement).value).toBe('')
+})
+
+it('you can type the next question while the AI is thinking, but not send it yet', async () => {
+  const { user } = open('/chat', { api: { chat: () => new Promise(() => {}) } })
+  await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))
+  await screen.findByText('思考中…')
+  await user.type(screen.getByRole('textbox', { name: '接著問' }), '那 19:30 呢{Enter}')
+  expect((screen.getByRole('button', { name: '送出' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.queryByText('那 19:30 呢', { selector: '.question' })).toBeNull()
+  expect(screen.getByText('思考中…')).toBeTruthy()
 })
 
 it('leaving the answer page works in browsers whose scrollIntoView returns a promise', async () => {
@@ -122,8 +134,8 @@ it('leaving the answer page works in browsers whose scrollIntoView returns a pro
     const { user } = open('/chat')
     await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))
     await screen.findByText('先去示範路 1 號。')
-    await user.click(screen.getByRole('link', { name: '撰寫問題' }))
-    expect(await screen.findByLabelText('你的問題')).toBeTruthy()
+    await user.click(screen.getByRole('link', { name: '問清運' }))
+    expect(await screen.findByText('想問什麼清運問題？')).toBeTruthy()
   } finally {
     delete proto.scrollIntoView
   }

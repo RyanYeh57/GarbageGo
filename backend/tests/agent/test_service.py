@@ -219,8 +219,10 @@ def test_chat_reply_drops_markdown_marks(db_session):
 
 def test_system_prompt_leads_with_the_primary_stop():
     # The App's title and buttons point at primary; Claude once led with an alternative instead (2026-12-19).
-    for word in ("primary", "標題和按鈕", "alternatives", "備案"):
+    for word in ("primary", "標題和按鈕", "alternatives", "備案", "不要自己下"):
         assert word in SYSTEM_PROMPT
+    # A sample line "不想等那麼久，也可以去某某" made Claude call a later truck "earlier" (2026-12-19).
+    assert "不想等那麼久" not in SYSTEM_PROMPT
 
 
 def test_system_prompt_says_feasibility_is_walking_only():

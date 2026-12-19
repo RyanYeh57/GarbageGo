@@ -114,6 +114,21 @@ it('the answer page keeps earlier turns so you can follow up', async () => {
   expect(calls.filter((call) => call === 'chat')).toHaveLength(2)
 })
 
+it('leaving the answer page works in browsers whose scrollIntoView returns a promise', async () => {
+  // Newer Chrome returns a Promise; React must not get it back as an effect cleanup.
+  const proto = Element.prototype as { scrollIntoView?: unknown }
+  proto.scrollIntoView = () => Promise.resolve()
+  try {
+    const { user } = open('/chat')
+    await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))
+    await screen.findByText('先去示範路 1 號。')
+    await user.click(screen.getByRole('link', { name: '撰寫問題' }))
+    expect(await screen.findByLabelText('你的問題')).toBeTruthy()
+  } finally {
+    delete proto.scrollIntoView
+  }
+})
+
 it('when the AI is unavailable, offers the recommendation instead', async () => {
   const { user } = open('/chat', { api: { chat: async () => failed({ kind: 'server', status: 503 }) } })
   await user.click(screen.getByRole('button', { name: '附近今天哪些站收資源回收？' }))

@@ -198,6 +198,12 @@ def test_system_prompt_reads_history_but_requeries_numbers():
         assert gone not in SYSTEM_PROMPT
 
 
+def test_system_prompt_asks_for_plain_text():
+    # The App shows the reply as plain text, so Markdown marks would show up as raw ** and |.
+    for word in ("純文字", "不要用 Markdown", "**", "表格"):
+        assert word in SYSTEM_PROMPT
+
+
 def test_system_prompt_says_feasibility_is_walking_only():
     for word in ("以走路計算", "早 3 分鐘", "騎車", "開車"):
         assert word in SYSTEM_PROMPT

@@ -1,0 +1,3182 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-family="magazine" data-medium="slide" data-theme="ink-classic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GarbageGo · 臺中市垃圾收運點到點可行性推薦</title>
+<!-- GZ:FONTS:START · 字型由 guizang-design 字型清單生成；需要把字型內建進 HTML 時用 gz-fonts.mjs embed（卡片 skill 的 render.mjs 會自動內建） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" data-gz-fonts="playfair-display noto-serif-sc source-serif-4 noto-sans-sc ibm-plex-mono" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Noto+Serif+SC:wght@200..900&family=Source+Serif+4:ital,wght@0,200..900;1,200..900&family=Noto+Sans+SC:wght@100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<!-- GZ:FONTS:END -->
+<style>
+  /* GZ:TOKENS:START · guizang-design v0.1.0 生成，不要手改；改設計請改 guizang-design 後執行 scripts/sync-skill.mjs */
+:root{
+  --font-display:'Playfair Display','Noto Serif SC','Source Han Serif SC','Songti SC',serif;
+  --font-serif:'Source Serif 4','Noto Serif SC','Source Han Serif SC','Songti SC','STSong',Georgia,serif;
+  --font-serif-zh:'Noto Serif SC','Source Han Serif SC','Songti SC','STSong',serif;
+  --font-sans:'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono','Noto Sans SC',ui-monospace,'SF Mono',Menlo,monospace;
+  --sp-1:2px;
+  --sp-2:4px;
+  --sp-3:8px;
+  --sp-4:12px;
+  --sp-5:16px;
+  --sp-6:24px;
+  --sp-7:32px;
+  --sp-8:40px;
+  --sp-9:48px;
+  --sp-10:64px;
+  --sp-11:80px;
+  --sp-12:96px;
+  --sp-13:160px;
+  --radius-none:0px;
+  --radius-xs:3px;
+  --radius-sm:6px;
+  --radius-md:14px;
+  --radius-pill:999px;
+  --ease-standard:cubic-bezier(.2,0,.38,.9);
+  --ease-expressive:cubic-bezier(.4,.14,.3,1);
+  --ease-entrance:cubic-bezier(0,0,.3,1);
+  --ease-entrance-standard:cubic-bezier(0,0,.38,.9);
+  --ease-editorial:cubic-bezier(.22,1,.36,1);
+  --ease-page:cubic-bezier(.77,0,.175,1);
+  --dur-fast-1:70ms;
+  --dur-fast-2:110ms;
+  --dur-moderate-1:150ms;
+  --dur-moderate-2:240ms;
+  --dur-slow-1:400ms;
+  --dur-slow-2:700ms;
+  --dur-page:900ms;
+  --stagger-tight:70ms;
+  --stagger-base:100ms;
+  --stagger-loose:160ms;
+  --move-sm:8px;
+  --move-md:16px;
+  --move-lg:24px;
+  --paper:#f1efea;
+  --paper-2:#e8e5de;
+  --ink:#0a0a0b;
+  --muted:#68625a;
+  --accent:#111111;
+  --accent-soft:#d8d2c6;
+  --accent-on:#f1efea;
+  --accent-ink:#111111;
+  --accent-display:#111111;
+  --accent-ink-inverse:#b2b2b2;
+  --text-primary:#0a0a0b;
+  --text-body:#2c2b2c;
+  --text-secondary:#404040;
+  --text-helper:#68625a;
+  --line-strong:#7e7d7b;
+  --line:#b7b5b2;
+  --line-subtle:#d1cfcb;
+  --ink-rgb:10,10,11;
+  --paper-rgb:241,239,234;
+  --accent-rgb:17,17,17;
+  --accent-on-rgb:241,239,234;
+  --accent-on-text:#f1efea;
+  --accent-on-text-rgb:241,239,234;
+  color-scheme:light;
+}
+[data-theme="ink-classic"]{
+  --paper:#f1efea;
+  --paper-2:#e8e5de;
+  --ink:#0a0a0b;
+  --muted:#68625a;
+  --accent:#111111;
+  --accent-soft:#d8d2c6;
+  --accent-on:#f1efea;
+  --accent-ink:#111111;
+  --accent-display:#111111;
+  --accent-ink-inverse:#b2b2b2;
+  --text-primary:#0a0a0b;
+  --text-body:#2c2b2c;
+  --text-secondary:#404040;
+  --text-helper:#68625a;
+  --line-strong:#7e7d7b;
+  --line:#b7b5b2;
+  --line-subtle:#d1cfcb;
+  --ink-rgb:10,10,11;
+  --paper-rgb:241,239,234;
+  --accent-rgb:17,17,17;
+  --accent-on-rgb:241,239,234;
+  --accent-on-text:#f1efea;
+  --accent-on-text-rgb:241,239,234;
+  color-scheme:light;
+}
+[data-theme="indigo-porcelain"]{
+  --paper:#f1f3f5;
+  --paper-2:#e4e8ec;
+  --ink:#0a1f3d;
+  --muted:#5f6d78;
+  --accent:#315d93;
+  --accent-soft:#d7e1ec;
+  --accent-on:#f1f3f5;
+  --accent-ink:#315d93;
+  --accent-display:#315d93;
+  --accent-ink-inverse:#89b9f5;
+  --text-primary:#0a1f3d;
+  --text-body:#2e415c;
+  --text-secondary:#43546d;
+  --text-helper:#5f6d78;
+  --line-strong:#808d9e;
+  --line:#b8c0ca;
+  --line-subtle:#d2d7dd;
+  --ink-rgb:10,31,61;
+  --paper-rgb:241,243,245;
+  --accent-rgb:49,93,147;
+  --accent-on-rgb:241,243,245;
+  --accent-on-text:#f1f3f5;
+  --accent-on-text-rgb:241,243,245;
+  color-scheme:light;
+}
+[data-theme="forest-ink"]{
+  --paper:#f5f1e8;
+  --paper-2:#ece7da;
+  --ink:#1a2e1f;
+  --muted:#5d665d;
+  --accent:#2e6b4f;
+  --accent-soft:#d4dfd2;
+  --accent-on:#f5f1e8;
+  --accent-ink:#2e6b4f;
+  --accent-display:#2e6b4f;
+  --accent-ink-inverse:#88c6a6;
+  --text-primary:#1a2e1f;
+  --text-body:#3d4d3e;
+  --text-secondary:#515f51;
+  --text-helper:#5d665d;
+  --line-strong:#8b9386;
+  --line:#c0c2b7;
+  --line-subtle:#d8d7cd;
+  --ink-rgb:26,46,31;
+  --paper-rgb:245,241,232;
+  --accent-rgb:46,107,79;
+  --accent-on-rgb:245,241,232;
+  --accent-on-text:#f5f1e8;
+  --accent-on-text-rgb:245,241,232;
+  color-scheme:light;
+}
+[data-theme="kraft-paper"]{
+  --paper:#eedfc7;
+  --paper-2:#e0d0b6;
+  --ink:#2a1e13;
+  --muted:#755f49;
+  --accent:#9b5a2e;
+  --accent-soft:#d5b58f;
+  --accent-on:#eedfc7;
+  --accent-ink:#804212;
+  --accent-display:#9b5a2e;
+  --accent-ink-inverse:#eda679;
+  --text-primary:#2a1e13;
+  --text-body:#493c2f;
+  --text-secondary:#5b4e3f;
+  --text-helper:#755f49;
+  --line-strong:#8f816f;
+  --line:#bfb09b;
+  --line-subtle:#d4c5af;
+  --ink-rgb:42,30,19;
+  --paper-rgb:238,223,199;
+  --accent-rgb:155,90,46;
+  --accent-on-rgb:238,223,199;
+  --accent-on-text:#ffffff;
+  --accent-on-text-rgb:255,255,255;
+  color-scheme:light;
+}
+[data-theme="dune"]{
+  --paper:#f0e6d2;
+  --paper-2:#e3d7bf;
+  --ink:#1f1a14;
+  --muted:#6f6557;
+  --accent:#8f7650;
+  --accent-soft:#d4c2a4;
+  --accent-on:#f0e6d2;
+  --accent-ink:#705833;
+  --accent-display:#8f7650;
+  --accent-ink-inverse:#cbb088;
+  --text-primary:#1f1a14;
+  --text-body:#3f3931;
+  --text-secondary:#524c42;
+  --text-helper:#6f6557;
+  --line-strong:#8a8275;
+  --line:#bdb4a3;
+  --line-subtle:#d4cab8;
+  --ink-rgb:31,26,20;
+  --paper-rgb:240,230,210;
+  --accent-rgb:143,118,80;
+  --accent-on-rgb:240,230,210;
+  --accent-on-text:#ffffff;
+  --accent-on-text-rgb:255,255,255;
+  color-scheme:light;
+}
+
+:root{
+  --fs-display:min(11vw,19.556vh);
+  --fw-display:700;
+  --lh-display:0.92;
+  --ls-display:-.025em;
+  --ff-display:var(--font-display);
+  --fst-display:normal;
+  --tt-display:none;
+  --fs-display-zh:min(10vw,17.778vh);
+  --fw-display-zh:900;
+  --lh-display-zh:0.96;
+  --ls-display-zh:-.02em;
+  --ff-display-zh:var(--font-serif-zh);
+  --fst-display-zh:normal;
+  --tt-display-zh:none;
+  --fs-title:min(6.2vw,11.022vh);
+  --fw-title:700;
+  --lh-title:1.08;
+  --ls-title:-.025em;
+  --ff-title:var(--font-display);
+  --fst-title:normal;
+  --tt-title:none;
+  --fs-title-zh:min(6.2vw,11.022vh);
+  --fw-title-zh:700;
+  --lh-title-zh:1.08;
+  --ls-title-zh:-.01em;
+  --ff-title-zh:var(--font-serif-zh);
+  --fst-title-zh:normal;
+  --tt-title-zh:none;
+  --fs-heading:min(2.3vw,4.089vh);
+  --fw-heading:600;
+  --lh-heading:1.3;
+  --ls-heading:0;
+  --ff-heading:var(--font-serif-zh);
+  --fst-heading:normal;
+  --tt-heading:none;
+  --fs-subhead:min(3.1vw,5.511vh);
+  --fw-subhead:500;
+  --lh-subhead:1.25;
+  --ls-subhead:0;
+  --ff-subhead:var(--font-serif-zh);
+  --fst-subhead:normal;
+  --tt-subhead:none;
+  --fs-lead:max(min(20px,2.778vh),min(1.75vw,3.111vh));
+  --fw-lead:400;
+  --lh-lead:1.5;
+  --ls-lead:0;
+  --ff-lead:var(--font-serif-zh);
+  --fst-lead:normal;
+  --tt-lead:none;
+  --fs-body:max(min(18px,2.5vh),min(1.22vw,2.169vh));
+  --fw-body:400;
+  --lh-body:1.75;
+  --ls-body:.01em;
+  --ff-body:var(--font-sans);
+  --fst-body:normal;
+  --tt-body:none;
+  --fs-small:max(min(16px,2.222vh),min(1.05vw,1.867vh));
+  --fw-small:400;
+  --lh-small:1.5;
+  --ls-small:0;
+  --ff-small:var(--font-sans);
+  --fst-small:normal;
+  --tt-small:none;
+  --fs-caption:max(min(14px,1.944vh),min(.8vw,1.422vh));
+  --fw-caption:400;
+  --lh-caption:1.4;
+  --ls-caption:.2em;
+  --ff-caption:var(--font-mono);
+  --fst-caption:normal;
+  --tt-caption:uppercase;
+  --fs-label:max(min(14px,1.944vh),min(.88vw,1.564vh));
+  --fw-label:500;
+  --lh-label:1.3;
+  --ls-label:.16em;
+  --ff-label:var(--font-mono);
+  --fst-label:normal;
+  --tt-label:uppercase;
+  --fs-meta:max(min(14px,1.944vh),min(.78vw,1.387vh));
+  --fw-meta:400;
+  --lh-meta:1.3;
+  --ls-meta:.2em;
+  --ff-meta:var(--font-mono);
+  --fst-meta:normal;
+  --tt-meta:uppercase;
+  --fs-quote:min(5.8vw,10.311vh);
+  --fw-quote:700;
+  --lh-quote:1.2;
+  --ls-quote:-.01em;
+  --ff-quote:var(--font-serif-zh);
+  --fst-quote:normal;
+  --tt-quote:none;
+  --fs-num-xl:min(10vw,17.778vh);
+  --fw-num-xl:800;
+  --lh-num-xl:0.85;
+  --ls-num-xl:-.03em;
+  --ff-num-xl:var(--font-display);
+  --fst-num-xl:normal;
+  --tt-num-xl:none;
+  --fs-num-l:min(8vw,14.222vh);
+  --fw-num-l:800;
+  --lh-num-l:0.88;
+  --ls-num-l:-.03em;
+  --ff-num-l:var(--font-display);
+  --fst-num-l:normal;
+  --tt-num-l:none;
+  --fs-num-m:min(5.5vw,9.778vh);
+  --fw-num-m:700;
+  --lh-num-m:0.88;
+  --ls-num-m:-.02em;
+  --ff-num-m:var(--font-display);
+  --fst-num-m:normal;
+  --tt-num-m:none;
+  --canvas-padding:6vh 6vw 10vh 6vw;
+  --canvas-safe-bottom:8vh;
+  --sp-1:0.1042vw;
+  --sp-2:0.2083vw;
+  --sp-3:0.4167vw;
+  --sp-4:0.625vw;
+  --sp-5:0.8333vw;
+  --sp-6:1.25vw;
+  --sp-7:1.6667vw;
+  --sp-8:2.0833vw;
+  --sp-9:2.5vw;
+  --sp-10:3.3333vw;
+  --sp-11:4.1667vw;
+  --sp-12:5vw;
+  --sp-13:8.3333vw;
+}
+.gz-t-display{font-family:var(--ff-display);font-size:var(--fs-display);font-weight:var(--fw-display);line-height:var(--lh-display);letter-spacing:var(--ls-display);font-style:var(--fst-display);text-transform:var(--tt-display)}
+.gz-t-display-zh{font-family:var(--ff-display-zh);font-size:var(--fs-display-zh);font-weight:var(--fw-display-zh);line-height:var(--lh-display-zh);letter-spacing:var(--ls-display-zh);font-style:var(--fst-display-zh);text-transform:var(--tt-display-zh)}
+.gz-t-title{font-family:var(--ff-title);font-size:var(--fs-title);font-weight:var(--fw-title);line-height:var(--lh-title);letter-spacing:var(--ls-title);font-style:var(--fst-title);text-transform:var(--tt-title)}
+.gz-t-title-zh{font-family:var(--ff-title-zh);font-size:var(--fs-title-zh);font-weight:var(--fw-title-zh);line-height:var(--lh-title-zh);letter-spacing:var(--ls-title-zh);font-style:var(--fst-title-zh);text-transform:var(--tt-title-zh)}
+.gz-t-heading{font-family:var(--ff-heading);font-size:var(--fs-heading);font-weight:var(--fw-heading);line-height:var(--lh-heading);letter-spacing:var(--ls-heading);font-style:var(--fst-heading);text-transform:var(--tt-heading)}
+.gz-t-subhead{font-family:var(--ff-subhead);font-size:var(--fs-subhead);font-weight:var(--fw-subhead);line-height:var(--lh-subhead);letter-spacing:var(--ls-subhead);font-style:var(--fst-subhead);text-transform:var(--tt-subhead)}
+.gz-t-lead{font-family:var(--ff-lead);font-size:var(--fs-lead);font-weight:var(--fw-lead);line-height:var(--lh-lead);letter-spacing:var(--ls-lead);font-style:var(--fst-lead);text-transform:var(--tt-lead)}
+.gz-t-body{font-family:var(--ff-body);font-size:var(--fs-body);font-weight:var(--fw-body);line-height:var(--lh-body);letter-spacing:var(--ls-body);font-style:var(--fst-body);text-transform:var(--tt-body)}
+.gz-t-small{font-family:var(--ff-small);font-size:var(--fs-small);font-weight:var(--fw-small);line-height:var(--lh-small);letter-spacing:var(--ls-small);font-style:var(--fst-small);text-transform:var(--tt-small)}
+.gz-t-caption{font-family:var(--ff-caption);font-size:var(--fs-caption);font-weight:var(--fw-caption);line-height:var(--lh-caption);letter-spacing:var(--ls-caption);font-style:var(--fst-caption);text-transform:var(--tt-caption)}
+.gz-t-label{font-family:var(--ff-label);font-size:var(--fs-label);font-weight:var(--fw-label);line-height:var(--lh-label);letter-spacing:var(--ls-label);font-style:var(--fst-label);text-transform:var(--tt-label)}
+.gz-t-meta{font-family:var(--ff-meta);font-size:var(--fs-meta);font-weight:var(--fw-meta);line-height:var(--lh-meta);letter-spacing:var(--ls-meta);font-style:var(--fst-meta);text-transform:var(--tt-meta)}
+.gz-t-quote{font-family:var(--ff-quote);font-size:var(--fs-quote);font-weight:var(--fw-quote);line-height:var(--lh-quote);letter-spacing:var(--ls-quote);font-style:var(--fst-quote);text-transform:var(--tt-quote)}
+.gz-t-num-xl{font-family:var(--ff-num-xl);font-size:var(--fs-num-xl);font-weight:var(--fw-num-xl);line-height:var(--lh-num-xl);letter-spacing:var(--ls-num-xl);font-style:var(--fst-num-xl);text-transform:var(--tt-num-xl)}
+.gz-t-num-l{font-family:var(--ff-num-l);font-size:var(--fs-num-l);font-weight:var(--fw-num-l);line-height:var(--lh-num-l);letter-spacing:var(--ls-num-l);font-style:var(--fst-num-l);text-transform:var(--tt-num-l)}
+.gz-t-num-m{font-family:var(--ff-num-m);font-size:var(--fs-num-m);font-weight:var(--fw-num-m);line-height:var(--lh-num-m);letter-spacing:var(--ls-num-m);font-style:var(--fst-num-m);text-transform:var(--tt-num-m)}
+
+:lang(zh){line-break:strict;text-spacing-trim:normal;text-autospace:normal;overflow-wrap:break-word}
+:lang(zh) .gz-prose em:not(:lang(en)){font-style:normal;text-emphasis:filled dot;text-emphasis-position:under right}
+.gz-tnum{font-variant-numeric:tabular-nums}
+
+/* 歸藏設計系統 · 共享元件
+ *
+ * 一份結構，三種介質：根節點 <html data-family="magazine|swiss" data-medium="slide|card|page">。
+ * 這裡只管佈局、顏色和間距；字號、字重、行高一律由 gz-t-<角色> 類提供，
+ * 所以同一個元件放進 PPT、卡片、網頁會自動換成各自的字號。
+ * 顏色只用語義 token（--text-* / --line-* / --accent*），換主題不需要改元件。
+ */
+
+/* ---------- 家族差異 ---------- */
+/* 單張卡片 / 單頁換主題（[data-theme]）或反色（[data-surface]）時，線條變數要在那一層重新計算，否則沿用根節點的顏色 */
+[data-family="magazine"], [data-family="magazine"] [data-theme], [data-family="magazine"] [data-surface] { --img-pos: center top; --rule: 1px solid var(--line-strong); --rule-strong: 1px solid var(--line-strong) }
+[data-family="swiss"], [data-family="swiss"] [data-theme], [data-family="swiss"] [data-surface] { --img-pos: center center; --rule: 1px solid var(--line); --rule-strong: 2px solid var(--ink) }
+
+/* ---------- 表面：反色塊裡文字角色跟著換 ---------- */
+[data-surface="ink"] {
+  background: var(--ink); color: var(--paper);
+  --text-primary: var(--paper); --text-body: rgba(var(--paper-rgb), .86); --text-secondary: rgba(var(--paper-rgb), .72);
+  --text-helper: rgba(var(--paper-rgb), .62); --line: rgba(var(--paper-rgb), .22); --line-strong: rgba(var(--paper-rgb), .45);
+  --accent-ink: var(--accent-ink-inverse); --accent-display: var(--accent-ink-inverse); --rule-strong: 2px solid var(--paper);
+}
+[data-family="magazine"] [data-surface="ink"], [data-family="magazine"][data-surface="ink"] { --rule-strong: 1px solid rgba(var(--paper-rgb), .45) }
+[data-surface="accent"] {
+  background: var(--accent); color: var(--accent-on);
+  --text-primary: var(--accent-on); --text-body: rgba(var(--accent-on-rgb), .88); --text-secondary: rgba(var(--accent-on-rgb), .78);
+  --text-helper: rgba(var(--accent-on-rgb), .7); --line: rgba(var(--accent-on-rgb), .3); --line-strong: rgba(var(--accent-on-rgb), .55);
+  --accent-ink: var(--accent-on); --accent-display: var(--accent-on); --rule-strong: 2px solid var(--accent-on);
+}
+[data-surface="paper-2"] { background: var(--paper-2) }
+
+/* 強調色文字：小字用 accent-ink，大字 / 大數字用 accent-display（淺色強調色在紙上會自動加深；反色塊裡自動切換） */
+.gz-c-accent { color: var(--accent-ink) }
+.gz-c-accent-display { color: var(--accent-display) }
+
+/* ---------- 頁首頁尾 chrome ---------- */
+.gz-chrome { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-6); color: var(--text-helper); border-top: var(--rule); padding-top: var(--sp-4) }
+.gz-chrome[data-pos="top"] { border-top: 0; border-bottom: var(--rule); padding: 0 0 var(--sp-4) }
+.gz-chrome__group { display: flex; gap: var(--sp-5); min-width: 0 }
+.gz-chrome__accent { color: var(--accent-ink) }
+
+/* ---------- 封面 cover ---------- */
+.gz-cover { display: flex; flex-direction: column; gap: var(--sp-6); color: var(--text-primary) }
+.gz-cover__kicker { color: var(--text-helper) }
+[data-family="swiss"] .gz-cover__kicker { color: var(--accent-ink) }
+.gz-cover__body { width: 100%; container-type: inline-size }
+/* 標題按最長一行的字數自動收字號：--chars 由 components/render.mjs 算好寫進 style；手寫時填最長一行的字數（中文 1、西文約 0.56）。上限仍是 token 定的展示字號 */
+.gz-cover__title { margin: 0; font-size: min(var(--fs-display-zh), calc(100cqi / var(--chars, 1) * .94)) }
+.gz-cover__rule { width: 96px; height: 0; border-top: 2px solid var(--accent) }
+[data-family="swiss"] .gz-cover__rule { border-top-width: 3px }
+.gz-cover__sub { margin: 0; color: var(--text-body); max-width: 32em }
+.gz-cover__meta { margin-top: auto }
+/* 幻燈片、卡片：封面撐滿畫布，標題壓在下半部 */
+[data-medium="slide"] .gz-cover, [data-medium="card"] .gz-cover { height: 100% }
+[data-medium="slide"] .gz-cover__body, [data-medium="card"] .gz-cover__body { margin-top: auto; display: flex; flex-direction: column; gap: var(--sp-7) }
+[data-medium="slide"] .gz-cover__meta, [data-medium="card"] .gz-cover__meta { margin-top: var(--sp-10) }
+/* 網頁：雜誌風居中，瑞士風左對齊 */
+[data-medium="page"] .gz-cover { padding: var(--sp-11) 0 var(--sp-9); border-bottom: var(--rule) }
+[data-medium="page"] .gz-cover__body { display: flex; flex-direction: column; gap: var(--sp-6) }
+[data-medium="page"][data-family="magazine"] .gz-cover { align-items: center; text-align: center }
+[data-medium="page"][data-family="magazine"] .gz-cover__body { align-items: center }
+[data-medium="page"] .gz-cover__meta { margin-top: var(--sp-6); border-top: 0; padding-top: 0; justify-content: center }
+[data-medium="page"][data-family="swiss"] .gz-cover__meta { justify-content: flex-start }
+
+/* ---------- 大數字 stat ---------- */
+.gz-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--sp-9) var(--sp-7) }
+.gz-stats[data-count="1"] { --cols: 1 } .gz-stats[data-count="2"] { --cols: 2 } .gz-stats[data-count="4"] { --cols: 4 }
+[data-medium="card"] .gz-stats { --cols: 2 }
+[data-medium="card"] .gz-stats[data-count="1"], [data-medium="card"] .gz-stats[data-count="3"] { --cols: 1 }
+.gz-stat { display: flex; flex-direction: column; gap: var(--sp-4); border-top: var(--rule-strong); padding-top: var(--sp-5); min-width: 0 }
+.gz-stat__label { color: var(--text-helper) }
+.gz-stat__value { display: flex; align-items: baseline; gap: .06em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap }
+.gz-stat__unit { font-size: .4em; font-weight: 500; letter-spacing: 0; color: var(--text-secondary) }
+.gz-stat.is-accent .gz-stat__num { color: var(--accent-ink) }
+.gz-stat__note { margin: 0; color: var(--text-secondary); max-width: 24em }
+[data-medium="card"] .gz-stats[data-count="3"] .gz-stat { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: var(--sp-7) }
+[data-medium="card"] .gz-stats[data-count="3"] .gz-stat__label { grid-column: 1 / -1 }
+[data-medium="card"] .gz-stats[data-count="3"] .gz-stat__note { padding-bottom: .6em }
+
+/* ---------- 引言 quote ---------- */
+.gz-quote { margin: 0; display: flex; flex-direction: column; gap: var(--sp-7) }
+.gz-quote__text { margin: 0; color: var(--text-primary); text-wrap: balance }
+.gz-quote__text p { margin: 0; text-wrap: balance }
+[data-family="magazine"] .gz-quote__text::before { content: "\201C"; display: block; font-family: var(--font-display); font-style: normal; color: var(--accent); font-size: 1.8em; line-height: 1; height: .55em }
+[data-family="swiss"] .gz-quote { border-top: var(--rule-strong); padding-top: var(--sp-7) }
+.gz-quote__source { color: var(--text-helper) }
+[data-medium="page"][data-family="magazine"] .gz-quote { align-items: center; text-align: center; padding: var(--sp-9) 0 }
+
+/* ---------- 流程 process：幻燈片 / 網頁橫排，卡片豎排 ---------- */
+.gz-process { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: var(--sp-7) }
+.gz-process__step { display: flex; flex-direction: column; gap: var(--sp-4); border-top: var(--rule-strong); padding-top: var(--sp-5); min-width: 0 }
+.gz-process__nb { color: var(--accent-ink) }
+.gz-process__title { margin: 0 }
+.gz-process__desc { margin: 0; color: var(--text-secondary) }
+[data-medium="card"] .gz-process { grid-template-columns: 1fr; gap: 0; border-bottom: var(--rule) }
+[data-medium="card"] .gz-process__step { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: var(--sp-6); row-gap: var(--sp-3); padding: var(--sp-7) 0 }
+[data-medium="card"] .gz-process__step + .gz-process__step { border-top: var(--rule) }
+[data-medium="card"] .gz-process__nb { grid-row: span 2 }
+[data-medium="page"] .gz-process { --n: 2; row-gap: var(--sp-8) }
+
+/* ---------- 對比 compare：左右分欄，卡片上下疊 ---------- */
+.gz-compare { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: 0 var(--sp-9) }
+.gz-compare__rule { background: var(--line-strong) }
+.gz-compare__side { display: flex; flex-direction: column; gap: var(--sp-5); min-width: 0 }
+.gz-compare__tag { color: var(--text-helper) }
+.gz-compare__side[data-side="after"] .gz-compare__tag { color: var(--accent-ink) }
+.gz-compare__title { margin: 0 }
+.gz-compare__side[data-side="before"] .gz-compare__title { color: var(--text-secondary) }
+.gz-compare__desc { margin: 0; color: var(--text-secondary) }
+.gz-compare__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sp-3); color: var(--text-body) }
+.gz-compare__list li { padding-left: 1.2em; position: relative }
+.gz-compare__list li::before { content: ""; position: absolute; left: 0; top: .72em; width: .5em; border-top: 1px solid currentColor }
+[data-family="swiss"] .gz-compare__side[data-side="after"][data-surface] { padding: var(--sp-8) }
+[data-medium="card"] .gz-compare { grid-template-columns: 1fr; gap: var(--sp-8) 0 }
+[data-medium="card"] .gz-compare__rule { height: 1px }
+
+/* ---------- 圖框 figure：照片 cover 裁切，截圖 contain 放在底臺上 ---------- */
+.gz-figure { margin: 0; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0 }
+.gz-figure__well { position: relative; aspect-ratio: var(--ratio, 16 / 10); overflow: hidden; background: var(--paper-2) }
+.gz-figure__well > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--img-pos) }
+.gz-figure[data-ratio="16x9"] { --ratio: 16 / 9 } .gz-figure[data-ratio="16x10"] { --ratio: 16 / 10 } .gz-figure[data-ratio="4x3"] { --ratio: 4 / 3 }
+.gz-figure[data-ratio="3x2"] { --ratio: 3 / 2 } .gz-figure[data-ratio="1x1"] { --ratio: 1 } .gz-figure[data-ratio="3x4"] { --ratio: 3 / 4 } .gz-figure[data-ratio="21x9"] { --ratio: 21 / 9 }
+.gz-figure[data-kind="screenshot"] .gz-figure__well { display: flex; align-items: center; justify-content: center; padding: var(--inset, var(--sp-8)) }
+.gz-figure[data-kind="screenshot"] .gz-figure__well > img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--line) }
+[data-family="magazine"] .gz-figure[data-kind="screenshot"] .gz-figure__well > img { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(var(--ink-rgb), .45) }
+[data-family="swiss"] .gz-figure[data-kind="screenshot"] .gz-figure__well { background: var(--grey-1); border-top: 3px solid var(--accent) }
+[data-family="swiss"] .gz-figure[data-kind="screenshot"] .gz-figure__well > img { border-radius: 0 }
+.gz-figure__cap { color: var(--text-helper); display: flex; gap: var(--sp-4) }
+.gz-figure__idx { color: var(--accent-ink); flex: none }
+
+/* ---------- 圖片網格 gallery ---------- */
+.gz-gallery { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--sp-7) var(--sp-6) }
+[data-medium="card"] .gz-gallery { --cols: 2 }
+[data-medium="card"] .gz-gallery[data-count="3"] > :first-child { grid-column: 1 / -1; --ratio: 16 / 9 }
+
+/* ---------- 條目清單 ledger ---------- */
+.gz-ledger { list-style: none; margin: 0; padding: 0; border-top: var(--rule-strong) }
+.gz-ledger__row { display: grid; grid-template-columns: var(--nb-w, 3.2em) minmax(0, 1fr) auto; column-gap: var(--sp-6); align-items: baseline; padding: var(--sp-6) 0; border-bottom: var(--rule) }
+.gz-ledger__nb { color: var(--accent-ink) }
+.gz-ledger__title { margin: 0 }
+.gz-ledger__note { margin: var(--sp-2) 0 0; color: var(--text-secondary) }
+.gz-ledger__value { color: var(--text-helper); text-align: right; white-space: nowrap }
+[data-medium="card"] .gz-ledger__row { --nb-w: 72px; padding: var(--sp-7) 0 }
+
+/* 歸藏設計系統 · 紋理與特效圖層（純 CSS，顏色全部來自 token）
+ * 來源：PPT 瑞士風 .dots / .dot-mat / .ring-mat / .cross-mat / .hatch，卡片雜誌風 .grain / .paper-wash。
+ */
+
+/* 特效畫布：鋪滿父容器、在內容下面、不擋點選。父容器需要 position: relative */
+.gz-effect { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0 }
+.gz-layer-content { position: relative; z-index: 1 }
+
+/* 點陣：前景色畫點，跟隨所在表面的文字色 */
+.gz-dots      { background-image: radial-gradient(currentColor 1px, transparent 1.2px); background-size: 12px 12px; opacity: .18 }
+.gz-dots-fine { background-image: radial-gradient(currentColor .8px, transparent 1px); background-size: 8px 8px; opacity: .14 }
+.gz-dots-bold { background-image: radial-gradient(currentColor 1.4px, transparent 1.6px); background-size: 18px 18px; opacity: .22 }
+
+.gz-dot-mat         { --mat: 14px; background-image: radial-gradient(currentColor 1.4px, transparent 1.6px); background-size: var(--mat) var(--mat); opacity: .5 }
+.gz-dot-mat.is-lg   { --mat: 22px } .gz-dot-mat.is-xl { --mat: 34px }
+.gz-dot-mat.is-dense{ --mat: 9px; opacity: .62 }
+.gz-ring-mat        { --mat: 18px; background-image: radial-gradient(circle, transparent 2px, currentColor 2px, currentColor 2.7px, transparent 2.9px); background-size: var(--mat) var(--mat); opacity: .55 }
+.gz-ring-mat.is-lg  { --mat: 28px }
+.gz-cross-mat       { --mat: 22px; background: currentColor; opacity: .42;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M8 8l6 6M14 8l-6 6' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / var(--mat) var(--mat);
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M8 8l6 6M14 8l-6 6' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / var(--mat) var(--mat) }
+.gz-cross-mat.is-lg { --mat: 32px }
+.gz-hatch           { background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 8px); opacity: .55 }
+
+/* 紙張顆粒與墨色暈染：雜誌風卡片的「氛圍層」，疊在特效畫布上、內容下 */
+.gz-grain      { position: absolute; inset: 0; pointer-events: none; z-index: 0; mix-blend-mode: multiply; opacity: .35;
+                 background-image: radial-gradient(rgba(0,0,0,.045) 1px, transparent 1px); background-size: 3px 3px }
+[data-scheme="dark"] .gz-grain, .gz-grain.is-dark { mix-blend-mode: screen; opacity: .26; background-image: radial-gradient(rgba(255,244,214,.10) 1px, transparent 1px) }
+.gz-paper-wash { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+                 background: linear-gradient(180deg, rgba(var(--ink-rgb), .02), rgba(var(--ink-rgb), .05) 60%, rgba(var(--ink-rgb), .08)) }
+.gz-ink-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+                 background: radial-gradient(circle at 18% 12%, rgba(var(--ink-rgb), .10), transparent 34%), radial-gradient(circle at 82% 80%, rgba(var(--accent-rgb), .10), transparent 38%) }
+
+/* PPT 雜誌風：WebGL 背景上的紙 / 墨蒙版，保證文字可讀（原 .slide.light/.dark::before） */
+.gz-veil       { position: absolute; inset: 0; pointer-events: none; z-index: 0; backdrop-filter: blur(3px); background: rgba(var(--paper-rgb), .78) }
+.gz-veil.is-ink{ background: rgba(var(--ink-rgb), .78) }
+.gz-veil.is-hero { backdrop-filter: none; background: rgba(var(--paper-rgb), .16) }
+.gz-veil.is-hero.is-ink { background: rgba(var(--ink-rgb), .12) }
+
+@media (prefers-reduced-motion: reduce) { .gz-effect { animation: none } }
+
+/* 舊變數名別名（遷移期保留） */
+:root{--mono:var(--font-mono);--serif-en:var(--font-display);--serif-body-en:var(--font-serif);--serif-zh:var(--font-serif-zh);--sans-zh:var(--font-sans);--paper-tint:var(--paper-2);--ink-tint:var(--text-body);--nav-safe-bottom:var(--canvas-safe-bottom)}
+/* 模板自己的反色塊 → 設計系統反色表面 */
+.slide.dark{--text-primary: var(--paper);--text-body: rgba(var(--paper-rgb), .86);--text-secondary: rgba(var(--paper-rgb), .72);--text-helper: rgba(var(--paper-rgb), .62);--line: rgba(var(--paper-rgb), .22);--line-strong: rgba(var(--paper-rgb), .45);--accent-ink: var(--accent-ink-inverse);--accent-display: var(--accent-ink-inverse);--rule-strong: 2px solid var(--paper)}
+/* GZ:TOKENS:END */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans-zh);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+  /* ============ 底部分頁安全區（與瑞士風同名同值）============ */
+  .nav-safe-bottom{padding-bottom:var(--nav-safe-bottom)}
+  .nav-safe-bottom-tight{padding-bottom:calc(var(--nav-safe-bottom) * .65)}
+
+  /* ============ WebGL 雙背景 ============ */
+  canvas.bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block;transition:opacity 1.2s ease}
+  canvas#bg-light{opacity:0}
+  canvas#bg-dark{opacity:1}
+  body.light-bg canvas#bg-light{opacity:1}
+  body.light-bg canvas#bg-dark{opacity:0}
+  /* 低功耗：背景停在一幀靜態畫面（gz-effects 只畫一次），不隱藏，否則透明頁會露出底色 */
+
+  /* ============ Deck 容器 + 翻頁 ============ */
+  /* width: NSLIDES * 100vw，會在 JS 裡動態矯正 */
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;position:relative;padding:6vh 6vw 10vh 6vw;display:flex;flex-direction:column;overflow:hidden}
+  .slide.light{color:var(--ink);background:var(--paper)}
+  .slide.dark{color:var(--paper);background:var(--ink)}
+  /* 播放中的頁面透明，讓 WebGL 背景透過 ::before 遮罩顯示（普通頁 .78 + 模糊，hero 頁 .12/.16）；
+     總覽、演講者縮圖裡的克隆頁不在 #deck 下，保持不透明底色 */
+  #deck > .slide.light,#deck > .slide.dark{background:transparent}
+
+  /* 預設頁：遮罩較厚，保證文字可讀 */
+  .slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .7s ease}
+  .slide.light::before{background:rgba(var(--paper-rgb),.78);backdrop-filter:blur(3px)}
+  .slide.dark::before{background:rgba(var(--ink-rgb),.78);backdrop-filter:blur(3px)}
+  /* Hero 頁：遮罩大幅降低，讓 WebGL 背景明顯透出 */
+  .slide.hero.light::before{background:rgba(var(--paper-rgb),.16);backdrop-filter:none}
+  .slide.hero.dark::before{background:rgba(var(--ink-rgb),.12);backdrop-filter:none}
+  /* Hero 頁頂底微弱漸隱，保證 chrome/foot 區域可讀 */
+  .slide.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+  .slide.hero.light::after{background:linear-gradient(180deg,rgba(var(--paper-rgb),.28) 0%,rgba(var(--paper-rgb),0) 14%,rgba(var(--paper-rgb),0) 86%,rgba(var(--paper-rgb),.28) 100%)}
+  .slide.hero.dark::after{background:linear-gradient(180deg,rgba(var(--ink-rgb),.32) 0%,rgba(var(--ink-rgb),0) 14%,rgba(var(--ink-rgb),0) 86%,rgba(var(--ink-rgb),.32) 100%)}
+
+  /* ============ Magazine chrome：頂部 meta + 底部 foot ============
+     （v1 佈局 + v2 字號在此合併為唯一定義，不要在別處二次定義） */
+  .chrome{display:flex;justify-content:space-between;align-items:flex-start;font-family:var(--mono);font-size:max(min(14px,1.944vh),.78vw);letter-spacing:.2em;text-transform:uppercase;opacity:.62}
+  .chrome .left,.chrome .right{display:flex;gap:2.4em;align-items:center}
+  .chrome .sep{width:40px;height:1px;background:currentColor;opacity:.4}
+  .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--mono);font-size:max(min(14px,1.944vh),.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.5}
+  .foot .title{font-family:var(--serif-zh);font-weight:400;letter-spacing:.05em;text-transform:none;opacity:.75;font-size:min(14px,1.944vh)}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.24em;text-transform:uppercase;padding:6px 14px;border:1px solid currentColor;opacity:.85}
+  .rule{width:100%;height:1px;background:currentColor;opacity:.25;margin:3vh 0}
+  .rule.v{width:1px;height:100%;margin:0}
+
+  /* ============ 字型規則 ============
+     · 襯線（Noto Serif SC / Playfair）：大標題、重點金句、數字
+     · 非襯線（Noto Sans SC）：正文描述、body、補充說明
+     · 等寬（IBM Plex Mono）：kicker、meta 小標籤、foot 右側
+  */
+  .kicker{font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.3em;text-transform:uppercase;opacity:.6;margin-bottom:2.6vh}
+  .display{font-family:var(--serif-en);font-weight:700;font-size:min(11vw,19.56vh);line-height:.92;letter-spacing:-.025em}
+  .display-zh{font-family:var(--serif-zh);font-weight:700;font-size:min(7.8vw,13.87vh);line-height:1.04;letter-spacing:-.005em}
+  .h1-zh{font-family:var(--serif-zh);font-weight:700;font-size:min(4.6vw,8.178vh);line-height:1.12;letter-spacing:-.005em}
+  .h2-zh{font-family:var(--serif-zh);font-weight:600;font-size:min(3.2vw,5.689vh);line-height:1.2;letter-spacing:0}
+  .h3-zh{font-family:var(--serif-zh);font-weight:500;font-size:min(1.9vw,3.378vh);line-height:1.35}
+  .body-zh{font-family:var(--sans-zh);font-weight:400;font-size:max(min(15px,2.083vh),min(1.22vw,2.169vh));line-height:1.75;opacity:.82;letter-spacing:.01em}
+  .body-serif{font-family:var(--serif-zh);font-weight:400;font-size:max(min(15px,2.083vh),min(1.3vw,2.311vh));line-height:1.65;opacity:.88}
+  .lead{font-family:var(--serif-zh);font-weight:400;font-size:min(1.75vw,3.111vh);line-height:1.5;opacity:.86}
+  .meta{font-family:var(--mono);font-size:max(min(14px,1.944vh),.88vw);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+  .big-num{font-family:var(--serif-en);font-weight:800;font-size:min(10vw,17.78vh);line-height:.85;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .mid-num{font-family:var(--serif-en);font-weight:700;font-size:min(5.5vw,9.778vh);line-height:.88;letter-spacing:-.02em;font-feature-settings:"tnum"}
+  .ghost{font-family:var(--serif-en);font-weight:900;font-size:min(34vw,60.44vh);line-height:.8;opacity:.06;letter-spacing:-.04em;position:absolute;font-feature-settings:"tnum"}
+  em{font-style:italic;font-family:var(--serif-en)}
+  .en{font-family:var(--serif-en);font-style:italic;font-weight:500}
+
+  /* ============ 佈局工具 ============ */
+  .col{display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;align-items:center;gap:min(3vw,5.333vh) 3vw}
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:min(4vw,7.111vh) 6vw;flex:1;align-content:center;padding:2vh 0}
+  .grid-9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3vh 4vw;flex:1;align-content:center}
+  .grid-4{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4vh 6vw;flex:1;align-content:center}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:min(4vw,7.111vh) 4vw;flex:1;align-content:center}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:min(4vw,7.111vh) 4vw;flex:1;align-items:center}
+  .split-55{display:grid;grid-template-columns:55fr 45fr;gap:min(5vw,8.889vh) 5vw;flex:1;align-items:stretch}
+  .fill{flex:1}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .bottom-left{position:absolute;left:6vw;bottom:9vh;max-width:50vw}
+  .bottom-right{position:absolute;right:6vw;bottom:9vh;max-width:50vw;text-align:right}
+  .top-right{position:absolute;right:6vw;top:6vh;text-align:right}
+
+  /* ============ Stat（數字矩陣） ============ */
+  .stat{display:flex;flex-direction:column;gap:1vh;align-items:flex-start}
+  .stat .n{font-family:var(--serif-en);font-weight:800;font-size:min(8vw,14.22vh);line-height:.88;letter-spacing:-.03em;font-feature-settings:"tnum"}
+  .stat .l{font-family:var(--sans-zh);font-size:max(min(16px,2.222vh),min(1.05vw,1.867vh));opacity:.7;margin-top:1vh;font-weight:400;line-height:1.5}
+  .stat .m{font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.22em;text-transform:uppercase;opacity:.5;margin-bottom:.2vh}
+
+  /* ============ Callout（引用框） ============ */
+  .callout{padding:3vh 2.4vw;border-left:3px solid currentColor;position:relative;font-family:var(--serif-zh);font-size:max(min(15px,2.083vh),min(1.2vw,2.133vh));line-height:1.55;opacity:.92}
+  .slide.light .callout{background:rgba(var(--ink-rgb),.05)}
+  .slide.dark .callout{background:rgba(var(--paper-rgb),.06)}
+  .callout .cite{display:block;margin-top:1.6vh;font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  .callout .q-big{font-family:var(--serif-zh);font-weight:600;font-size:max(min(17px,2.361vh),min(1.6vw,2.844vh));line-height:1.42}
+
+  /* ============ Platform（平臺卡） ============ */
+  .plat{display:flex;flex-direction:column;justify-content:flex-end;padding:2vh 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+  .plat .name{font-family:var(--serif-zh);font-weight:700;font-size:min(1.8vw,3.2vh);margin-bottom:.6vh}
+  .plat .nb{font-family:var(--serif-en);font-weight:700;font-size:min(3.2vw,5.689vh);letter-spacing:-.02em;line-height:1;font-feature-settings:"tnum"}
+  .plat .sub{font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin-top:.6vh}
+  .plat .fill{font-family:var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.267vh);opacity:.28;letter-spacing:-.01em;line-height:1}
+
+  /* ============ Rowline（表格行） ============ */
+  .rowline{display:grid;grid-template-columns:1fr 2fr 1fr;gap:min(2vw,3.556vh) 2vw;padding:2.2vh 0;border-top:1px solid currentColor;align-items:center;border-color:rgba(127,127,127,.25)}
+  .rowline:last-child{border-bottom:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+  .rowline .k{font-family:var(--serif-zh);font-weight:700;font-size:min(1.7vw,3.022vh)}
+  .rowline .v{font-family:var(--sans-zh);font-weight:400;font-size:max(min(14px,1.944vh),min(1.2vw,2.133vh));opacity:.85;line-height:1.55}
+  .rowline .m{font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.2em;text-transform:uppercase;opacity:.6;justify-self:end}
+
+  /* ============ Pillar（支柱卡片） ============ */
+  .pillar{display:flex;flex-direction:column;gap:1.8vh}
+  .pillar .ic{font-family:var(--serif-en);font-style:italic;font-size:min(2.6vw,4.622vh);opacity:.45;font-weight:400}
+  .pillar .ic svg{width:2.8vw;height:2.8vw;stroke-width:1.2;opacity:.7}
+  .pillar .t{font-family:var(--serif-zh);font-weight:700;font-size:min(2.4vw,4.267vh);line-height:1.1}
+  .pillar .d{font-family:var(--sans-zh);font-weight:400;font-size:max(min(14px,1.944vh),min(1.1vw,1.956vh));opacity:.76;line-height:1.6}
+
+  /* ============ Signature / Highlight ============ */
+  .sign{font-family:var(--serif-en);font-style:italic;font-weight:500;font-size:min(2vw,3.556vh);opacity:.7}
+  .hi{position:relative;display:inline}
+  .slide.dark .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--paper-rgb),.15);z-index:-1}
+  .slide.light .hi::after{content:"";position:absolute;left:-.1em;right:-.1em;bottom:-.05em;height:.28em;background:rgba(var(--ink-rgb),.08);z-index:-1}
+
+  /* ============ Icons（Lucide via CDN） ============ */
+  .ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .ico-lg,.ico-md,.ico-sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+  .ico-lg{width:2.6vw;height:2.6vw;stroke-width:1.2;display:inline-block}
+  .ico-md{width:1.8vw;height:1.8vw;stroke-width:1.3;display:inline-block;vertical-align:-.4em}
+  .ico-sm{width:1.1vw;height:1.1vw;stroke-width:1.4;display:inline-block;vertical-align:-.15em;opacity:.7}
+
+  /* ============ 圖片佔位（虛線框，提示設計師位置） ============ */
+  .img-slot{border:1.5px dashed rgba(127,127,127,.4);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;padding:2vh 2vw;font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.28em;text-transform:uppercase;opacity:.55;position:relative;aspect-ratio:16/9;width:100%;max-height:56vh;margin-inline:auto;box-sizing:border-box}
+  .img-slot::before{content:"";position:absolute;inset:8px;border:1px solid currentColor;opacity:.2}
+  .img-slot .plus{font-size:min(2vw,3.556vh);font-weight:300;opacity:.5;letter-spacing:0}
+  .img-slot .label{position:relative;z-index:2;text-align:center}
+  .img-slot.r-4x3{aspect-ratio:4/3}
+  .img-slot.r-3x2{aspect-ratio:3/2}
+  .img-slot.r-1x1{aspect-ratio:1/1}
+
+  /* ============ 圖片實填框（關鍵：固定高度 + 只裁底部） ============
+     重要約束：高度用內聯 height:Nvh 精確控制，不要用 aspect-ratio（會撐破布局）
+     object-position:top center 保證嚴禁裁剪頂部和左右，只裁剪底部
+  */
+  .frame-img{overflow:hidden;position:relative;background:rgba(0,0,0,.04);box-sizing:border-box;width:100%;border-radius:4px}
+  .slide.dark .frame-img{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  .frame-img > img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .frame-img.fit-contain > img{object-fit:contain;object-position:center center}
+  .frame-img.r-16x9{aspect-ratio:16/9;max-height:64vh}
+  .frame-img.r-16x10{aspect-ratio:16/10;max-height:56vh}
+  .frame-img.r-4x3{aspect-ratio:4/3;max-height:56vh}
+  .frame-img.r-3x2{aspect-ratio:3/2;max-height:46vh}
+  .frame-img.r-3x4{aspect-ratio:3/4;max-height:60vh}
+  .frame-img.r-1x1{aspect-ratio:1/1;max-height:50vh}
+  .frame-img.h-16{height:16vh}
+  .frame-img.h-18{height:18vh}
+  .frame-img.h-22{height:22vh}
+  .frame-img.h-26{height:26vh}
+  .frame-img.h-28{height:28vh}
+  .frame-cap{display:flex;justify-content:space-between;align-items:baseline;gap:min(1vw,1.778vh) 1vw;margin-top:.8vh;font-family:var(--mono);font-size:min(14px,1.944vh);letter-spacing:.22em;text-transform:uppercase;opacity:.72}
+  .frame-cap .pf{font-family:var(--serif-zh);font-weight:600;font-size:max(min(14px,1.944vh),min(1vw,1.778vh));letter-spacing:.04em;text-transform:none;opacity:.94}
+  .frame-cap .nb{font-family:var(--serif-en);font-style:italic;font-size:max(min(15px,2.083vh),min(1.2vw,2.133vh));letter-spacing:.02em;text-transform:none;opacity:.88}
+  .frame-cap .idx{font-family:var(--mono);opacity:.5}
+  figure.tile{display:flex;flex-direction:column;margin:0;min-width:0}
+  figure.tile > .frame-img{flex:0 0 auto}
+
+  /* ============ 導航 ============ */
+  #nav{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);z-index:30;display:flex;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s ease;border:0;padding:0}
+  #nav .dot:hover{background:rgba(255,255,255,.5);transform:scale(1.15)}
+  #nav .dot.active{background:rgba(255,255,255,.95);width:22px;border-radius:999px}
+  body.light-bg #nav{background:rgba(255,255,255,.25)}
+  body.light-bg #nav .dot{background:rgba(var(--ink-rgb),.25)}
+  body.light-bg #nav .dot.active{background:rgba(var(--ink-rgb),.9)}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:30;display:flex;align-items:center;gap:.65em;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.4;mix-blend-mode:difference;color:#aaa}
+  #hint button{all:unset;display:inline-flex;align-items:center;gap:.45em;cursor:pointer;color:inherit;white-space:nowrap}
+  #hint button:hover,#hint button:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:.35em}
+  #hint .ppt-key{padding:.16em .38em;border:1px solid currentColor;border-radius:3px;letter-spacing:.08em}
+  #hint .ppt-sep{opacity:.55}
+  body.low-power #hint{opacity:.72;color:var(--paper);mix-blend-mode:normal}
+  body.light-bg.low-power #hint{color:var(--ink)}
+
+  /* ============ 演講者模式 ============ */
+  body.ppt-audience #hint,body.ppt-audience #nav,
+  body.ppt-preview #hint,body.ppt-preview #nav{display:none!important}
+  body.ppt-audience{cursor:none}
+  body.ppt-preview{pointer-events:none}body.ppt-preview #deck{transition:none!important}
+  body.ppt-presenter>#deck,body.ppt-presenter>#nav,body.ppt-presenter>#hint,
+  body.ppt-presenter>.bg{visibility:hidden}
+  #ppt-presenter{position:fixed;inset:0;z-index:90;display:none;min-width:0;min-height:0;overflow:hidden;background:#101216;color:#f5f6f7;font-family:Inter,"Noto Sans SC",sans-serif}
+  body.ppt-presenter #ppt-presenter{display:grid;grid-template-rows:auto 1fr auto}
+  .ppt-presenter-top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 24px;border-bottom:1px solid #2b2e35;background:#15181d}
+  .ppt-presenter-brand{font-weight:650;letter-spacing:.02em}.ppt-presenter-meta{display:flex;align-items:center;gap:12px;color:#aeb4be;font-size:14px}
+  .ppt-sync{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #363a43;border-radius:999px;color:#d2d6dc;background:#1b1e24}
+  .ppt-sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#818894}
+  .ppt-sync[data-state="synced"]::before{background:#72df99;box-shadow:0 0 0 4px rgba(114,223,153,.12)}
+  .ppt-sync[data-state="connecting"]::before,.ppt-sync[data-state="frozen"]::before{background:#f0c766}.ppt-sync[data-state="unsynced"]::before,.ppt-sync[data-state="blocked"]::before{background:#ff9e64}.ppt-sync[data-state="disconnected"]::before{background:#ff6b72}
+  .ppt-ui-btn{appearance:none;border:1px solid #3a3e48;background:#20242a;color:#f6f7f8;border-radius:8px;padding:9px 13px;font:600 14px/1 Inter,"Noto Sans SC",sans-serif;cursor:pointer}
+  .ppt-ui-btn:hover{background:#2a2f37;border-color:#525864}.ppt-ui-btn:focus-visible{outline:2px solid #84a8ff;outline-offset:2px}.ppt-ui-btn:disabled{opacity:.28;cursor:not-allowed}
+  .ppt-presenter-main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,.75fr);gap:18px;min-height:0;padding:18px 24px}
+  .ppt-preview-stack{position:relative;display:grid;grid-template-rows:minmax(0,1fr) clamp(132px,22vh,210px);gap:16px;min-width:0;min-height:0}
+  .ppt-stage-card,.ppt-notes-card,.ppt-presenter-overview{background:#171a20;border:1px solid #2b2f37;border-radius:12px;overflow:hidden}
+  .ppt-stage-card{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}
+  .ppt-stage-label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;color:#aeb4be;font-size:13px;border-bottom:1px solid #292d34}
+  .ppt-annotation-tools{display:flex;align-items:center;gap:5px;margin-left:auto}.ppt-annotation-tools .ppt-ui-btn{padding:6px 9px;font-size:12px}.ppt-annotation-tools .ppt-ui-btn.is-active{color:#111318;background:#ff5b63;border-color:#ff5b63}.ppt-annotation-tools .ppt-grid-btn.is-active{color:#111318;background:#edf1f5;border-color:#edf1f5}.ppt-annotation-tools .ppt-clear-btn{min-width:0}.ppt-grid-btn{display:inline-flex;align-items:center;gap:6px}.ppt-grid-icon{display:grid;grid-template-columns:repeat(2,4px);gap:2px}.ppt-grid-icon i{width:4px;height:4px;background:currentColor}
+  .ppt-frame-viewport{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;background:#08090b}
+  .ppt-frame{display:block;width:0;height:0;max-width:100%;max-height:100%;aspect-ratio:16/9;border:0;background:#08090b}.ppt-next-frame{opacity:.86}#ppt-next-card.is-end .ppt-frame{visibility:hidden}#ppt-next-card.is-end .ppt-frame-viewport::after{content:"演示結束";position:absolute;color:#727a86;font:650 14px/1 Inter,"Noto Sans SC",sans-serif;letter-spacing:.08em}
+  .ppt-annotation-layer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:0;height:0;pointer-events:none;touch-action:none}.ppt-annotation-layer.is-active{pointer-events:auto;cursor:crosshair}
+  #ppt-audience-ink{position:fixed;inset:0;z-index:70;width:100vw;height:100vh;pointer-events:none}#ppt-audience-cover{position:fixed;inset:0;z-index:80;display:none;pointer-events:none}#ppt-audience-cover.is-ended{display:grid!important;place-items:center;background:#101216!important;color:#f5f6f7;font:650 clamp(24px,3vw,46px)/1.2 Inter,"Noto Sans SC",sans-serif;letter-spacing:.08em}
+  .ppt-preview-stack.is-overview>.ppt-stage-card{display:none}.ppt-presenter-overview{grid-row:1/-1;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}.ppt-presenter-overview[hidden]{display:none}.ppt-overview-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid #292d34}.ppt-overview-head strong{font-size:15px}.ppt-overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start;overflow:auto;padding:14px}.ppt-overview-page{appearance:none;min-height:112px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:13px;border:1px solid #343943;border-radius:10px;background:#111318;color:#eef1f4;text-align:left;cursor:pointer}.ppt-overview-page:hover{background:#1d2128;border-color:#636b78}.ppt-overview-page.is-current{border-color:#84a8ff;box-shadow:inset 0 0 0 1px #84a8ff}.ppt-overview-page-no{color:#8f97a3;font:600 12px/1 var(--mono,monospace)}.ppt-overview-page-title{font-size:14px;font-weight:650;line-height:1.35}.ppt-overview-page-meta{display:flex;justify-content:space-between;gap:8px;color:#7f8793;font-size:11px}
+  .ppt-notes-card{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}.ppt-notes-head{padding:16px 18px;border-bottom:1px solid #292d34}.ppt-notes-label{margin-bottom:6px;color:#848c98;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.ppt-notes-title{font-size:21px;font-weight:680;line-height:1.32}.ppt-purpose-block{margin-top:14px;padding:11px 12px;border-left:3px solid #84a8ff;background:#111318}.ppt-purpose-copy{color:#c9ced6;font-size:14px;line-height:1.55}.ppt-notes-draft-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid #2d3139}.ppt-notes-draft-head .ppt-notes-label{margin:0 0 4px}.ppt-note-meta{color:#8f97a3;font-size:12px}
+  .ppt-notes-tools{display:flex;align-items:center;gap:6px}.ppt-notes-tools .ppt-ui-btn{padding:7px 9px}.ppt-note-editor{width:100%;height:100%;min-height:0;resize:none;border:0;outline:0;background:#171a20;color:#edf0f3;padding:18px;font:400 var(--ppt-note-size,17px)/1.72 Inter,"Noto Sans SC",sans-serif}.ppt-note-editor:focus{box-shadow:inset 0 0 0 1px #3d4654}
+  .ppt-saved{color:#72df99;white-space:nowrap}.ppt-presenter-bottom{display:grid;grid-template-columns:minmax(330px,1fr) auto minmax(110px,1fr);align-items:center;gap:20px;padding:12px 24px;border-top:1px solid #2b2e35;background:#15181d}
+  .ppt-time-dashboard{display:flex;align-items:stretch;min-width:0}.ppt-time-stat{min-width:90px;display:grid;align-content:center;gap:4px;padding:0 16px}.ppt-time-stat:first-child{padding-left:0}.ppt-time-stat+.ppt-time-stat{border-left:1px solid #343943}.ppt-time-label{color:#89919d;font-size:11px;font-weight:700;letter-spacing:.1em}.ppt-time-value{color:#f7f8fa;font:650 23px/1 var(--mono,monospace);font-variant-numeric:tabular-nums}.ppt-time-hint{color:#747c88;font-size:11px;white-space:nowrap}.ppt-time-stat.is-over .ppt-time-label,.ppt-time-stat.is-over .ppt-time-value{color:#ff8a90}.ppt-time-stat.is-remaining .ppt-time-value{color:#72df99}
+  .ppt-control-stack{display:grid;gap:7px;justify-items:center}.ppt-controls,.ppt-session-actions{display:flex;align-items:center;justify-content:center;gap:7px}.ppt-controls .ppt-ui-btn,.ppt-session-actions .ppt-ui-btn{min-width:68px}.ppt-session-actions{padding-top:7px;border-top:1px solid #343943}.ppt-rehearsal-on{color:#ff8a90}.ppt-page-state{text-align:right}.ppt-page-state strong{display:block;color:#fff;font-size:17px;margin-bottom:5px}.ppt-page-state span{color:#8f97a3;font:600 13px/1 var(--mono,monospace)}.ppt-auto-state{display:inline-flex;align-items:center;gap:6px;border-radius:999px}.ppt-auto-state.is-on{color:#72df99;border-color:rgba(114,223,153,.45);background:rgba(114,223,153,.08)}.ppt-auto-state.is-paused{color:#f0c766;border-color:rgba(240,199,102,.42);background:rgba(240,199,102,.08)}
+  #ppt-presenter[data-layout="slides"] .ppt-presenter-main{grid-template-columns:minmax(0,2.15fr) minmax(260px,.58fr)}#ppt-presenter[data-layout="notes"] .ppt-presenter-main{grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr)}
+  .ppt-dialog{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:24px;background:rgba(4,6,9,.72);backdrop-filter:blur(10px)}.ppt-dialog[hidden]{display:none}.ppt-dialog-panel{width:min(720px,calc(100vw - 48px));max-height:min(760px,calc(100vh - 48px));display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;border:1px solid #343943;border-radius:14px;background:#171a20;box-shadow:0 24px 80px rgba(0,0,0,.45)}.ppt-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border-bottom:1px solid #2b2f37}.ppt-dialog-title{font-size:20px;font-weight:700}.ppt-dialog-body{overflow:auto;padding:18px;color:#d8dce2;font-size:14px;line-height:1.6}.ppt-dialog-section+.ppt-dialog-section{margin-top:22px}.ppt-dialog-section h3{margin:0 0 10px;color:#fff;font-size:15px}.ppt-dialog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ppt-dialog-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #282c33}.ppt-dialog-row:last-child{border-bottom:0}.ppt-field{display:grid;gap:6px}.ppt-field label{color:#aeb4be;font-size:12px}.ppt-field input{width:100%;border:1px solid #3a3e48;border-radius:8px;background:#101216;color:#fff;padding:9px 10px;font:600 14px Inter,sans-serif}.ppt-check{display:flex;align-items:flex-start;gap:10px}.ppt-check-dot{width:9px;height:9px;margin-top:7px;border-radius:50%;background:#ff6b72}.ppt-check.is-ok .ppt-check-dot{background:#72df99}.ppt-check.is-warn .ppt-check-dot{background:#f0c766}.ppt-summary{width:100%;border-collapse:collapse;font-size:13px}.ppt-summary th,.ppt-summary td{padding:9px 8px;border-bottom:1px solid #2b2f37;text-align:left}.ppt-summary th{color:#9fa6b1;font-weight:600}.ppt-summary td:last-child,.ppt-summary th:last-child{text-align:right}.ppt-muted{color:#8f96a1}.ppt-shortcuts{display:grid;grid-template-columns:auto 1fr;gap:8px 14px}.ppt-shortcuts kbd{min-width:44px;padding:4px 7px;border:1px solid #3a3e48;border-radius:6px;background:#101216;color:#fff;text-align:center;font:600 12px var(--mono,monospace)}
+  .ppt-settings-card{padding:15px;border:1px solid #30353e;border-radius:12px;background:#12151a}.ppt-settings-card+.ppt-settings-card{margin-top:12px}.ppt-settings-card h3{margin:0 0 3px}.ppt-settings-copy{margin:0 0 14px;color:#858d99;font-size:12px}.ppt-switch-row{display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer}.ppt-switch-row input{position:absolute;opacity:0;pointer-events:none}.ppt-switch{width:48px;height:28px;flex:0 0 auto;padding:3px;border:1px solid #434955;border-radius:999px;background:#252a31;transition:.2s}.ppt-switch::after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#a8afb9;transition:.2s}.ppt-switch-row input:checked+.ppt-switch{border-color:#72df99;background:rgba(114,223,153,.16)}.ppt-switch-row input:checked+.ppt-switch::after{transform:translateX(20px);background:#72df99}.ppt-stepper{display:grid;grid-template-columns:38px minmax(72px,1fr) auto 38px;align-items:center;margin-top:14px;border:1px solid #363c46;border-radius:10px;background:#0d0f13;overflow:hidden}.ppt-stepper button{height:42px;border:0;background:#20242a;color:#fff;font-size:19px;cursor:pointer}.ppt-stepper button:hover{background:#2c323b}.ppt-stepper input{width:100%;height:42px;border:0!important;border-radius:0!important;background:transparent!important;text-align:center;font:650 16px var(--mono,monospace)!important;-moz-appearance:textfield}.ppt-stepper input::-webkit-inner-spin-button,.ppt-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ppt-stepper-unit{color:#858d99;font-size:12px}.ppt-segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ppt-segmented.screen{grid-template-columns:repeat(4,1fr)}.ppt-segmented .ppt-ui-btn{min-width:0}.ppt-settings-save{width:100%;margin-top:14px;background:#edf1f5;color:#111318;border-color:#edf1f5}.ppt-settings-save:hover{background:#fff}.ppt-settings-save+.ppt-settings-copy{margin:10px 0 0}
+  #overview{z-index:110!important}
+  @media(max-width:1200px){.ppt-presenter-main{grid-template-columns:minmax(0,1.55fr) minmax(280px,.72fr)}}
+  @media(max-width:1100px){.ppt-presenter-bottom{grid-template-columns:minmax(292px,1fr) auto minmax(86px,.6fr);gap:12px}.ppt-time-stat{min-width:82px;padding:0 11px}.ppt-time-value{font-size:20px}.ppt-controls .ppt-ui-btn,.ppt-session-actions .ppt-ui-btn{min-width:60px;padding:8px 9px}}
+  @media(max-width:900px){.ppt-presenter-top{padding:12px 16px;flex-wrap:wrap}.ppt-presenter-top .ppt-presenter-meta{gap:6px}.ppt-presenter-top .ppt-ui-btn{padding:8px 9px}.ppt-presenter-main,#ppt-presenter[data-layout="slides"] .ppt-presenter-main,#ppt-presenter[data-layout="notes"] .ppt-presenter-main{grid-template-columns:minmax(0,1.45fr) minmax(250px,.72fr);gap:12px;padding:12px 16px}.ppt-preview-stack{gap:12px;grid-template-rows:minmax(0,1fr) clamp(104px,20vh,150px)}.ppt-saved{display:none}.ppt-presenter-bottom{grid-template-columns:minmax(270px,1fr) auto 74px;gap:8px;padding:9px 16px}.ppt-time-stat{min-width:0;padding:0 9px}.ppt-time-value{font-size:min(18px,2.5vh)}.ppt-time-hint{max-width:78px;overflow:hidden;text-overflow:ellipsis}.ppt-controls,.ppt-session-actions{gap:5px}.ppt-controls .ppt-ui-btn,.ppt-session-actions .ppt-ui-btn{min-width:52px;padding:7px 8px;font-size:min(12px,1.667vh)}.ppt-page-state strong{font-size:min(14px,1.944vh)}.ppt-dialog-grid{grid-template-columns:1fr}.ppt-segmented.screen{grid-template-columns:repeat(2,1fr)}}
+  @media(max-height:700px){.ppt-presenter-top{padding-top:10px;padding-bottom:10px}.ppt-presenter-main{padding-top:10px;padding-bottom:10px}.ppt-preview-stack{grid-template-rows:minmax(0,1fr) clamp(88px,16vh,118px);gap:10px}.ppt-stage-label{padding:7px 10px}.ppt-notes-head{padding:12px 14px}.ppt-purpose-block{margin-top:10px;padding:8px 10px}.ppt-notes-draft-head{margin-top:10px;padding-top:9px}.ppt-presenter-bottom{padding-top:8px;padding-bottom:8px}.ppt-control-stack{gap:5px}.ppt-session-actions{padding-top:5px}}
+  /* ============ /演講者模式 ============ */
+
+  /* ============================================================
+     ============ LAYOUTS API · 面向 agent 的類（v2）============
+     所有 layouts.md 中的骨架都基於下面這套命名。
+     如果你在 layouts.md 裡看到某個類，它必須在下面有定義。
+     ============================================================ */
+
+  /* ---------- .frame：每頁主內容容器 ---------- */
+  .frame{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  /* 當 .frame 同時加了 grid 類時，grid 的 display:grid 覆蓋 flex */
+  .frame.grid-2-7-5,
+  .frame.grid-2-6-6,
+  .frame.grid-2-8-4,
+  .frame.grid-3-3,
+  .frame.grid-6{display:grid}
+
+  /* ---------- 標題層級（API 名稱，襯線為主） ---------- */
+  .h-hero{
+    font-family:var(--serif-zh);
+    font-weight:900;
+    font-size:min(10vw,17.78vh);
+    line-height:.96;
+    letter-spacing:-.02em;
+  }
+  .h-xl{
+    font-family:var(--serif-zh);
+    font-weight:700;
+    font-size:min(6.2vw,11.02vh);
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  .h-sub{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:min(3.1vw,5.511vh);
+    line-height:1.25;
+    letter-spacing:0;
+    opacity:.7;
+  }
+  .h-md{
+    font-family:var(--serif-zh);
+    font-weight:600;
+    font-size:min(2.3vw,4.089vh);
+    line-height:1.3;
+  }
+  /* 英文標題專用（Playfair 襯線） */
+  .h-hero-en,.h-xl-en{font-family:var(--serif-en);letter-spacing:-.025em}
+
+  /* ---------- lead 引語：定義見上方“字型規則”區塊（已合併，勿重複定義） ---------- */
+
+  /* ---------- meta-row 底部後設資料 ---------- */
+  .meta-row{
+    display:flex;
+    gap:1.2em;
+    align-items:baseline;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:max(min(14px,1.944vh),.92vw);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ---------- stat-card（資料大字報用） ---------- */
+  .stat-card{
+    display:flex;
+    flex-direction:column;
+    gap:.8vh;
+    align-items:flex-start;
+    padding-top:1.6vh;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.3);
+  }
+  .stat-card .stat-label{
+    font-family:var(--mono);
+    font-size:max(min(14px,1.944vh),.78vw);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.55;
+  }
+  .stat-card .stat-nb{
+    font-family:var(--serif-en);
+    font-weight:800;
+    font-size:min(5.8vw,10.31vh);
+    line-height:.9;
+    letter-spacing:-.03em;
+    font-feature-settings:"tnum";
+    margin-top:.4vh;
+  }
+  .stat-card .stat-nb .stat-unit{
+    font-family:var(--serif-zh);
+    font-weight:500;
+    font-size:.38em;
+    letter-spacing:0;
+    opacity:.72;
+    margin-left:.14em;
+  }
+  .stat-card .stat-note{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:max(min(16px,2.222vh),min(1.05vw,1.867vh));
+    line-height:1.5;
+    opacity:.72;
+    margin-top:.6vh;
+  }
+  /* 當 stat-card 用於 grid-4（2x2），數字適度放大；若頁面有標題+引文在上方，可內聯 style 覆蓋為更小值 */
+  .grid-4 .stat-card .stat-nb{font-size:min(5vw,8.889vh)}
+  /* 當只有 3 個，字也可以稍大 */
+  .grid-3 .stat-card .stat-nb{font-size:min(6.8vw,12.09vh)}
+
+  /* ---------- data table（評估頁的對照表） ---------- */
+  .data-tbl{width:100%;border-collapse:collapse;font-family:var(--sans-zh);font-size:max(min(17px,2.36vh),min(1.2vw,2.13vh));font-feature-settings:"tnum"}
+  .data-tbl th,.data-tbl td{padding:1.15vh .9vw;text-align:right;border-bottom:1px solid rgba(127,127,127,.28)}
+  .data-tbl th:first-child,.data-tbl td:first-child{text-align:left}
+  .data-tbl thead th{font-family:var(--mono);font-weight:400;font-size:max(min(13px,1.8vh),.78vw);letter-spacing:.18em;text-transform:uppercase;opacity:.6;border-bottom:1px solid currentColor}
+  .data-tbl td.best{font-weight:700}
+  .data-tbl td.weak{opacity:.55}
+  .data-tbl tr.sep td{border-top:1px solid currentColor}
+  .tbl-cap{margin-top:1.2vh;font-family:var(--mono);font-size:max(min(12px,1.67vh),.72vw);letter-spacing:.12em;opacity:.55}
+
+  /* ---------- dot plot（點＋95% 區間，軸不必從 0 開始） ---------- */
+  .dotplot{display:grid;grid-template-columns:auto 1fr auto;gap:2.2vh 1.4vw;align-items:center;font-family:var(--sans-zh);font-size:max(min(17px,2.36vh),min(1.15vw,2.04vh))}
+  .dotplot .dp-name{white-space:nowrap}
+  .dotplot .dp-name small{display:block;font-family:var(--mono);font-size:.72em;letter-spacing:.12em;opacity:.55}
+  .dotplot .dp-track{position:relative;height:2.6vh;border-left:1px solid rgba(127,127,127,.35)}
+  .dotplot .dp-track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgba(127,127,127,.28)}
+  .dotplot .dp-ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:currentColor;opacity:.55}
+  .dotplot .dp-dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px var(--paper)}
+  .dotplot .dp-val{font-family:var(--serif-en);font-weight:700;font-feature-settings:"tnum";text-align:right;white-space:nowrap}
+  .dotplot .dp-row-muted{opacity:.5}
+  .dotplot .dp-axis{position:relative;height:2.4vh;font-family:var(--mono);font-size:max(min(12px,1.67vh),.7vw);opacity:.55}
+  .dotplot .dp-axis span{position:absolute;transform:translateX(-50%)}
+
+  /* ---------- pipeline（流水線） ---------- */
+  .pipeline-section{
+    margin-top:4.4vh;
+    padding-top:2.8vh;
+    border-top:1px dashed rgba(127,127,127,.32);
+  }
+  .pipeline-section:first-of-type{
+    border-top:0;
+    padding-top:0;
+    margin-top:3vh;
+  }
+  .pipeline-label{
+    font-family:var(--mono);
+    font-size:max(min(14px,1.944vh),.85vw);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.62;
+    margin-bottom:2.2vh;
+  }
+  .pipeline{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:min(1.2vw,2.133vh) 1.2vw;
+  }
+  .pipeline[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+  .pipeline[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+  .pipeline[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
+  .step{
+    display:flex;
+    flex-direction:column;
+    gap:.8vh;
+    padding-top:1.4vh;
+    border-top:1px solid currentColor;
+    border-color:rgba(127,127,127,.35);
+  }
+  .step-nb{
+    font-family:var(--serif-en);
+    font-style:italic;
+    font-weight:500;
+    font-size:min(1.15vw,2.044vh);
+    opacity:.45;
+  }
+  .step-title{
+    font-family:var(--sans-zh);
+    font-weight:700;
+    font-size:min(1.55vw,2.756vh);
+    letter-spacing:.01em;
+    line-height:1.2;
+  }
+  .step-desc{
+    font-family:var(--sans-zh);
+    font-weight:400;
+    font-size:max(min(16px,2.222vh),.95vw);
+    line-height:1.45;
+    opacity:.72;
+  }
+
+  /* ---------- 網格（layouts.md 所用） ---------- */
+  /* 這些類獨立掛到任何容器上都能生效，不依賴 .frame 複合選擇器 */
+  .grid-2-7-5{display:grid;grid-template-columns:7fr 5fr;gap:min(3vw,5.333vh) 4vh;align-items:start}
+  .grid-2-6-6{display:grid;grid-template-columns:1fr 1fr;gap:min(3vw,5.333vh) 4vh;align-items:start}
+  .grid-2-8-4{display:grid;grid-template-columns:8fr 4fr;gap:min(3vw,5.333vh) 4vh;align-items:start}
+  .grid-3-3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-auto-rows:minmax(0,1fr);
+    gap:2.4vh 2vw;
+  }
+  /* grid-6 已在舊樣式裡定義為 3x2，這裡僅補 align */
+
+  /* ---------- 圖片 frame-img（layouts.md 主命名） ---------- */
+  /* 在舊樣式裡已定義，這裡補 img-cap 命名別名與增強 */
+  figure.frame-img{margin:0;display:flex;flex-direction:column;min-width:0}
+  /* 有圖注時:圖片彈性收縮,圖注收進固定高度/比例框內部,
+     否則 img 的 height:100% 會把 figcaption 擠出 overflow:hidden 裁掉 */
+  figure.frame-img:has(> .img-cap) > img{flex:1 1 auto;min-height:0;height:auto}
+  .img-cap{
+    display:block;
+    flex:0 0 auto;
+    padding:.7vh .9em .9vh;
+    font-family:var(--mono);
+    font-size:max(min(14px,1.944vh),.8vw);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+  /* callout src 命名別名 */
+  .callout-src{
+    display:block;
+    margin-top:1.6vh;
+    font-family:var(--mono);
+    font-size:min(14px,1.944vh);
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    opacity:.6;
+  }
+
+  /* ---------- chrome & foot：定義見上方“Magazine chrome”區塊（已合併，勿重複定義） ---------- */
+
+  /* ============ 動效系統(Motion One 驅動) ============
+     所有 [data-anim] 元素預設隱藏,進入頁面時由 JS 逐個揭示。
+     - cascade(預設):按 DOM 順序 stagger 120ms 淡入 + y:16→0
+     - hero(hero 頁自動):慢一點的 stagger 180ms
+     - quote(含 [data-anim="line"]):逐行 600ms 淡入
+     - directional(含 [data-anim="left|right"]):左→分隔線→右
+     - pipeline(data-animate="pipeline"):Space/→ 手動推進
+     Motion One 沒載入成功時(CDN 斷 + 本地丟),所有 [data-anim] 會兜底顯示。
+  */
+  [data-anim]{opacity:1}
+  body.motion-ready [data-anim]{opacity:0}
+  body.motion-ready [data-anim="left"]{transform:translateX(-24px)}
+  body.motion-ready [data-anim="right"]{transform:translateX(24px)}
+  body.motion-ready [data-anim="line"]{opacity:0;transform:translateY(10px)}
+  body.motion-ready [data-animate="pipeline"] [data-anim]{opacity:.15}
+  body.low-power #deck{transition:none!important}
+  body.low-power *,
+  body.low-power *::before,
+  body.low-power *::after{animation:none!important;transition:none!important}
+  body.low-power.motion-ready [data-anim],
+  body.low-power [data-anim]{opacity:1!important;transform:none!important}
+  /* ESC 索引縮圖：克隆的 slide 不經過動效播放，強制顯示所有待動畫元素 */
+  #overview [data-anim]{opacity:1!important;transform:none!important}
+
+  /* ---------- 響應式降級 ---------- */
+  @media (max-width:900px){
+    .display{font-size:min(16vw,28.44vh)}
+    .display-zh{font-size:min(12vw,21.33vh)}
+    .h1-zh{font-size:min(7vw,12.44vh)}
+    .h-hero{font-size:min(14vw,24.89vh)}
+    .h-xl{font-size:min(9vw,16vh)}
+    .pipeline{grid-template-columns:repeat(2,1fr)}
+    .grid-2-7-5,.grid-2-6-6,.grid-2-8-4{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<script>
+  (function(){
+    const KEY = 'guizang-ppt-low-power';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stored = localStorage.getItem(KEY);
+    window.__lowPowerMode = stored === '1' || (stored === null && reduced);
+    function updateHint(){
+      const label = document.querySelector('.ppt-low-power-label');
+      if(label) label.textContent = window.__lowPowerMode ? '動態' : '靜態';
+    }
+    window.__setLowPowerMode = function(on, opts={}){
+      window.__lowPowerMode = !!on;
+      document.body.classList.toggle('low-power', window.__lowPowerMode);
+      if(opts.persist !== false) localStorage.setItem(KEY, window.__lowPowerMode ? '1' : '0');
+      if(window.__lowPowerMode && document.getAnimations){
+        document.getAnimations().forEach(a=>a.cancel());
+      }
+      updateHint();
+      dispatchEvent(new CustomEvent('ppt-low-power-change', {detail:{on:window.__lowPowerMode}}));
+      if(window.__playSlide) window.__playSlide(window.__currentSlideIndex || 0);
+    };
+    document.body.classList.toggle('low-power', window.__lowPowerMode);
+    addEventListener('DOMContentLoaded', updateHint, {once:true});
+  })();
+</script>
+
+<canvas id="bg-dark" class="bg" data-gz-effect="dispersion"></canvas>
+<canvas id="bg-light" class="bg" data-gz-effect="vortex"></canvas>
+<div id="hint" role="toolbar" aria-label="快捷控制">
+  <span>← → 翻頁</span><span class="ppt-sep">·</span>
+  <button id="ppt-low-power-btn" type="button"><span class="ppt-key">B</span><span class="ppt-low-power-label">靜態</span></button><span class="ppt-sep">·</span>
+  <button id="ppt-overview-btn" type="button"><span class="ppt-key">ESC</span>總覽</button><span class="ppt-sep">·</span>
+  <button id="ppt-presenter-btn" type="button"><span class="ppt-key">P</span>演講模式</button>
+</div>
+
+<div id="deck">
+
+<!-- ============================================================
+     SLIDES 插入區 · 在此處填充所有 <section class="slide ..."> 頁面
+     每頁模板參考 references/layouts.md
+     頁面組件參考 references/components.md
+     ============================================================ -->
+
+<!-- 01 · cover -->
+<section class="slide hero dark" data-slide-id="cover">
+  <div class="chrome">
+    <div>電腦科學專案報告</div>
+    <div>Final Report</div>
+  </div>
+  <div class="frame" style="display:grid; gap:3.6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>資訊工程系碩專班 · 期末專題</div>
+    <h1 class="h-hero h-hero-en" data-anim>GarbageGo</h1>
+    <h2 class="h-sub" data-anim>臺中市垃圾收運點到點可行性推薦</h2>
+    <p class="lead" style="max-width:62vw" data-anim>
+      結合垃圾車 ETA、步行路網與時間餘裕，回答一個問題：現在出門，去哪一個收運點才趕得上？
+    </p>
+    <div class="meta-row" data-anim>
+      <span>葉文賢 · 李安爵 · 邱勇嘉 · 李易軒</span><span>·</span><span>指導教授 陳煥</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Domain AI Agent · LLM × GIS × ETA</div>
+    <div>— 2026 —</div>
+  </div>
+</section>
+
+<!-- 02 · motivation -->
+<section class="slide light" data-slide-id="motivation">
+  <div class="chrome">
+    <div>問題 · Why</div>
+    <div>02 / 21</div>
+  </div>
+  <div class="frame grid-2-8-4" style="padding-top:5vh">
+    <div>
+      <div class="kicker" data-anim>每次倒垃圾前</div>
+      <h2 class="h-xl" style="margin-bottom:3vh" data-anim>現在出發，<br>來得及嗎？</h2>
+      <div style="display:flex; flex-direction:column; gap:2.6vh; margin-top:2vh">
+        <div data-anim style="border-left:3px solid var(--accent); padding-left:1.4vw">
+          <h3 class="h-md">資訊散在各處</h3>
+          <p style="font-family:var(--sans-zh); font-size:max(14px,1.15vw); line-height:1.6; opacity:.8; margin-top:.6vh">要自己找附近收運點、比時間、算步行，再開地圖導航。</p>
+        </div>
+        <div data-anim style="border-left:3px solid var(--accent); padding-left:1.4vw">
+          <h3 class="h-md">能交垃圾的時間很短</h3>
+          <p style="font-family:var(--sans-zh); font-size:max(14px,1.15vw); line-height:1.6; opacity:.8; margin-top:.6vh">平日近八成的收運點，表定只有 5 分鐘以內。</p>
+        </div>
+        <div data-anim style="border-left:3px solid var(--accent); padding-left:1.4vw">
+          <h3 class="h-md">判斷錯就錯過</h3>
+          <p style="font-family:var(--sans-zh); font-size:max(14px,1.15vw); line-height:1.6; opacity:.8; margin-top:.6vh">只能等下一個時段，或提著垃圾換一個點。</p>
+        </div>
+      </div>
+    </div>
+    <figure class="frame-img r-3x4" data-anim>
+      <img src="images/02-garbage-bag.jpg" alt="提著資源回收袋等垃圾車">
+      <figcaption class="img-cap">示意圖 · 提案簡報配圖</figcaption>
+    </figure>
+  </div>
+  <div class="foot">
+    <div>來源 · 提案 Introduction；臺中市收運點開放資料（84004），2026-11-03 下載，本組統計</div>
+    <div>Problem</div>
+  </div>
+</section>
+
+<!-- 03 · existing apps -->
+<section class="slide dark" data-slide-id="existing-apps">
+  <div class="chrome">
+    <div>問題 · Why</div>
+    <div>03 / 21</div>
+  </div>
+  <div class="frame grid-2-8-4" style="padding-top:4vh">
+    <div>
+      <div class="kicker" data-anim>官方 App 的評論怎麼說</div>
+      <h2 class="h-xl" style="margin-bottom:4vh" data-anim>時間不準，<br>是最大的抱怨</h2>
+      <div class="grid-3" style="margin-top:2vh">
+        <div class="stat-card" data-anim>
+          <div class="stat-label">App Store</div>
+          <div class="stat-nb">2.6 <span class="stat-unit">星</span></div>
+          <div class="stat-note">609 則評分的平均</div>
+        </div>
+        <div class="stat-card" data-anim>
+          <div class="stat-label">1-Star</div>
+          <div class="stat-nb">71 <span class="stat-unit">/ 100</span></div>
+          <div class="stat-note">最近 100 則評論</div>
+        </div>
+        <div class="stat-card" data-anim>
+          <div class="stat-label">Timing</div>
+          <div class="stat-nb">39 <span class="stat-unit">/ 71</span></div>
+          <div class="stat-note">1 星評論在抱怨時間或到站錯</div>
+        </div>
+      </div>
+    </div>
+    <figure class="frame-img r-3x4" data-anim>
+      <img src="images/03-app-reviews.png" alt="臺中垃圾清運大車隊 Google Play 評論截圖">
+      <figcaption class="img-cap">Google Play 評論（評分 2.8 星）</figcaption>
+    </figure>
+  </div>
+  <div class="foot">
+    <div>擷取 2026-11-07 · App Store RSS 最新 100 則；用關鍵字粗分</div>
+    <div>Existing Apps</div>
+  </div>
+</section>
+
+<!-- 04 · research question -->
+<section class="slide hero light" data-slide-id="research-question">
+  <div class="chrome">
+    <div>問題 · Why</div>
+    <div>04 / 21</div>
+  </div>
+  <div class="frame" style="display:grid; gap:7vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>Research Question</div>
+    <h1 class="h-hero" style="font-size:min(7vw,12.4vh); line-height:1.15">
+      <span data-anim style="display:block">該去哪一個收運點，</span>
+      <span data-anim style="display:block">才趕得上？</span>
+    </h1>
+    <p class="lead" style="max-width:56vw" data-anim>
+      不是「最近的點」，而是「走得到、車還沒走」的點。
+    </p>
+  </div>
+  <div class="foot">
+    <div>Page 04 · 研究問題</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- 05 · research gap -->
+<section class="slide light" data-slide-id="gap">
+  <style>
+    /* related-work table: 4 text columns, left-aligned, tighter rows */
+    [data-slide-id="gap"] .data-tbl th,[data-slide-id="gap"] .data-tbl td{text-align:left;vertical-align:top;padding-top:1.4vh;padding-bottom:1.4vh;line-height:1.4}
+    [data-slide-id="gap"] .data-tbl{font-size:max(15px,min(1.1vw,1.96vh))}
+    [data-slide-id="gap"] .data-tbl td:last-child{font-weight:700}
+    [data-slide-id="gap"] .data-tbl th:last-child{color:var(--accent-ink);opacity:1}
+  </style>
+  <div class="chrome">
+    <div>問題 · Related Work</div>
+    <div>05 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:2vh">
+    <div class="kicker" data-anim>研究缺口</div>
+    <h2 class="h-xl" style="font-size:min(4.2vw,7.4vh); margin-bottom:2.4vh" data-anim>別人做了什麼，我們哪裡不同</h2>
+    <table class="data-tbl" data-anim>
+      <colgroup><col style="width:18%"><col style="width:27%"><col style="width:25%"><col style="width:30%"></colgroup>
+      <thead><tr><th>研究</th><th>做了什麼</th><th>沒做到</th><th>GarbageGo 不一樣的地方</th></tr></thead>
+      <tbody>
+        <tr><td>臺中垃圾清運大車隊 [22]</td><td>即時位置、附近收運點、到點前推播</td><td>有預測到點，但沒公開方法與準確度</td><td>ETA 方法公開，用 11 萬多題測試驗證</td></tr>
+        <tr><td>新竹垃圾車 ETA [14]</td><td>歷史站間行程分群＋線性迴歸，預測到點</td><td>使用者自己選點；不算步行</td><td>車 ETA＋步行一起算，直接推薦去哪一點</td></tr>
+        <tr><td>紐約公車 LSTM [16]</td><td>預測公車到站，MAE 約 2.02 分</td><td>公車情境；只適用訓練過的路線</td><td>垃圾車情境；ETA 給範圍，不只一個時間</td></tr>
+        <tr><td>步行時間與路線 [17][18]</td><td>用路網算步行時間、規劃舒適路線</td><td>沒有跟車輛 ETA 結合</td><td>Valhalla 步行時間＋車 ETA，算出時間餘裕</td></tr>
+        <tr><td>LLMAP [21]</td><td>LLM 只解析需求，路線交給演算法算</td><td>一般行程，不是垃圾清運</td><td>同樣分工：Claude 只挑工具，數字全來自引擎</td></tr>
+        <tr><td>利馬到站通知 [27]</td><td>車接近時推播；知道時間的居民 30%→95%</td><td>單一社區、無對照組；不預測、不算步行</td><td>比「直線最近」多趕上 6.3 個百分點</td></tr>
+        <tr><td>收運路線最佳化 [25]</td><td>統合 11 篇，平均少 21.51% 收運距離</td><td>營運端，目標是路線成本</td><td>居民端：現在出門，趕不趕得上</td></tr>
+      </tbody>
+    </table>
+    <p data-anim style="margin-top:2.2vh; font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.55; max-width:80vw">
+      在我們看過的研究裡，還沒有人把「車幾點到」和「走過去要多久」放在一起，判斷<strong>現在出發來不來得及</strong>。
+    </p>
+  </div>
+  <div class="foot">
+    <div>docs/proposal/03c-research-gap.md · 「沒做到」指論文或公開文件沒提到 · 編號見最後一頁</div>
+    <div>Research Gap</div>
+  </div>
+</section>
+
+<!-- 06 · agent principle -->
+<section class="slide hero dark" data-slide-id="agent-principle" data-animate="quote">
+  <div class="chrome">
+    <div>方法 · Design Principle</div>
+    <div>06 / 21</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>設計原則</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:min(5.6vw,10vh); line-height:1.2; letter-spacing:-.01em; max-width:78vw">
+      <span data-anim="line" style="display:block">「LLM 負責理解，</span>
+      <span data-anim="line" style="display:block">引擎負責計算。」</span>
+    </blockquote>
+    <p class="lead" style="max-width:60vw; opacity:.7" data-anim>
+      車在哪、車幾點到、你走過去要多久，都由工具算出來；LLM 只聽懂問題、呼叫工具、解釋結果，不自己猜數字。
+    </p>
+  </div>
+  <div class="foot">
+    <div>Page 06 · Domain AI Agent</div>
+    <div>— · —</div>
+  </div>
+</section>
+
+<!-- 07 · agent layers -->
+<section class="slide dark" data-slide-id="agent-layers">
+  <div class="chrome">
+    <div>方法 · Domain AI Agent</div>
+    <div>07 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker" data-anim>由下往上 · 五層</div>
+    <h2 class="h-xl" style="margin-bottom:3.4vh" data-anim>Agent 五層架構</h2>
+    <table class="data-tbl" data-anim>
+      <thead><tr><th>層</th><th style="text-align:left">負責</th><th style="text-align:left">GarbageGo 怎麼做</th></tr></thead>
+      <tbody>
+        <tr><td>L5 · 互動與輸出</td><td style="text-align:left">把結果給人看</td><td style="text-align:left">App 推薦頁與地圖；<code>/chat</code> 回一段中文</td></tr>
+        <tr><td>L4 · 推理與規劃</td><td style="text-align:left">聽懂問題、挑工具</td><td style="text-align:left">Claude API（Haiku）；一題最多 3 輪工具呼叫</td></tr>
+        <tr><td>L3 · 記憶與狀態</td><td style="text-align:left">記住上下文與車況</td><td style="text-align:left">車況＝今天偵測到的到點；對話記最近 5 輪（網頁帶上來，後端不存）</td></tr>
+        <tr><td>L2 · 工具</td><td style="text-align:left">真正的計算</td><td style="text-align:left"><code>recommend_stops</code>、<code>nearby_stops</code> → GIS／ETA／推薦／Valhalla</td></tr>
+        <tr><td>L1 · 資料與感知</td><td style="text-align:left">取得外部資料</td><td style="text-align:left">OpenData GPS＋定時定點 → worker 每 5 分 → PostGIS</td></tr>
+      </tbody>
+    </table>
+    <p data-anim style="margin-top:3vh; font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.6; opacity:.75; max-width:78vw">
+      趕不趕得上，是 L2 的推薦引擎算的；L4 的 Claude 只決定問哪個工具，再用工具結果回答。
+    </p>
+  </div>
+  <div class="foot">
+    <div>backend/app/modules/agent/ · 使用者位置與時間由後端帶入工具，不經過 LLM</div>
+    <div>Agent Layers</div>
+  </div>
+</section>
+
+<!-- 08 · architecture -->
+<section class="slide light" data-slide-id="architecture">
+  <style>
+    /* three pipeline rows on one page: tighter than the default spacing */
+    [data-slide-id="architecture"] .pipeline-section{margin-top:1.8vh;padding-top:1.4vh}
+    [data-slide-id="architecture"] .pipeline-label{margin-bottom:1.2vh}
+  </style>
+  <div class="chrome">
+    <div>方法 · System</div>
+    <div>08 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:1vh">
+    <div class="kicker">從開放資料到一句建議</div>
+    <h2 class="h-xl" style="font-size:min(4.2vw,7.4vh)">系統架構</h2>
+    <div class="pipeline-section">
+      <div class="pipeline-label">資料層 · Data</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim>
+          <div class="step-nb">01</div>
+          <div class="step-title">OpenData</div>
+          <div class="step-desc">垃圾車 GPS [2] 與定時定點表 [3]</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">02</div>
+          <div class="step-title">GPS worker</div>
+          <div class="step-desc">每 5 分鐘抓一次</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">03</div>
+          <div class="step-title">PostGIS</div>
+          <div class="step-desc">收運點、軌跡、到點紀錄</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">04</div>
+          <div class="step-title">到點偵測</div>
+          <div class="step-desc">從軌跡推出車何時經過每一點</div>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-section">
+      <div class="pipeline-label">服務層 · Engines &amp; API</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim>
+          <div class="step-nb">05</div>
+          <div class="step-title">GIS</div>
+          <div class="step-desc">附近點、Valhalla 步行時間</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">06</div>
+          <div class="step-title">ETA</div>
+          <div class="step-desc">車幾點到，給一個範圍</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">07</div>
+          <div class="step-title">推薦</div>
+          <div class="step-desc">算餘裕，排出主推薦與備案</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">08</div>
+          <div class="step-title">FastAPI</div>
+          <div class="step-desc">給 App 與 LLM Agent 呼叫</div>
+        </div>
+      </div>
+    </div>
+    <div class="pipeline-section">
+      <div class="pipeline-label">問答層 · 使用者問一句話（/chat）</div>
+      <div class="pipeline" data-cols="4">
+        <div class="step" data-anim>
+          <div class="step-nb">09</div>
+          <div class="step-title">App 送出問題</div>
+          <div class="step-desc">一句話＋目前位置</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">10</div>
+          <div class="step-title">Claude 挑工具</div>
+          <div class="step-desc">推薦，或列附近的點</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">11</div>
+          <div class="step-title">工具呼叫引擎</div>
+          <div class="step-desc">05–07 算出數字，刪掉座標再交回</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">12</div>
+          <div class="step-title">Claude 回答</div>
+          <div class="step-desc">只用工具結果；連不上回 503</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>FastAPI + PostgreSQL / PostGIS · Docker · Claude API</div>
+    <div>Architecture</div>
+  </div>
+</section>
+
+<!-- 08 · data scale -->
+<section class="slide dark" data-slide-id="data-scale">
+  <div class="chrome">
+    <div>方法 · Data</div>
+    <div>09 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker" data-anim>手上有多少資料</div>
+    <h2 class="h-xl" data-anim>資料規模</h2>
+    <p class="lead" style="margin-top:2vh; margin-bottom:3vh" data-anim>全部來自臺中市政府開放資料，政府資料開放授權條款第 1 版。</p>
+    <div class="grid-4" style="margin-top:2vh; grid-template-columns:repeat(4,1fr); grid-template-rows:auto; flex:0 0 auto; gap:2vh 3vw">
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Stops</div>
+        <div class="stat-nb">20,090</div>
+        <div class="stat-note">收運點（19,479 有座標）</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">GPS Records</div>
+        <div class="stat-nb">1.71<span class="stat-unit">M</span></div>
+        <div class="stat-note">1,710,839 筆，10/05～11/19</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Polling</div>
+        <div class="stat-nb">5 <span class="stat-unit">分</span></div>
+        <div class="stat-note">worker 抓 GPS 的間隔</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Arrivals</div>
+        <div class="stat-nb">345K</div>
+        <div class="stat-note">345,064 筆偵測到的到點</div>
+      </div>
+    </div>
+    <table class="data-tbl" style="margin-top:6vh" data-anim>
+      <thead><tr><th>評估用的切法</th><th>日期</th><th>收運日</th><th>ETA 題數</th><th>推薦題數</th></tr></thead>
+      <tbody>
+        <tr><td>開發段 · 挑參數、抓 bug</td><td>10/05～11/06</td><td>28 天</td><td class="weak">只調參</td><td class="weak">只抓 bug</td></tr>
+        <tr><td><strong>測試段 · 只跑一次</strong></td><td>11/07～11/19</td><td>8 天完整</td><td>115,742</td><td>5,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot">
+    <div>資料集 83558（GPS）· 84004（定時定點）· 座標見 geocoding-local-match-trial.md</div>
+    <div>Data Scale</div>
+  </div>
+</section>
+
+<!-- 09 · arrival detection -->
+<section class="slide light" data-slide-id="arrival-detection">
+  <div class="chrome">
+    <div>方法 · Ground Truth</div>
+    <div>10 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:3vh">
+    <div class="kicker">沒有人記錄車幾點到</div>
+    <h2 class="h-xl">從 GPS 推出「到點」</h2>
+    <div class="pipeline-section">
+      <div class="pipeline-label">每臺車、每一天 · Arrival Detection</div>
+      <div class="pipeline">
+        <div class="step" data-anim>
+          <div class="step-nb">01</div>
+          <div class="step-title">連成線段</div>
+          <div class="step-desc">同一臺車相鄰兩筆 GPS；相隔超過 15 分鐘不連</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">02</div>
+          <div class="step-title">夠近才算</div>
+          <div class="step-desc">收運點到線段 ≤ 100 公尺</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">03</div>
+          <div class="step-title">內插時間</div>
+          <div class="step-desc">依投影位置，按比例算出經過時刻</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">04</div>
+          <div class="step-title">時間窗</div>
+          <div class="step-desc">表定開始 −30 分到結束 +45 分</div>
+        </div>
+        <div class="step" data-anim>
+          <div class="step-nb">05</div>
+          <div class="step-title">挑一次</div>
+          <div class="step-desc">最接近表定時段的那一次</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:4.4vh; gap:2vh 3vw; flex:0 0 auto" data-anim>
+      <div class="stat-card">
+        <div class="stat-label">Threshold</div>
+        <div class="stat-nb" style="font-size:min(3.6vw,6.4vh)">100 <span class="stat-unit">m</span></div>
+        <div class="stat-note">試過 50／100／150 m，偵測率 41%／58%／65%。沒有人工答案，不拿評分調門檻</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">到點 − 表定開始</div>
+        <div class="stat-nb" style="font-size:min(3.6vw,6.4vh)">+0.9 <span class="stat-unit">分</span></div>
+        <div class="stat-note">中位數；P10 −9.5 分、P90 +14.1 分。車大多準時（開發段 229,322 筆）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">沒偵測到</div>
+        <div class="stat-nb" style="font-size:min(3.6vw,6.4vh)">35 <span class="stat-unit">%</span></div>
+        <div class="stat-note">該收的（點, 日期）沒有到點紀錄，這些不出題（開發段 106,932／163,406 有）</div>
+      </div>
+    </div>
+    <p data-anim style="margin-top:3.4vh; font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.6; opacity:.75; max-width:76vw">
+      這些到點紀錄是 ETA 歷史資料的來源，也是後面所有評估的「答案」；它是偵測出來的，不是人工記錄。
+    </p>
+  </div>
+  <div class="foot">
+    <div>eta-arrivals.md §2、§4 · recommendation-evaluation.md §4 · 偵測率為舊時間窗、全部點×天</div>
+    <div>Arrival Detection</div>
+  </div>
+</section>
+
+<!-- 10 · eta model -->
+<section class="slide dark" data-slide-id="eta-model">
+  <div class="chrome">
+    <div>方法 · ETA Engine</div>
+    <div>11 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker" data-anim>統計規則，三層疊加</div>
+    <h2 class="h-xl" style="margin-bottom:6vh" data-anim>ETA 怎麼算</h2>
+    <div class="grid-3" style="flex:0 0 auto">
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Layer 1 · schedule</div>
+        <div class="h-md" style="margin-top:.6vh">表定</div>
+        <div class="stat-note">取時段中點；範圍是開始 −9 分到結束 +9 分</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Layer 2 · history</div>
+        <div class="h-md" style="margin-top:.6vh">歷史</div>
+        <div class="stat-note">同一個星期幾、過去 8 週、至少 3 筆；取平均，範圍是最早到最晚</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">Layer 3 · live</div>
+        <div class="h-md" style="margin-top:.6vh">今天遲到修正</div>
+        <div class="stat-note">同一臺車今天最近 3 次到點的延誤中位數，整段平移</div>
+      </div>
+    </div>
+    <div data-anim style="margin-top:5vh">
+      <div class="meta-row" style="opacity:.55; margin-bottom:1.4vh"><span>回傳 7 種狀態</span></div>
+      <div style="display:flex; flex-wrap:wrap; gap:1vh 1.6vw; font-family:var(--mono); font-size:max(14px,1.05vw)">
+        <span>live</span><span>historical</span><span>schedule_only</span><span>stale</span><span>passed</span><span style="color:var(--accent-ink)">maybe_passed</span><span>no_data</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>表定範圍 ±9 分來自開發段 P10 / P90</div>
+    <div>ETA Model</div>
+  </div>
+</section>
+
+<!-- 11 · slack rule -->
+<section class="slide hero light" data-slide-id="slack-rule" data-animate="quote">
+  <div class="chrome">
+    <div>方法 · Recommendation</div>
+    <div>12 / 21</div>
+  </div>
+  <div class="frame" style="display:grid; gap:5vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>核心規則 · 時間餘裕</div>
+    <blockquote style="font-family:var(--serif-zh); font-weight:700; font-size:min(4.6vw,8.2vh); line-height:1.25; max-width:82vw">
+      <span data-anim="line" style="display:block">餘裕 ＝ 車最早到</span>
+      <span data-anim="line" style="display:block">　　 − 走到的時刻 − 3 分</span>
+    </blockquote>
+    <p class="lead" style="max-width:62vw" data-anim>
+      餘裕 ≥ 0 才算「趕得上」。用最早可能到的時間（<code style="font-family:var(--mono)">eta_low</code>），寧可保守。
+    </p>
+    <div class="meta-row" data-anim>
+      <span>可行的點裡</span><span>→</span><span>步行短的優先</span><span>→</span><span>資料新的優先</span>
+    </div>
+  </div>
+  <div class="foot">
+    <div>buffer = 180 秒（固定）</div>
+    <div>Slack Rule</div>
+  </div>
+</section>
+
+<!-- 12 · flowchart -->
+<section class="slide light" data-slide-id="flowchart">
+  <style>
+    /* branching flowchart drawn in SVG; text scales with the viewBox */
+    [data-slide-id="flowchart"] .fc{display:block;width:100%;height:auto;max-height:60vh;color:var(--text-primary);margin-top:2.6vh}
+    [data-slide-id="flowchart"] .fc text{font-family:var(--sans-zh);fill:currentColor;text-anchor:middle;dominant-baseline:middle}
+    [data-slide-id="flowchart"] .fc .t{font-size:26px;font-weight:700}
+    [data-slide-id="flowchart"] .fc .d{font-size:18px;fill:var(--text-secondary)}
+    [data-slide-id="flowchart"] .fc .lb{font-family:var(--mono);font-size:18px;font-weight:700}
+    [data-slide-id="flowchart"] .fc .box{fill:none;stroke:currentColor;stroke-width:1.6}
+    [data-slide-id="flowchart"] .fc .msg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-dasharray:6 5;opacity:.7}
+    [data-slide-id="flowchart"] .fc .msgt{font-size:19px;fill:var(--text-secondary)}
+    [data-slide-id="flowchart"] .fc .out{fill:var(--accent);stroke:none}
+    [data-slide-id="flowchart"] .fc .out-t{fill:var(--accent-on)}
+    [data-slide-id="flowchart"] .fc .ln{fill:none;stroke:currentColor;stroke-width:1.6}
+  </style>
+  <div class="chrome">
+    <div>方法 · Recommendation</div>
+    <div>13 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:2vh">
+    <div class="kicker">一次推薦的流程 · 遇到不行就停下來說明</div>
+    <h2 class="h-xl" style="font-size:min(4.2vw,7.4vh)">推薦流程</h2>
+    <svg class="fc" viewBox="0 0 1600 600" role="img" aria-label="推薦流程圖：國定假日、沒有 ETA、沒有可行點三個分岔各自回傳說明，否則輸出主推薦與備案" data-anim>
+      <defs>
+        <marker id="fc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+
+      <!-- row 1 -->
+      <rect class="box" x="20" y="165" width="180" height="70" rx="35"/>
+      <text class="t" x="110" y="200">位置＋時間</text>
+
+      <polygon class="box" points="370,145 470,200 370,255 270,200"/>
+      <text class="t" x="370" y="200">國定假日？</text>
+
+      <rect class="box" x="530" y="155" width="240" height="90"/>
+      <text class="t" x="650" y="180">找附近</text>
+      <text class="d" x="650" y="210">500 m 內今天有收的點</text>
+      <text class="d" x="650" y="232">取直線最近 50 個</text>
+
+      <rect class="box" x="830" y="155" width="240" height="90"/>
+      <text class="t" x="950" y="180">問 ETA</text>
+      <text class="d" x="950" y="210">每點一個時間範圍</text>
+      <text class="d" x="950" y="232">＋資料狀態</text>
+
+      <polygon class="box" points="1240,145 1345,200 1240,255 1135,200"/>
+      <text class="t" x="1240" y="200">全都沒資料？</text>
+
+      <line class="ln" x1="200" y1="200" x2="266" y2="200" marker-end="url(#fc-arrow)"/>
+      <line class="ln" x1="470" y1="200" x2="526" y2="200" marker-end="url(#fc-arrow)"/>
+      <text class="lb" x="498" y="182">否</text>
+      <line class="ln" x1="770" y1="200" x2="826" y2="200" marker-end="url(#fc-arrow)"/>
+      <line class="ln" x1="1070" y1="200" x2="1131" y2="200" marker-end="url(#fc-arrow)"/>
+
+      <!-- row 1 exits (up) -->
+      <line class="ln" x1="370" y1="145" x2="370" y2="94" marker-end="url(#fc-arrow)"/>
+      <text class="lb" x="390" y="120">是</text>
+      <rect class="msg" x="220" y="30" width="300" height="60"/>
+      <text class="msgt" x="370" y="60">停收，請查定點班表</text>
+
+      <line class="ln" x1="1240" y1="145" x2="1240" y2="94" marker-end="url(#fc-arrow)"/>
+      <text class="lb" x="1260" y="120">是</text>
+      <rect class="msg" x="1075" y="30" width="330" height="60"/>
+      <text class="msgt" x="1240" y="60">附近今天沒有收運點</text>
+
+      <!-- wrap to row 2 -->
+      <polyline class="ln" points="1345,200 1500,200 1500,310 150,310 150,366" marker-end="url(#fc-arrow)"/>
+      <text class="lb" x="1422" y="182">否</text>
+
+      <!-- row 2 -->
+      <rect class="box" x="20" y="370" width="260" height="100"/>
+      <text class="t" x="150" y="398">篩掉</text>
+      <text class="d" x="150" y="430">已過、可能已過、沒資料</text>
+      <text class="d" x="150" y="453">走 0 秒也來不及</text>
+
+      <rect class="box" x="340" y="370" width="260" height="100"/>
+      <text class="t" x="470" y="398">算步行</text>
+      <text class="d" x="470" y="430">最近 10 點走 Valhalla</text>
+      <text class="d" x="470" y="453">失敗改直線 ×1.3</text>
+
+      <rect class="box" x="660" y="370" width="260" height="100"/>
+      <text class="t" x="790" y="398">算餘裕</text>
+      <text class="d" x="790" y="430">ETA 最早 − 現在</text>
+      <text class="d" x="790" y="453">− 步行 − 3 分</text>
+
+      <polygon class="box" points="1090,356 1215,420 1090,484 965,420"/>
+      <text class="t" x="1090" y="406" style="font-size:22px">有餘裕 ≥ 0</text>
+      <text class="t" x="1090" y="436" style="font-size:22px">的點？</text>
+
+      <rect class="out" x="1290" y="370" width="290" height="100"/>
+      <text class="t out-t" x="1435" y="398">輸出推薦</text>
+      <text class="d out-t" x="1435" y="430">1 個主推薦＋最多 2 個備案</text>
+      <text class="d out-t" x="1435" y="453">步行短、資料新優先</text>
+
+      <line class="ln" x1="280" y1="420" x2="336" y2="420" marker-end="url(#fc-arrow)"/>
+      <line class="ln" x1="600" y1="420" x2="656" y2="420" marker-end="url(#fc-arrow)"/>
+      <line class="ln" x1="920" y1="420" x2="961" y2="420" marker-end="url(#fc-arrow)"/>
+      <line class="ln" x1="1215" y1="420" x2="1286" y2="420" marker-end="url(#fc-arrow)"/>
+      <text class="lb" x="1250" y="402">是</text>
+
+      <!-- row 2 exit (down) -->
+      <line class="ln" x1="1090" y1="484" x2="1090" y2="526" marker-end="url(#fc-arrow)"/>
+      <text class="lb" x="1110" y="503">否</text>
+      <rect class="msg" x="905" y="530" width="370" height="60"/>
+      <text class="msgt" x="1090" y="560">目前沒有確定趕得上的點</text>
+    </svg>
+  </div>
+  <div class="foot">
+    <div>虛線框＝不硬推，直接告訴使用者原因 · backend/app/modules/recommendation/service.py</div>
+    <div>Flowchart</div>
+  </div>
+</section>
+
+<!-- 13 · pseudocode -->
+<section class="slide dark" data-slide-id="pseudocode">
+  <div class="chrome">
+    <div>方法 · Recommendation</div>
+    <div>14 / 21</div>
+  </div>
+  <div class="frame grid-2-8-4" style="padding-top:4vh">
+    <div>
+      <div class="kicker" data-anim>Pseudocode</div>
+      <h2 class="h-xl" style="margin-bottom:3vh" data-anim>recommend()</h2>
+      <pre data-anim style="font-family:var(--mono); font-size:max(13px,1vw); line-height:1.65; white-space:pre; margin:0; padding:2.4vh 1.6vw; border-left:3px solid var(--accent); background:rgba(255,255,255,.04)">stops = nearest_stops(user, radius=500m, limit=50)
+cands = [s for s in stops
+         if eta(s).status not in {passed, maybe_passed, no_data}
+         and eta_low(s) - now - BUFFER >= 0]
+walk  = valhalla_matrix(user, cands[:10])   # fallback: straight line
+for s in cands[:10]:
+    s.slack    = eta_low(s) - (now + walk[s]) - BUFFER   # BUFFER = 180 s
+    s.feasible = s.slack >= 0 and (deadline is None or eta(s) <= deadline)
+ok = sort(feasible, by=(walk, freshness, stop_id))
+return ok[0], ok[1:3]   # or a message when ok is empty</pre>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:3vh; padding-top:12vh">
+      <div class="callout" data-anim>
+        每一個數字都來自引擎。
+        <div class="callout-src">LLM 只拿這個結果來回答</div>
+      </div>
+      <p data-anim style="font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.6; opacity:.75">
+        資料新鮮度順序：live ＞ stale ＞ historical ＞ schedule_only。
+      </p>
+    </div>
+  </div>
+  <div class="foot">
+    <div>backend/app/modules/recommendation/service.py</div>
+    <div>Pseudocode</div>
+  </div>
+</section>
+
+<!-- 14 · evaluation question -->
+<section class="slide hero light" data-slide-id="eval-question">
+  <div class="chrome">
+    <div>評估 · Evaluation</div>
+    <div>15 / 21</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>The Question</div>
+    <h1 class="h-hero" style="font-size:min(7vw,12.4vh); line-height:1.15" data-anim>怎麼證明它真的有用？</h1>
+    <div class="grid-2-6-6" style="max-width:70vw">
+      <div data-anim style="border-left:3px solid currentColor; padding-left:1.4vw; opacity:.6">
+        <div class="kicker">開發段 · 28 天</div>
+        <p class="lead" style="margin-top:1vh">10/05～11/06<br>用來挑參數、抓 bug</p>
+      </div>
+      <div data-anim style="border-left:3px solid var(--accent); padding-left:1.4vw">
+        <div class="kicker">測試段 · 11 天</div>
+        <p class="lead" style="margin-top:1vh">11/07～11/19<br>只跑一次，不調參</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>依日期切分，避免 data leakage</div>
+    <div>Dev / Test Split</div>
+  </div>
+</section>
+
+<!-- 15 · eta results -->
+<section class="slide dark" data-slide-id="eta-results">
+  <style>
+    /* 8 table rows: tighter rows so the caption clears the footer */
+    [data-slide-id="eta-results"] .data-tbl td{padding-top:.8vh;padding-bottom:.8vh}
+  </style>
+  <div class="chrome">
+    <div>評估 · ETA</div>
+    <div>16 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:3vh">
+    <div class="kicker" data-anim>測試段 · 115,742 題 · 三種方法比較</div>
+    <h2 class="h-xl" style="font-size:min(4.6vw,8.2vh)" data-anim>ETA 準不準？</h2>
+    <div class="grid-2-7-5" style="margin-top:3vh; gap:3vh 4vw; align-items:start">
+      <div data-anim>
+        <table class="data-tbl">
+          <thead><tr><th>提前多久問</th><th>表定</th><th>歷史</th><th>完整 full</th></tr></thead>
+          <tbody>
+            <tr><td>MAE · 10 分</td><td>5.15</td><td class="best">5.01</td><td>5.29</td></tr>
+            <tr><td>MAE · 30 分</td><td>5.27</td><td class="best">5.13</td><td class="weak">6.42</td></tr>
+            <tr><td>MAE · 60 分</td><td>5.40</td><td class="best">5.27</td><td class="weak">6.58</td></tr>
+            <tr class="sep"><td>RMSE · 10 分</td><td class="best">7.48</td><td>7.49</td><td>7.70</td></tr>
+            <tr><td>RMSE · 30 分</td><td>7.85</td><td class="best">7.73</td><td class="weak">9.37</td></tr>
+            <tr><td>RMSE · 60 分</td><td>8.13</td><td class="best">8.03</td><td class="weak">9.91</td></tr>
+            <tr class="sep"><td>誤差 10 分內 · 10 分</td><td>84.9%</td><td>86.0%</td><td>85.4%</td></tr>
+            <tr><td>落在 ETA 範圍內 · 10 分</td><td class="best">86.6%</td><td>70.0%</td><td class="weak">66.9%</td></tr>
+          </tbody>
+        </table>
+        <div class="tbl-cap">單位：分鐘 · RMSE 對大誤差罰得重 · 三種方法都答得出來的題目 · 加入 maybe_passed 前（§3、§5）</div>
+      </div>
+      <div style="display:grid; gap:2.6vh">
+        <div class="stat-card" data-anim>
+          <div class="stat-label">誤判「已經過了」· 10 分</div>
+          <div class="stat-nb" style="font-size:min(3.6vw,6.4vh)">19.3→6.7<span class="stat-unit">%</span></div>
+          <div class="stat-note">full 加入「可能已過」之後；其中 11.5% 改答「不確定」，不是答對</div>
+        </div>
+        <div class="stat-card" data-anim>
+          <div class="stat-label">發現</div>
+          <div class="stat-note" style="opacity:.9; font-size:max(min(18px,2.5vh),min(1.2vw,2.13vh))">車大多準時，<strong>只看表定就很強</strong>；<br>今天遲到修正沒有更準，提前越久越差。<br>GarbageGo 的價值在<strong>發現車走了，改推還來得及的點</strong>。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>docs/research/eta-evaluation.md §3、§5、§10.4 · 答案是偵測到的到點</div>
+    <div>ETA Results</div>
+  </div>
+</section>
+
+<!-- 16 · catch rate -->
+<section class="slide light" data-slide-id="catch-rate" data-animate="directional">
+  <div class="chrome">
+    <div>評估 · Recommendation</div>
+    <div>17 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker" data-anim>5,000 題 · 測試段 · 趕上率與 95% 區間</div>
+    <h2 class="h-xl" style="margin-bottom:3.6vh" data-anim>走到時，車還在嗎？</h2>
+    <div class="grid-2-7-5" style="gap:3vh 4vw; align-items:start">
+      <div data-anim="left">
+        <div class="dotplot" role="img" aria-label="四種方法的趕上率：直線最近 93.6%，表定 99.8%，歷史 99.8%，完整 99.9%">
+          <div class="dp-name dp-row-muted">直線最近<small>Baseline · 回答率 99.8%</small></div>
+          <div class="dp-track dp-row-muted"><span class="dp-ci" style="left:28%; width:16%"></span><span class="dp-dot" style="left:36%"></span></div>
+          <div class="dp-val dp-row-muted">93.6%</div>
+
+          <div class="dp-name">GarbageGo · 表定<small>回答率 96.8%</small></div>
+          <div class="dp-track"><span class="dp-ci" style="left:97%; width:2%"></span><span class="dp-dot" style="left:98%"></span></div>
+          <div class="dp-val">99.8%</div>
+
+          <div class="dp-name">GarbageGo · 歷史<small>回答率 97.4%</small></div>
+          <div class="dp-track"><span class="dp-ci" style="left:97%; width:2%"></span><span class="dp-dot" style="left:98%"></span></div>
+          <div class="dp-val">99.8%</div>
+
+          <div class="dp-name"><strong>GarbageGo · 完整</strong><small>回答率 97.0%</small></div>
+          <div class="dp-track"><span class="dp-ci" style="left:98%; width:1%"></span><span class="dp-dot" style="left:99%"></span></div>
+          <div class="dp-val">99.9%</div>
+
+          <div></div>
+          <div class="dp-axis"><span style="left:0">90%</span><span style="left:20%">92</span><span style="left:40%">94</span><span style="left:60%">96</span><span style="left:80%">98</span><span style="left:100%">100%</span></div>
+          <div></div>
+        </div>
+        <div class="tbl-cap" style="margin-top:2vh">軸從 90% 開始 · 線段＝95% 區間（以天為單位重抽 1,000 次）· 三種 GarbageGo 區間重疊，看不出差別</div>
+      </div>
+      <div style="display:grid; gap:2.4vh">
+        <div class="stat-card" data-anim>
+          <div class="stat-label">完整 − 直線最近</div>
+          <div class="stat-nb" style="font-size:min(3.6vw,6.4vh)">+6.3 <span class="stat-unit">個百分點</span></div>
+          <div class="stat-note">95% 區間 5.5～7.1，沒有跨過 0；每 100 次少約 6 次白跑</div>
+        </div>
+        <div class="stat-card" data-anim>
+          <div class="stat-label">代價</div>
+          <div class="stat-nb" style="font-size:min(3.6vw,6.4vh)">3 <span class="stat-unit">%</span></div>
+          <div class="stat-note">題目不給推薦（回答率 97.0%，直線最近 99.8%）</div>
+        </div>
+        <div class="stat-card" data-anim>
+          <div class="stat-label">換全部題目當分母</div>
+          <div class="stat-nb" style="font-size:min(3.6vw,6.4vh)">75.3 <span class="stat-unit">%</span></div>
+          <div class="stat-note">5,000 題裡確定趕上的；理想上限 92.6%（500 m 內至少 1 點趕得上）</div>
+        </div>
+      </div>
+    </div>
+    <p data-anim style="margin-top:2.6vh; font-family:var(--sans-zh); font-size:max(13px,1vw); line-height:1.6; opacity:.7; max-width:80vw">
+      趕上率的分母只算「主推薦當天有偵測到到點」的題目。
+    </p>
+  </div>
+  <div class="foot">
+    <div>docs/research/recommendation-evaluation.md</div>
+    <div>Catch Rate</div>
+  </div>
+</section>
+
+<!-- 17 · findings -->
+<section class="slide hero dark" data-slide-id="findings">
+  <div class="chrome">
+    <div>評估 · Findings</div>
+    <div>18 / 21</div>
+  </div>
+  <div class="frame" style="display:grid; gap:6vh; align-content:center; min-height:80vh">
+    <div class="kicker" data-anim>評估的限制</div>
+    <h1 class="h-hero" style="font-size:min(7vw,12.4vh); line-height:1.15" data-anim>99.9% 要怎麼看</h1>
+    <div class="grid-3" style="max-width:80vw">
+      <div class="stat-card" data-anim>
+        <div class="stat-label">① 常推薦較晚的點</div>
+        <div class="stat-nb">55 <span class="stat-unit">分</span></div>
+        <div class="stat-note">現在出門、到了還要等的中位數<br>P90 超過 4 小時；直線最近 49 分<br>原因：排序只看步行</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">② 有些對不到答案</div>
+        <div class="stat-nb">22 <span class="stat-unit">%</span></div>
+        <div class="stat-note">主推薦當天沒偵測到車經過，不算進趕上率</div>
+      </div>
+      <div class="stat-card" data-anim>
+        <div class="stat-label">③ 題目是模擬的</div>
+        <div class="stat-nb">5,000 <span class="stat-unit">題</span></div>
+        <div class="stat-note">假使用者都在收運點 100～400 m 內<br>表定前 0～60 分發問<br>不代表真實使用</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>full 方法 · 等待中位數 54.6 分 · P90 266.8 分 · nearest 49.4 分 · 對不到答案 1,079 / 4,850</div>
+    <div>Limitations</div>
+  </div>
+</section>
+
+<!-- 18 · demo -->
+<section class="slide light" data-slide-id="demo">
+  <div class="chrome">
+    <div>展示 · App</div>
+    <div>19 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:3vh">
+    <div class="kicker" data-anim>網頁 App 實際畫面 · 2026-12-19 14:39–14:41 · 即時資料</div>
+    <h2 class="h-xl" style="font-size:min(4.6vw,8.2vh)" data-anim>App 長這樣</h2>
+    <div class="grid-3" style="margin-top:3vh">
+      <figure class="frame-img fit-contain" style="height:58vh" data-anim>
+        <img src="images/19-app-recommend.png" alt="推薦頁：建議前往中美街 316 號，步行 1 分鐘，車輛預估 15:06–15:12 抵達">
+        <figcaption class="img-cap">推薦 · 去哪一站、走幾分、車幾點到</figcaption>
+      </figure>
+      <figure class="frame-img fit-contain" style="height:58vh" data-anim>
+        <img src="images/19-app-chat.png" alt="問清運頁：Claude 依工具結果回答現在去哪一站來得及">
+        <figcaption class="img-cap">問清運 · Claude 回答，數字來自工具</figcaption>
+      </figure>
+      <figure class="frame-img fit-contain" style="height:58vh" data-anim>
+        <img src="images/19-app-stop.png" alt="收運點詳情：沒有新 GPS 時改用歷史推估並提醒">
+        <figcaption class="img-cap">沒有新 GPS · 改用歷史推估並提醒</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="foot">
+    <div>網頁版 · 本機後端＋開放資料即時 GPS · 位置為示範選點（西區、北區）</div>
+    <div>Live Demo</div>
+  </div>
+</section>
+
+<!-- 19 · conclusion -->
+<section class="slide dark" data-slide-id="conclusion" data-animate="directional">
+  <div class="chrome">
+    <div>結論 · Conclusion</div>
+    <div>20 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker" data-anim>做到了什麼，下一步是什麼</div>
+    <h2 class="h-xl" style="margin-bottom:4vh" data-anim>結論與未來工作</h2>
+    <div class="grid-2-6-6" style="gap:5vw 4vh">
+      <div data-anim="left" style="padding:2.4vh 2vw; border-left:3px solid var(--accent)">
+        <div class="kicker" style="opacity:.9">Done · 已完成</div>
+        <ul style="margin-top:2.4vh; padding-left:1.2em; display:flex; flex-direction:column; gap:1.4vh; font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.55">
+          <li>開放資料管線 + 從 GPS 偵測到點</li>
+          <li>三層 ETA，回傳範圍與 7 種狀態</li>
+          <li>時間可行性推薦，趕上率比直線最近高 6.3 個百分點</li>
+          <li>LLM Agent 只用工具結果回答</li>
+          <li>Android 與網頁 App 接上後端；網頁可接著追問</li>
+        </ul>
+      </div>
+      <div data-anim="right" style="padding:2.4vh 2vw; border-left:3px solid currentColor; opacity:.75">
+        <div class="kicker" style="opacity:.9">Next · 未來工作</div>
+        <ul style="margin-top:2.4vh; padding-left:1.2em; display:flex; flex-direction:column; gap:1.4vh; font-family:var(--sans-zh); font-size:max(14px,1.1vw); line-height:1.55">
+          <li>用機器學習預測 ETA（如 XGBoost；目前是統計規則）</li>
+          <li>回饋迴圈：存下預測與實際到點，偵測資料變化後重新訓練</li>
+          <li>排序加入「要等多久」</li>
+          <li>雲端放進收運點資料、App 實機測試</li>
+          <li>真實步行路線、LLM 與真人使用者評估</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div>Page 20 · Conclusion</div>
+    <div>Future Work</div>
+  </div>
+</section>
+
+<!-- 20 · references -->
+<section class="slide light" data-slide-id="references">
+  <div class="chrome">
+    <div>參考文獻 · References</div>
+    <div>21 / 21</div>
+  </div>
+  <div class="frame" style="padding-top:4vh">
+    <div class="kicker" data-anim>編號沿用提案 References</div>
+    <h2 class="h-xl" style="font-size:min(4.6vw,8.2vh); margin-bottom:3vh" data-anim>參考文獻</h2>
+    <ol data-anim style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:1.2vh; font-family:var(--sans-zh); font-size:max(13px,.95vw); line-height:1.5; opacity:.85">
+      <li>[2] 臺中市環保局，臺中市垃圾清運及資源回收車動態資訊，data.gov.tw/dataset/83558</li>
+      <li>[3] 臺中市環保局，臺中市定時定點垃圾收運地點，data.gov.tw/dataset/84004</li>
+      <li>[14] Chen, Hwang &amp; Kung, "Travel Time Prediction System Based on Data Clustering for Waste Collection Vehicles," IEICE Trans. Inf. Syst., E102.D(7), 2019.</li>
+      <li>[16] Rawat et al., "Real-time bus arrival prediction and bus bunching prevention using a multi-agent LSTM approach," Frontiers in Built Environment, vol. 12, 2026.</li>
+      <li>[17] Fink et al., "A travel time matrix data set for the Helsinki region 2023…," Scientific Data, 11, 858, 2024.</li>
+      <li>[18] Al Shammas et al., "Development of a GIS-based walking route planner with integrated comfort walkability parameters," CEUS, 103, 101981, 2023.</li>
+      <li>[21] Yuan, Han, Brinton &amp; Brunswicker, "LLMAP: LLM-Assisted Multi-Objective Route Planning with User Preferences," Findings of EMNLP 2025.</li>
+      <li>[22] 臺中市環保局，臺中垃圾清運大車隊即時查詢系統網站及 APP，廉能透明獎申請文件，2021。</li>
+      <li>[25] Maciel et al., "The Impact of IoT-Enabled Routing Optimization on Waste Collection Distance," Logistics, 9(4), 161, 2025.</li>
+      <li>[27] Duran Guerrero et al., "Improvement of Garbage Collection Management using the Internet of Things," LACCEI 2026.</li>
+      <li>[28] Tejedo-Romero et al., "The usability of Brazilian government open data portals: ensuring data quality," Humanit. Soc. Sci. Commun., 12, 297, 2025.</li>
+    </ol>
+  </div>
+  <div class="foot">
+    <div>完整清單見 docs/proposal/06-references.md</div>
+    <div>Thank you</div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav"></div>
+
+<!-- 演講備註：每頁一條，id 必須與 section[data-slide-id] 一致。見 references/presenter-mode.md -->
+<script>
+const SPEAKER_NOTES = [
+  { id: 'cover', title: 'GarbageGo', section: '問題', minutes: 0.2,
+    purpose: '開場，說出專題名稱與一句話目標。',
+    talk: ['我們是 GarbageGo 小組。', '這個系統只回答一個問題：現在出門，去哪個收運點才趕得上垃圾車。'],
+    transition: '先看這個問題為什麼難。' },
+  { id: 'motivation', title: '現在出發，來得及嗎？', section: '問題', minutes: 0.5,
+    purpose: '讓觀眾感受到倒垃圾是一個有時間壓力的決定。',
+    talk: ['現在的查詢服務把找點、看時間、算步行拆在不同畫面。', '垃圾車停留時間很短，平日近八成的收運點，表定只有 5 分鐘以內。', '判斷錯了就要等下一班，或提著垃圾換地方。'],
+    transition: '那現有的官方 App 用起來怎麼樣？' },
+  { id: 'existing-apps', title: '時間不準，是最大的抱怨', section: '問題', minutes: 0.4,
+    purpose: '用評論數字證明「時間不準」是真實痛點。',
+    talk: ['App Store 平均約 2.6 星，Google Play 顯示 2.8 星。', '最近 100 則評論有 71 則是 1 星。', '這 71 則裡有 39 則在抱怨時間不準或到站資訊錯誤；這是用關鍵字粗分的。'],
+    transition: '所以我們把問題收斂成一句話。' },
+  { id: 'research-question', title: '研究問題', section: '問題', minutes: 0.3,
+    purpose: '給出研究問題，並和「找最近的點」做出區別。',
+    talk: ['最近的點不一定趕得上，車可能已經過了。', '我們要找的是走得到、而且車還沒走的點。'],
+    transition: '這個問題，既有研究做到哪裡？' },
+  { id: 'gap', title: '研究缺口', section: '問題', minutes: 0.9,
+    purpose: '用一張表說明既有研究各做了什麼、缺了什麼，以及 GarbageGo 補上哪一塊。',
+    talk: ['這張表不用全部看，我分三組講。', '第一組，預測車什麼時候到。臺中大車隊 App、新竹、紐約公車都有做。但大車隊沒公開方法和準確度；新竹要你自己選點；紐約是公車。它們都只回答「車幾點到」。', '第二組，算人走過去要多久。步行研究會用路網算時間，但沒有跟車子的到點時間接起來。', '第三組是其他角度。LLMAP 告訴我們，LLM 只負責聽懂需求，計算交給演算法，我們也照這樣分工。利馬是車快到時推播通知；路線最佳化是幫清潔隊省路，不是幫居民。', '所以，「車幾點到」和「我走過去要多久」，大家各做一半。GarbageGo 把兩半放在一起，回答：現在出發，來不來得及。', '（被問到再說）「沒做到」是指論文或公開文件沒寫到，不代表他們一定沒做；我們跟「直線最近」比，趕上率多 6.3 個百分點。'],
+    transition: '要把這些串起來，我們先定一個設計原則。' },
+  { id: 'agent-principle', title: 'LLM 負責理解，引擎負責計算', section: '方法', minutes: 0.3,
+    purpose: '說明 LLM 在系統裡的角色邊界。',
+    talk: ['LLM 很會理解問題，但不能讓它自己猜 GPS 或到站時間。', '所有數字都由 GIS、ETA、推薦引擎算出來，LLM 只負責解釋。'],
+    transition: '接下來用五層架構，看 LLM 和引擎各放在哪一層。' },
+  { id: 'agent-layers', title: 'Agent 五層架構', section: '方法', minutes: 0.6,
+    purpose: '用五層 Domain AI Agent 架構定位每個模組；完成度用口頭補充。',
+    talk: ['由下往上：L1 抓開放資料進 PostGIS，L2 是 GIS、ETA、推薦這些工具，L4 是 Claude，L5 是 App 和聊天回答。', 'L4 用 Claude API 的 Haiku 模型，一題最多呼叫 3 輪工具。', '重點是：趕不趕得上是 L2 算的，Claude 只決定問哪個工具；使用者的位置和時間由後端直接帶進工具，Claude 碰不到也編不出來。', 'L3 的對話記憶：網頁會帶最近 5 輪，所以可以接著問「那 19:30 呢」；後端不存對話，時間和 ETA 每一輪都重新查工具，不沿用上一輪的數字。', '還沒做完的也直接說：App 有 Android 和網頁兩版，都接上真的後端 API，網頁版也放上雲端了；但雲端還沒有收運點資料，Android 也還沒在實體手機上測過。'],
+    transition: '再看這些模組實際怎麼接在一起。' },
+  { id: 'architecture', title: '系統架構', section: '方法', minutes: 0.7,
+    purpose: '讓觀眾看懂資料從哪裡來、經過哪些模組、怎麼變成建議，以及使用者問問題時怎麼走。',
+    talk: ['資料層：從政府開放資料抓垃圾車 GPS 和定時定點表，worker 每 5 分鐘抓一次，存進 PostGIS。', '從軌跡算出車經過每一點的時間，這就是到點紀錄。', '服務層：GIS 算步行，ETA 估車幾點到，推薦引擎算餘裕，最後由 FastAPI 給 App 和 LLM Agent 使用。', '問答層：使用者問一句話，Claude 挑工具，工具呼叫引擎；結果會先刪掉座標再交給 Claude，Claude 只用這些結果回答。Claude 連不上時只有聊天回 503，其他功能照常。'],
+    transition: '先看我們手上有多少資料。' },
+  { id: 'data-scale', title: '資料規模', section: '方法', minutes: 0.4,
+    purpose: '用數字交代資料量，以及評估怎麼切。',
+    talk: ['兩萬多個收運點，其中 19,479 個有座標。', '十月初到十一月中，一共約 171 萬筆 GPS，從裡面偵測出 34 萬多筆到點紀錄。', '評估依日期切開：前 28 天調參數，後面 8 個完整收運日當測試段，ETA 出了 11 萬多題，推薦出了 5,000 題。'],
+    transition: '這 34 萬筆到點紀錄是怎麼來的？' },
+  { id: 'arrival-detection', title: '從 GPS 推出到點', section: '方法', minutes: 0.6,
+    purpose: '說明沒有人工紀錄時，我們怎麼得到「車幾點到」，以及這份答案可不可信。',
+    talk: ['GPS 大約 5 分鐘一筆，車剛好停在收運點上的那一刻通常沒有紀錄。', '所以把相鄰兩筆連成線段，看收運點有沒有在線段 100 公尺內，再按比例內插時間；只接受表定前 30 分到表定後 45 分內的到點。', '門檻試過 50、100、150 公尺，取中間值；偵測到的車，跟表定開始的中位數只差 0.9 分鐘，車大多準時。', '也要說限制：約 35% 該收的點和日期沒偵測到到點，這些不出題。'],
+    transition: '有了到點紀錄，就能做 ETA。' },
+  { id: 'eta-model', title: 'ETA 怎麼算', section: '方法', minutes: 0.6,
+    purpose: '說明 ETA 是三層統計規則，並且輸出範圍與狀態。',
+    talk: ['第一層只看表定，第二層看同一個星期幾的歷史到點，第三層看同一臺車今天遲到多少。', '每一層都給一個範圍，不只一個時間點。', '狀態裡最重要的是 maybe_passed：系統不確定車有沒有過，就老實說不確定。'],
+    transition: '有了 ETA 範圍，怎麼判斷趕不趕得上？' },
+  { id: 'slack-rule', title: '時間餘裕', section: '方法', minutes: 0.5,
+    purpose: '講清楚推薦的核心規則。',
+    talk: ['餘裕就是車最早可能到的時間，減掉你走到的時刻，再留 3 分鐘緩衝。', '用最早可能到的時間，是故意保守：寧可少推薦，也不要推薦到車已經走了的點。', '在可行的點裡，先挑走路最短的。'],
+    transition: '把這個規則放進完整流程。' },
+  { id: 'flowchart', title: '推薦流程', section: '方法', minutes: 0.6,
+    purpose: '用有分岔的流程圖走一次推薦，說明哪裡會停下來、改成說明原因。',
+    talk: ['先看是不是國定假日；是的話沿街收運停收，直接請使用者查定點班表。', '接著找 500 公尺內今天有收的點、問每個點的 ETA；如果全部都沒資料，就說附近今天沒有收運點。', '然後刪掉已經過了、可能已過、沒資料，以及走 0 秒也來不及的點；只對最近 10 個點算真實步行，路網算不出來才用直線粗估。', '餘裕 ≥ 0 才算趕得上；有的話給 1 個主推薦、最多 2 個備案，沒有就老實說目前沒有確定趕得上的點。'],
+    transition: '同一個流程，用 pseudocode 看一次。' },
+  { id: 'pseudocode', title: 'recommend()', section: '方法', minutes: 0.4,
+    purpose: '給技術觀眾看演算法的精確寫法。',
+    talk: ['重點是 slack 那一行，和 feasible 的條件。', '排序依序看步行時間、資料新鮮度，最後用 stop id 讓結果穩定。'],
+    transition: '方法講完了，接下來是評估。' },
+  { id: 'eval-question', title: '怎麼證明它真的有用', section: '評估', minutes: 0.3,
+    purpose: '交代評估設計：依日期切開發段與測試段。',
+    talk: ['開發段用來挑參數和抓錯。', '測試段完全沒看過，而且只跑一次、不調參，避免資料洩漏。'],
+    transition: '先看 ETA 本身準不準。' },
+  { id: 'eta-results', title: 'ETA 準不準', section: '評估', minutes: 0.7,
+    purpose: '用三種方法的對照報告 ETA 在測試段的表現，包含代價。',
+    talk: ['三種方法的平均誤差都在 5 分鐘左右；歷史平均最準，但只多準 0.1 到 0.15 分鐘。', 'RMSE 對大誤差罰得比較重，三種方法在 7.5 到 10 分鐘之間，排名和 MAE 一樣：完整方法提前越久越差。', '加了今天遲到修正的完整方法沒有更準，提前 30、60 分鐘問反而變差，範圍命中率也比較低。', '原因是車大多準時，只看表定就很強。', '真正的差別在「車走了沒」：誤判已經過了，從 19.3% 降到 6.7%；但其中 11.5% 是改答「可能已過」，是不確定，不是答對。', '判斷出車走了，推薦就跳過這個點，改推還來得及的；下一頁就是這樣做的趕上率。'],
+    transition: 'ETA 準不準只是手段，真正要看的是推薦能不能讓人趕上車。' },
+  { id: 'catch-rate', title: '趕上率', section: '評估', minutes: 0.6,
+    purpose: '用趕上率和信賴區間證明時間可行性推薦比直線最近好，並說出代價。',
+    talk: ['我們出了 5,000 題假使用者問題，比四種方法。', '直線最近的趕上率 93.6%；GarbageGo 三種版本都在 99.8% 以上，彼此看不出差別。', '完整版比直線最近多 6.3 個百分點，信賴區間 5.5 到 7.1，沒有跨過 0。', '代價是 3% 的題目不給推薦；如果用全部 5,000 題當分母，確定趕上的是 75.3%，理想上限是 92.6%。'],
+    transition: '趕得上是好事，但我們也發現了問題。' },
+  { id: 'findings', title: '99.9% 要怎麼看', section: '評估', minutes: 0.5,
+    purpose: '主動說出評估的限制，避免觀眾把 99.9% 當成真實使用體驗。',
+    talk: ['前一頁說 99.9% 趕得上，這個數字要搭配三個限制一起看。', '第一，我們常推薦比較晚才收的點。如果現在立刻出門，到了之後等待的中位數約 55 分鐘，P90 超過 4 小時。原因是排序只看步行；直線最近也差不多，中位數 49 分鐘。', '第二，約 22% 的主推薦，當天 GPS 沒偵測到車經過，對不到答案，所以沒算進 99.9%。', '第三，5,000 題是模擬的：假使用者都在收運點 100 到 400 公尺內、表定前 0 到 60 分鐘發問，不代表真實使用者。', '所以下一步，排序要把等待時間也算進去。'],
+    transition: '接下來看 App 的樣子。' },
+  { id: 'demo', title: 'App 實際畫面', section: '展示與結論', minutes: 0.6,
+    purpose: '展示使用者實際會看到的介面。',
+    talk: ['這是網頁版 App 的實際畫面，12 月 19 日下午用本機後端和即時 GPS 截的；位置是我們挑的示範點。', '推薦頁直接告訴你去哪一站、走幾分鐘、車大約幾點到，也算好現在出發還有多少餘裕。', '問答頁是 Claude 的回答，但裡面的時間都是工具算出來的。', '沒有新 GPS 時，會改用歷史推估並明確提醒。'],
+    transition: '最後總結。' },
+  { id: 'conclusion', title: '結論與未來工作', section: '展示與結論', minutes: 0.4,
+    purpose: '收束：做到了什麼、下一步做什麼。',
+    talk: ['我們完成了資料管線、三層 ETA 和時間可行性推薦，趕上率有實際評估；LLM Agent 只用工具結果回答；Android 和網頁 App 也接上後端了。', '下一步是用機器學習改進 ETA、把等待時間加入排序；App 方面，要在雲端放進收運點資料，並用實體手機測試。','更長期是回饋迴圈：把每次預測和實際到點存下來，資料變了就重新訓練，通過測試段比較才換新模型。'],
+    transition: '謝謝大家，參考文獻在最後一頁。' },
+  { id: 'references', title: '參考文獻', section: '展示與結論', minutes: 0.1,
+    purpose: '列出引用來源。',
+    talk: ['謝謝聆聽，歡迎提問。'],
+    transition: '結束。' }
+];
+window.__SPEAKER_NOTES__ = SPEAKER_NOTES;
+</script>
+
+<script>
+/* GZ:EFFECTS:START · guizang-design 特效執行時，不要手改；執行 scripts/sync-skill.mjs 更新 */
+/* 歸藏設計系統 · 特效執行時（無依賴，可直接內聯進單檔案 HTML）
+ *
+ * 用法：<canvas class="gz-effect" data-gz-effect="vortex" data-strength=".3" data-frozen="12.5"></canvas>
+ * 頁面載入後自動掛載；也可以 GZEffects.mount(canvas, { effect, strength, frozen, colors })。
+ *
+ * 特效：
+ *   dispersion  全息色散（PPT 雜誌風深色頁）
+ *   vortex      銀色渦流（PPT 雜誌風淺色頁）
+ *   grid        漂移網格 + 點陣（PPT 瑞士風）
+ *   inkflow     墨流等高線（圖文卡片雜誌風，帶透明度，疊在紙色上）
+ *   ascii       ASCII 呼吸場（瑞士風封面 / 封底的強調色塊）
+ *
+ * 統一行為：
+ *   - 一個 requestAnimationFrame 迴圈驅動全部特效，不在視口裡的不畫
+ *   - 動效開關：localStorage gz-motion、系統「減少動態效果」、<html data-motion="off">；
+ *     關閉時停在一幀靜態畫面，不留空白。相容舊事件 ppt-low-power-change / swiss-low-power-change
+ *   - data-frozen 把時間定格：卡片出 PNG 時每次渲染結果一致。GZEffects.ready 在首幀畫完後 resolve
+ *   - 顏色從 canvas 所在位置的 token 讀（--ink-rgb / --paper-rgb / --accent-rgb / --accent-on-rgb），
+ *     放進反色塊或切換 data-theme 時自動跟隨
+ *
+ * 效能（弱機器也要流暢）：
+ *   - 渲染解析度按特效分檔（data-scale 可覆蓋）：背景壓在遮罩和模糊下，色散 / 渦流用 0.5 倍 CSS 畫素，
+ *     Retina 屏上畫素量只有全解析度的 1/16；網格有細線用 1 倍；定格出圖時用全解析度
+ *   - WebGL 特效限 30fps（data-fps 可覆蓋），ASCII 24fps；不在視口、透明度為 0 的畫布不畫
+ *   - 申請低功耗 GPU；持續掉到 25fps 以下時自動降解析度，降到底仍卡就切成靜態畫面
+ */
+(function () {
+  'use strict'
+  if (window.GZEffects) return
+
+  var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
+  var HEAD = 'precision highp float;uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 INK;uniform vec3 PAPER;uniform vec3 ACC;uniform float S;uniform float DARK;'
+  var NOISE =
+    'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
+    'float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);' +
+    'return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);}'
+
+  // 各特效的預設渲染倍率（相對 CSS 畫素）：柔和的背景低解析度看不出差別，細線和文字需要更高
+  var SCALE = { dispersion: 0.5, vortex: 0.5, inkflow: 0.75, grid: 1, ascii: 1 }
+  var FPS = { dispersion: 30, vortex: 30, inkflow: 30, grid: 30 }
+
+  var SHADERS = {
+    // 原 PPT template.html FS_DARK，顏色是設計時定死的鈦金暗色（themes.md 註明不跟主題）
+    dispersion: HEAD +
+      'vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}' +
+      'void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*2.-1.;p.x*=R.x/R.y;vec2 m=M*2.-1.;m.x*=R.x/R.y;' +
+      'float md=length(p-m);p+=sin(md*15.-T*4.)*exp(-md*3.)*.08;vec2 p0=p;' +
+      'for(float i=1.;i<4.;i++){p.x+=.1/i*sin(i*3.*p.y+T*.4)+.05;p.y+=.1/i*cos(i*2.*p.x+T*.3)-.05;}' +
+      'float r=length(p);float ang=atan(p.y,p.x);' +
+      'vec3 col=pal(r*1.5+p0.x*.5+T*.1,vec3(.12,.12,.13),vec3(.03,.04,.05),vec3(1.),vec3(.1,.2,.4));' +
+      'float disp=sin(r*25.-T*1.5+ang*2.)*.5+.5;col+=vec3(disp*.015,disp*.01,disp*.02);' +
+      'col+=pow(sin(p.x*4.+p.y*3.+T)*.5+.5,8.)*.08;col=mix(vec3(.05,.05,.06),col,.85);gl_FragColor=vec4(col,1.);}',
+
+    // 原 FS_LIGHT。colors:"theme" 時用主題紙色替換銀白，深淺關係不變
+    vortex: HEAD + NOISE +
+      'float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.02;a*=.5;}return v;}' +
+      'uniform float THEME;' +
+      'void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv;p.x*=R.x/R.y;vec2 m=M;m.x*=R.x/R.y;vec2 md=p-m;float dl=length(md);' +
+      'p+=normalize(md+vec2(.0001))*exp(-dl*5.)*.03;' +
+      'vec2 q=vec2(fbm(p*1.8+T*.07),fbm(p*1.8+vec2(5.2,1.3)+T*.06));' +
+      'vec2 r=vec2(fbm(p*2.+q*1.3+vec2(1.7,9.2)+T*.05),fbm(p*2.+q*1.3+vec2(8.3,2.8)+T*.04));' +
+      'float f=fbm(p*2.2+r*1.5);' +
+      'vec3 hi=mix(vec3(.955,.945,.925),PAPER,THEME);vec3 lo=mix(vec3(.86,.85,.84),mix(PAPER,INK,.1),THEME);' +
+      'vec3 col=mix(lo,hi,f);float ph=r.x*2.2+T*.35;' +
+      'col+=vec3(.78,.62,.92)*sin(ph)*.055;col+=vec3(.55,.72,.95)*sin(ph*.8+2.)*.05;col+=smoothstep(.48,.92,f)*.06;' +
+      'gl_FragColor=vec4(col,1.);}',
+
+    // 原 PPT template-swiss.html 網格背景
+    grid: HEAD +
+      'float gl(vec2 uv,float s,float t){vec2 g=abs(fract(uv/s)-.5);float d=min(g.x,g.y);return 1.-smoothstep(t-.005,t+.005,d);}' +
+      'void main(){vec2 uv=gl_FragCoord.xy/R;float a=R.x/R.y;vec2 p=uv;p.x*=a;vec2 gp=p+vec2(T*.008,T*.005);' +
+      'float g=gl(gp,.12,.012)+gl(gp,.024,.04)*.2;vec2 m=M;m.x*=a;float mi=exp(-length(p-m)*4.)*.5;' +
+      'vec2 dg=fract(gp*50.)-.5;float dm=1.-smoothstep(.05,.14,length(dg));' +
+      'dm*=smoothstep(-.3,.6,sin(gp.x*1.4+T*.15)*cos(gp.y*1.6-T*.12))*.6;' +
+      'vec3 line=mix(vec3(.08),vec3(.92),DARK);vec3 bg=PAPER;' +
+      'vec3 col=mix(bg,line,g*(.45+mi)*.55);col=mix(col,line,dm*.35);col=mix(col,ACC,mi*.18);gl_FragColor=vec4(col,1.);}',
+
+    // 原卡片 magazine-bg-webgl.js：輸出帶透明度，疊在紙色上
+    inkflow: HEAD + NOISE +
+      'float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*1.18;a*=.52;}return v;}' +
+      'void main(){vec2 p=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);float t=T*.045;' +
+      'float n=fbm(p*2.2+vec2(t,-t*.7));float n2=fbm(p*5.4-vec2(t*1.7,t));' +
+      'float contour=smoothstep(.015,0.,abs(fract((n+n2*.35)*7.)-.5));float wash=smoothstep(.22,.88,n);' +
+      'float vig=1.-smoothstep(.28,.92,length(p));vec3 col=mix(PAPER,INK,wash*.42+contour*.18);' +
+      'col=mix(col,ACC,(.18+.25*n2)*contour);float al=S*(.18+wash*.42+contour*.3)*(.55+.45*vig);' +
+      'gl_FragColor=vec4(col*al,al);}',
+  }
+
+  // ---------- 動效開關 ----------
+  var KEY = 'gz-motion'
+  function storedMotion() { try { return localStorage.getItem(KEY) } catch (e) { return null } }
+  function computeMotion() {
+    if (document.documentElement.getAttribute('data-motion') === 'off') return false
+    var s = storedMotion()
+    if (s === 'off') return false
+    if (s === 'on') return true
+    return !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }
+  var motion = computeMotion()
+
+  // ---------- 顏色 ----------
+  function rgbVar(cs, name, fb) {
+    var v = cs.getPropertyValue(name).trim()
+    if (!v) return fb
+    var n = v.split(',').map(Number)
+    return n.length === 3 && n.every(isFinite) ? n.map(function (x) { return x / 255 }) : fb
+  }
+  function readColors(el) {
+    var cs = getComputedStyle(el)
+    var paper = rgbVar(cs, '--paper-rgb', [0.97, 0.97, 0.96])
+    return {
+      ink: rgbVar(cs, '--ink-rgb', [0.04, 0.04, 0.04]),
+      paper: paper,
+      accent: rgbVar(cs, '--accent-rgb', [0, 0.18, 0.65]),
+      accentOn: rgbVar(cs, '--accent-on-rgb', [1, 1, 1]),
+      dark: 0.2126 * paper[0] + 0.7152 * paper[1] + 0.0722 * paper[2] < 0.5 ? 1 : 0,
+      mono: (cs.getPropertyValue('--font-mono') || 'ui-monospace,monospace').trim(),
+    }
+  }
+
+  var mouse = [0.5, 0.5]
+  addEventListener('mousemove', function (e) { mouse = [e.clientX / innerWidth, 1 - e.clientY / innerHeight] }, { passive: true })
+
+  // ---------- WebGL 特效 ----------
+  function glEffect(canvas, o) {
+    var gl = canvas.getContext('webgl', { alpha: o.effect === 'inkflow', premultipliedAlpha: true, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: o.frozen != null })
+    if (!gl) return null
+    function sh(t, s) {
+      var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x)
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error('gz-effects ' + o.effect + ': ' + gl.getShaderInfoLog(x))
+      return x
+    }
+    var prog = gl.createProgram()
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS))
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, SHADERS[o.effect]))
+    gl.linkProgram(prog); gl.useProgram(prog)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
+    var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    var U = {}
+    ;['R', 'T', 'M', 'INK', 'PAPER', 'ACC', 'S', 'DARK', 'THEME'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n) })
+    return function (t, c) {
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.uniform2f(U.R, canvas.width, canvas.height); gl.uniform1f(U.T, t); gl.uniform2f(U.M, mouse[0], mouse[1])
+      gl.uniform3fv(U.INK, c.ink); gl.uniform3fv(U.PAPER, c.paper); gl.uniform3fv(U.ACC, c.accent)
+      gl.uniform1f(U.S, o.strength); gl.uniform1f(U.DARK, o.dark != null ? +o.dark : c.dark)
+      if (U.THEME) gl.uniform1f(U.THEME, o.colors === 'theme' ? 1 : 0)
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
+    }
+  }
+
+  // ---------- ASCII 呼吸場（Canvas 2D） ----------
+  var PALETTE = '   ...:::---+++***◦◦••▢▣'
+  function asciiEffect(canvas) {
+    var ctx = canvas.getContext('2d')
+    var cell = 16, atlas = null, atlasKey = ''
+    // 字形圖集：每個字元只排一次版，之後每幀按格子 drawImage，比逐格 fillText 快一個數量級
+    function buildAtlas(font, rgb, dpr) {
+      var key = font + rgb + dpr
+      if (key === atlasKey) return
+      atlas = document.createElement('canvas')
+      atlas.width = Math.ceil(PALETTE.length * cell * dpr); atlas.height = Math.ceil(cell * dpr)
+      var a = atlas.getContext('2d')
+      a.setTransform(dpr, 0, 0, dpr, 0, 0)
+      a.font = font; a.textBaseline = 'top'; a.fillStyle = 'rgb(' + rgb + ')'
+      for (var i = 0; i < PALETTE.length; i++) if (PALETTE[i] !== ' ') a.fillText(PALETTE[i], i * cell, 0)
+      atlasKey = key
+    }
+    var draw = function (t, c, w, h, dpr) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      var rgb = c.accentOn.map(function (x) { return Math.round(x * 255) }).join(',')
+      buildAtlas('500 13px ' + c.mono, rgb, dpr)
+      // 字色取 accent-on：IKB / 橙上是白字，黃 / 綠上是墨色字（修復原來只畫白字的問題）
+      var blend = c.accentOn[0] + c.accentOn[1] + c.accentOn[2] > 1.5 ? 'screen' : 'multiply'
+      if (canvas.style.mixBlendMode !== blend) canvas.style.mixBlendMode = blend
+      var cols = Math.ceil(w / cell), rows = Math.ceil(h / cell), tt = t * 0.55, sz = cell * dpr
+      for (var r = 0; r < rows; r++) for (var k = 0; k < cols; k++) {
+        var n = (Math.sin(k * 0.18 + tt) + Math.sin(r * 0.24 - tt * 0.7) + Math.sin((k + r) * 0.12 + tt * 0.45) +
+          Math.sin(Math.hypot(k - cols * 0.5, r - rows * 0.5) * 0.16 - tt * 0.55)) / 4
+        var v = (n + 1) / 2
+        if (v < 0.22) continue
+        var idx = Math.min(PALETTE.length - 1, Math.floor(v * PALETTE.length))
+        if (PALETTE[idx] === ' ') continue
+        ctx.globalAlpha = 0.08 + (v - 0.22) * 0.55
+        ctx.drawImage(atlas, idx * sz, 0, sz, sz, k * sz, r * sz, sz, sz)
+      }
+      ctx.globalAlpha = 1
+    }
+    // 呼吸場變化很慢，24 幀和 60 幀肉眼無差別；逐字繪製在 CPU 上開銷大，限幀省電
+    draw.interval = 1000 / 24
+    return draw
+  }
+
+  // WebGL 不可用時：幾層徑向漸變，模擬墨色暈染（不畫橢圓，遵守卡片「不用橢圓」規則）。深色背景特效用墨色打底
+  function fallback2d(canvas, o) {
+    var ctx = canvas.getContext('2d')
+    return function (t, c, w, h, dpr) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.fillStyle = 'rgb(' + (o.effect === 'dispersion' ? c.ink : c.paper).map(function (x) { return Math.round(x * 255) }).join(',') + ')'
+      ctx.fillRect(0, 0, w, h)
+      for (var i = 0; i < 5; i++) {
+        var x = w * (0.14 + ((i * 0.19 + 0.17) % 0.72)), y = h * (0.1 + ((i * 0.29 + 0.23) % 0.78)), r = Math.max(w, h) * (0.22 + i * 0.045)
+        var g = ctx.createRadialGradient(x, y, 0, x, y, r)
+        var col = (i % 2 ? c.accent : c.ink).map(function (v) { return Math.round(v * 255) }).join(',')
+        g.addColorStop(0, 'rgba(' + col + ',' + (i % 2 ? 0.1 : 0.12) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)')
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h)
+      }
+    }
+  }
+
+  // ---------- 掛載與迴圈 ----------
+  // 自動降級的狀態（見 governor）：各級渲染倍率與當前級別
+  var ADAPT = [1, 0.7, 0.5]
+  var perf = { start: 0, frames: 0, level: 0, settleUntil: 0 }
+  var items = []
+  var STATIC_T = 12.5 // 動效關閉時的靜態幀時刻
+  var readyResolve
+  var ready = new Promise(function (r) { readyResolve = r })
+  var pendingFirst = 0
+
+  function size(it) {
+    var rect = it.canvas.getBoundingClientRect()
+    var device = Math.min(window.devicePixelRatio || 1, 2)
+    // 定格出圖用全解析度；即時播放按特效倍率 × 自適應降級係數
+    var dpr = it.o.frozen != null || it.o.scale == null ? device : Math.max(0.2, it.o.scale * it.adapt)
+    var w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height))
+    if (it.w !== w || it.h !== h || it.dpr !== dpr) {
+      it.w = w; it.h = h; it.dpr = dpr
+      it.canvas.width = Math.round(w * dpr); it.canvas.height = Math.round(h * dpr)
+      it.dirty = true
+    }
+  }
+
+  function drawOne(it, now) {
+    size(it)
+    if (!it.colors || it.colorsStale) { it.colors = readColors(it.canvas); it.colorsStale = false }
+    var t = it.o.frozen != null ? it.o.frozen : motion ? (now - it.t0) / 1000 : STATIC_T
+    it.draw(t, it.colors, it.w, it.h, it.dpr)
+    it.dirty = false
+    if (!it.drawn) { it.drawn = true; if (--pendingFirst === 0) readyResolve() }
+  }
+
+  function mount(canvas, opts) {
+    if (typeof canvas === 'string') canvas = document.querySelector(canvas)
+    if (!canvas || canvas.__gz) return canvas && canvas.__gz
+    var d = canvas.dataset
+    var o = Object.assign({
+      effect: d.gzEffect || 'vortex',
+      strength: d.strength != null ? +d.strength : 0.34,
+      frozen: d.frozen != null ? +d.frozen : null,
+      colors: d.colors || 'fixed',
+      dark: d.dark != null ? d.dark === 'true' || d.dark === '1' : null,
+    }, opts || {})
+    var eff = o.effect
+    if (o.scale == null) o.scale = d.scale != null ? +d.scale : SCALE[eff]
+    var fps = d.fps != null ? +d.fps : FPS[eff]
+    var draw = eff === 'ascii' ? asciiEffect(canvas) : SHADERS[eff] ? glEffect(canvas, o) : null
+    if (!draw && eff !== 'ascii') draw = fallback2d(canvas, o)
+    var it = { canvas: canvas, o: o, draw: draw, t0: performance.now(), visible: true, last: 0, adapt: 1,
+      interval: (draw && draw.interval) || (fps ? 1000 / fps : 0) }
+    canvas.__gz = it
+    items.push(it)
+    pendingFirst++
+    if ('IntersectionObserver' in window) {
+      // 只貼著視口邊緣（面積為 0）不算可見：幻燈片左右相鄰頁正好貼邊，isIntersecting 會誤報為 true
+      new IntersectionObserver(function (es) { es.forEach(function (e) { it.visible = e.isIntersecting && e.intersectionRatio > 0 }) }, { threshold: [0, 0.01] }).observe(canvas)
+    }
+    // 剛掛載時字型載入、著色器編譯都會卡一下，先觀察 1.5 秒再開始判斷是否降級
+    perf.settleUntil = Math.max(perf.settleUntil, performance.now() + 1500)
+    drawOne(it, performance.now())
+    schedule()
+    return it
+  }
+
+  // 透明度為 0 的畫布（雜誌風深淺兩張背景交叉淡入時，看不見的那張）不畫
+  function shown(c) {
+    if (c.checkVisibility) return c.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    return getComputedStyle(c).opacity !== '0'
+  }
+
+  // 自動降級：每 2 秒看一次頁面幀率，持續低於 25 就降渲染倍率；降到底仍卡，切成靜態畫面
+  function governor(now, animating) {
+    if (!animating || document.hidden) { perf.start = 0; return }
+    if (now < perf.settleUntil) return
+    if (!perf.start) { perf.start = now; perf.frames = 0; return }
+    perf.frames++
+    var span = now - perf.start
+    if (span < 2000) return
+    var fps = (perf.frames * 1000) / span
+    perf.start = 0
+    if (fps >= 25) return
+    perf.level++
+    if (perf.level < ADAPT.length) {
+      items.forEach(function (it) { it.adapt = ADAPT[perf.level]; it.dirty = true })
+      perf.settleUntil = now + 1000
+    } else {
+      if (window.console) console.info('[gz-effects] 幀率持續偏低（' + fps.toFixed(0) + 'fps），背景已切換為靜態畫面')
+      setMotion(false, false)
+    }
+  }
+
+  var raf = 0
+  function schedule() { if (!raf) raf = requestAnimationFrame(loop) }
+  function loop(now) {
+    raf = 0
+    var again = false
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]
+      var live = motion && it.o.frozen == null
+      var due = now - it.last >= it.interval
+      if ((live && it.visible && due && shown(it.canvas)) || it.dirty || it.colorsStale) { drawOne(it, now); it.last = now }
+      if (live) again = true
+    }
+    governor(now, again)
+    if (again) schedule()
+  }
+
+  function setMotion(on, persist) {
+    motion = !!on
+    if (persist !== false) try { localStorage.setItem(KEY, on ? 'on' : 'off') } catch (e) {}
+    items.forEach(function (it) { it.dirty = true; if (on) it.t0 = performance.now() - STATIC_T * 1000 })
+    schedule()
+    dispatchEvent(new CustomEvent('gz-motion-change', { detail: { on: motion } }))
+  }
+
+  // 舊模板的低功耗事件：遷移期間繼續認
+  ;['ppt-low-power-change', 'swiss-low-power-change'].forEach(function (n) {
+    addEventListener(n, function (e) { if (e.detail && 'on' in e.detail) setMotion(!e.detail.on, false) })
+  })
+  if (window.matchMedia) {
+    var mq = matchMedia('(prefers-reduced-motion: reduce)')
+    mq.addEventListener && mq.addEventListener('change', function () { if (!storedMotion()) setMotion(computeMotion(), false) })
+  }
+  // 主題、反色塊切換：標記顏色過期，下一幀重讀
+  new MutationObserver(function () {
+    if (computeMotion() !== motion && document.documentElement.getAttribute('data-motion') === 'off') setMotion(false, false)
+    items.forEach(function (it) { it.colorsStale = true }); schedule()
+  }).observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-theme', 'data-surface', 'data-motion', 'class'] })
+  addEventListener('resize', function () { items.forEach(function (it) { it.dirty = true }); perf.settleUntil = performance.now() + 1000; schedule() }, { passive: true })
+
+  function autoMount() {
+    var list = document.querySelectorAll('canvas[data-gz-effect]')
+    for (var i = 0; i < list.length; i++) mount(list[i])
+    if (!list.length) readyResolve()
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoMount)
+  else autoMount()
+
+  window.GZEffects = {
+    mount: mount, ready: ready, setMotion: setMotion,
+    get motion() { return motion },
+    effects: Object.keys(SHADERS).concat('ascii'),
+  }
+})()
+/* GZ:EFFECTS:END */
+</script>
+<script>
+/* =============== 背景特效（gz-effects） ===============
+   深色頁 #bg-dark 全息色散、淺色頁 #bg-light 銀色渦流，body.light-bg 切換時由 CSS 交叉淡入。
+   低功耗開關沿用 window.__lowPowerMode 與 ppt-low-power-change 事件，執行時會自動跟隨。 */
+GZEffects.setMotion(!window.__lowPowerMode, false);
+
+// =============== 導航（翻頁 / 圓點 / 鍵盤 / 滾輪 / 觸屏） ===============
+const deck=document.getElementById('deck');
+const slides=deck.querySelectorAll('.slide');
+const nav=document.getElementById('nav');
+let idx=0,total=slides.length,lock=false;
+
+// 關鍵：矯正 deck 寬度為 total * 100vw，否則翻頁會錯位
+deck.style.width=(total*100)+'vw';
+
+slides.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='dot';b.dataset.i=i;b.setAttribute('aria-label','Page '+(i+1));
+  b.onclick=()=>go(i);
+  nav.appendChild(b);
+});
+
+function go(n,opts={}){
+  if(lock&&!opts.force)return;
+  idx=Math.max(0,Math.min(total-1,n));
+  window.__currentSlideIndex = idx;
+  deck.style.transform=`translateX(${-idx*100}vw)`;
+  nav.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  /* 深淺頁：讀 section 上的 class（light/dark）；section 的 data-theme 只認 light/dark——
+     <html data-theme> 是配色主題（ink-classic 等），兩者不能混 */
+  const el=slides[idx];
+  const th=(el.dataset.theme==='light'||el.dataset.theme==='dark') ? el.dataset.theme : (el.classList.contains('light')?'light':'dark');
+  document.body.classList.toggle('light-bg',th==='light');
+  /* 動效：翻頁過渡中段觸發當前頁的入場動畫（由 motion-boot 註冊） */
+  if(window.__playSlide) setTimeout(()=>window.__playSlide(idx), 450);
+  window.__pptPresenter?.onSlideChange(idx);
+  if(!opts.force){lock=true;setTimeout(()=>lock=false,700);}
+}
+
+/* =============== ESC 索引檢視 =============== */
+let overviewOn=false;
+const ov=document.createElement('div');
+ov.id='overview';
+ov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(var(--ink-rgb),.92);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:4vh 4vw';
+document.body.appendChild(ov);
+
+function buildOverview(){
+  ov.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:2vh 1.6vw;max-width:90vw;margin:0 auto';
+  slides.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.style.cssText='cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid '+(i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)')+';transition:border-color .2s';
+    card.onmouseenter=()=>card.style.borderColor='rgba(var(--paper-rgb),.6)';
+    card.onmouseleave=()=>card.style.borderColor=i===idx?'rgba(var(--paper-rgb),.8)':'rgba(var(--paper-rgb),.15)';
+    const wrap=document.createElement('div');
+    wrap.style.cssText='width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;pointer-events:none;background:'+(s.classList.contains('light')?'var(--paper)':'var(--ink)');
+    const clone=s.cloneNode(true);
+    clone.style.cssText='width:100vw;height:100vh;transform:scale('+(1/4.5)+');transform-origin:top left;position:absolute;top:0;left:0;pointer-events:none';
+    wrap.appendChild(clone);
+    const label=document.createElement('div');
+    label.style.cssText='padding:6px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper);opacity:.7';
+    label.textContent=window.__pptPresenter?.slideLabel(i) || ((i+1)+' / '+total);
+    card.appendChild(wrap);
+    card.appendChild(label);
+    card.onclick=()=>{toggleOverview();go(i)};
+    grid.appendChild(card);
+  });
+  ov.appendChild(grid);
+}
+
+function toggleOverview(){
+  overviewOn=!overviewOn;
+  if(overviewOn){buildOverview();ov.style.display='block';}
+  else{ov.style.display='none';}
+}
+
+/* =============== 演講者模式 / 觀眾屏同步 =============== */
+window.__pptPresenter=(()=>{
+  const query=new URLSearchParams(location.search);
+  const requestedMode=query.get('mode')||'deck';
+  const originalTitle=document.title;
+  const notes=()=>Array.isArray(window.__SPEAKER_NOTES__)?window.__SPEAKER_NOTES__:[];
+  const slideId=i=>slides[i]?.dataset.slideId||`slide-${String(i+1).padStart(2,'0')}`;
+  const storageKey=name=>`guizang-ppt-${name}:${location.pathname}`;
+  let mode='deck',session=query.get('session')||Math.random().toString(36).slice(2),audienceWindow=null;
+  let channel=null,transportReady=false,popupBlocked=false,audienceOpenedAt=0,lastAckAt=0,lastAckIndex=-1,lastAckSeq=-1,seq=0,lastPingAt=0;
+  let renderedNoteId='',saveTimer=0,noteSize=Number(localStorage.getItem('guizang-ppt-note-size')||17),presenterFrameObserver=null;
+  let elapsed=0,timerRunning=false,timerStartedAt=0,timedSlideIndex=idx,slideTimerStartedAt=0,slideElapsed=Array(total).fill(0);
+  let rehearsalActive=false,presenterOverviewOn=false,lowPowerBeforePresenter=window.__lowPowerMode;
+  let layoutMode=localStorage.getItem(storageKey('layout'))||'balanced';
+  let autoEnabled=localStorage.getItem(storageKey('auto-enabled'))==='1';
+  let autoGlobalSeconds=Math.max(0,Number(localStorage.getItem(storageKey('auto-seconds'))||0));
+  let autoDeadline=0,autoRemainingMs=0;
+  let screenMode='normal',audienceFrozen=false;
+  let annotationTool='none',annotationPointerDown=false,annotationStart=null,draftCircle=null,circles=[],audienceCircles=[];
+  let laserPoint=null,audienceLaser=null,laserHideAt=0,audienceLaserHideAt=0,lastLaserSent=0;
+  const seenNonces=[],seenNonceSet=new Set();
+  const syncKey=()=>`guizang-ppt-sync:${location.pathname}:${session}`;
+  const channelName=()=>`guizang-ppt:${location.pathname}:${session}`;
+
+  function noteAt(i){
+    const id=slideId(i);
+    return notes().find(n=>n.id===id)||{id,title:slides[i]?.dataset.title||`第 ${i+1} 頁`,purpose:'—',talk:[],transition:''};
+  }
+  function slideLabel(i){return `${i+1} / ${total} · ${noteAt(i).title||slideId(i)}`;}
+  function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+  function valueLines(value){
+    if(Array.isArray(value))return value.filter(Boolean).map(x=>`• ${x}`).join('\n');
+    return value?String(value):'';
+  }
+  function generatedNote(n){
+    const parts=[];
+    if(Array.isArray(n.talk)&&n.talk.length)parts.push(`【講述要點】\n${valueLines(n.talk)}`);
+    if(n.transition)parts.push(`【轉場】\n${n.transition}`);
+    const optional=[['舞臺提示',n.cue],['互動',n.interaction],['表達提示',n.delivery],['翻頁時機',n.advance],['備用方案',n.fallback],['讀音提醒',n.pronunciation]];
+    optional.forEach(([label,value])=>{const text=valueLines(value);if(text)parts.push(`【${label}】\n${text}`);});
+    return parts.join('\n\n')||'—';
+  }
+  function noteStorageKey(id){return `guizang-ppt-note:${location.pathname}:${id}`;}
+  function loadNoteValue(id,i,n){
+    const saved=localStorage.getItem(noteStorageKey(id));
+    if(saved!==null)return saved;
+    const prefix=window.__PPT_LEGACY_NOTE_KEY__;
+    if(prefix){
+      const legacy=localStorage.getItem(`${prefix}:${i}`);
+      if(legacy!==null){localStorage.setItem(noteStorageKey(id),legacy);return legacy;}
+    }
+    return generatedNote(n);
+  }
+  function frameUrl(targetMode,i){
+    const url=new URL(location.href);url.hash='';
+    url.searchParams.set('mode',targetMode);url.searchParams.set('session',session);url.searchParams.set('slide',String(i+1));
+    return url.href;
+  }
+  function postPreviewGoto(frame,i){
+    try{frame.contentWindow?.postMessage({__guizangPptSync:1,session,role:'presenter',type:'preview-goto',index:i},'*');}catch(e){}
+  }
+  function updatePreviewFrame(frame,i){
+    frame.dataset.slide=String(i);
+    if(!frame.dataset.previewBound){frame.dataset.previewBound='1';frame.addEventListener('load',()=>postPreviewGoto(frame,Number(frame.dataset.slide)));}
+    if(!frame.getAttribute('src'))frame.src=frameUrl('preview',i);else postPreviewGoto(frame,i);
+  }
+  function plannedMsAt(i){
+    const minutes=Number(noteAt(i).minutes);
+    return Number.isFinite(minutes)&&minutes>0?minutes*60000:null;
+  }
+  function totalPlannedMs(){
+    const values=Array.from({length:total},(_,i)=>plannedMsAt(i));
+    return values.length&&values.every(Number.isFinite)?values.reduce((sum,x)=>sum+x,0):null;
+  }
+  function sectionInfo(i){
+    const name=String(noteAt(i).section||'').trim();
+    if(!name)return null;
+    let first=i,last=i;
+    while(first>0&&String(noteAt(first-1).section||'').trim()===name)first--;
+    while(last<total-1&&String(noteAt(last+1).section||'').trim()===name)last++;
+    const targets=[];for(let x=first;x<=last;x++)targets.push(plannedMsAt(x));
+    const planned=targets.every(Number.isFinite)?targets.reduce((sum,x)=>sum+x,0):null;
+    const used=slideElapsed.slice(first,last+1).reduce((sum,x)=>sum+x,0)+(timerRunning&&timedSlideIndex>=first&&timedSlideIndex<=last?Date.now()-slideTimerStartedAt:0);
+    return{name,position:i-first+1,count:last-first+1,planned,used};
+  }
+  function durationText(ms){
+    const value=Math.max(0,Math.round(Number(ms)||0)),seconds=Math.floor(value/1000);
+    const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
+    return hours?`${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(secs).padStart(2,'0')}`:`${String(minutes).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  }
+  function signedDuration(ms){return `${ms>=0?'+':'−'}${durationText(Math.abs(ms))}`;}
+  function clockTime(timestamp){return new Date(timestamp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+
+  function fitFrame(frame){
+    const viewport=frame?.closest('.ppt-frame-viewport');
+    if(!viewport)return;
+    const availableWidth=viewport.clientWidth,availableHeight=viewport.clientHeight;
+    if(!availableWidth||!availableHeight)return;
+    const width=Math.min(availableWidth,availableHeight*(16/9)),height=width*(9/16);
+    frame.style.width=`${width}px`;frame.style.height=`${height}px`;
+    if(frame.id==='ppt-current-frame')sizeInk(document.getElementById('ppt-presenter-ink'),width,height);
+  }
+  function fitPresenterFrames(){
+    fitFrame(document.getElementById('ppt-current-frame'));
+    fitFrame(document.getElementById('ppt-next-frame'));
+  }
+  function sizeInk(canvas,width,height){
+    if(!canvas||!width||!height)return;
+    canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;
+    const dpr=Math.min(devicePixelRatio||1,2),pixelWidth=Math.round(width*dpr),pixelHeight=Math.round(height*dpr);
+    if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight;}
+  }
+  function drawEllipse(ctx,circle,width,height,alpha=1){
+    const x1=circle.x1*width,y1=circle.y1*height,x2=circle.x2*width,y2=circle.y2*height;
+    ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle='#ff4f59';ctx.lineWidth=Math.max(3,width*.004);ctx.lineCap='round';
+    ctx.beginPath();ctx.ellipse((x1+x2)/2,(y1+y2)/2,Math.abs(x2-x1)/2,Math.abs(y2-y1)/2,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
+  function drawInk(canvas,list,laser,draft){
+    if(!canvas)return;const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
+    sizeInk(canvas,width,height);const dpr=canvas.width/width,ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+    (list||[]).forEach(circle=>drawEllipse(ctx,circle,width,height));
+    if(draft)drawEllipse(ctx,draft,width,height,.72);
+    if(laser){
+      const x=laser.x*width,y=laser.y*height,r=Math.max(6,width*.007);
+      const glow=ctx.createRadialGradient(x,y,0,x,y,r*2.8);glow.addColorStop(0,'rgba(255,255,255,.98)');glow.addColorStop(.2,'rgba(255,64,72,.98)');glow.addColorStop(1,'rgba(255,64,72,0)');
+      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,r*2.8,0,Math.PI*2);ctx.fill();
+    }
+  }
+  function renderInks(){
+    const now=Date.now();if(now>laserHideAt)laserPoint=null;if(now>audienceLaserHideAt)audienceLaser=null;
+    drawInk(document.getElementById('ppt-presenter-ink'),circles,laserPoint,draftCircle);
+    drawInk(document.getElementById('ppt-audience-ink'),audienceCircles,audienceLaser,null);
+  }
+  function setAnnotationTool(tool){
+    annotationTool=annotationTool===tool?'none':tool;annotationPointerDown=false;draftCircle=null;
+    const canvas=document.getElementById('ppt-presenter-ink');canvas?.classList.toggle('is-active',annotationTool!=='none');
+    document.querySelectorAll('[data-ppt-tool]').forEach(button=>button.classList.toggle('is-active',button.dataset.pptTool===annotationTool));
+    renderInks();
+  }
+  function annotationPoint(event){
+    const canvas=event.currentTarget,rect=canvas.getBoundingClientRect();
+    return{x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))};
+  }
+  function onAnnotationPointerDown(event){
+    if(annotationTool!=='circle')return;event.preventDefault();annotationPointerDown=true;annotationStart=annotationPoint(event);draftCircle={x1:annotationStart.x,y1:annotationStart.y,x2:annotationStart.x,y2:annotationStart.y};event.currentTarget.setPointerCapture?.(event.pointerId);renderInks();
+  }
+  function onAnnotationPointerMove(event){
+    if(annotationTool==='laser'){
+      const point=annotationPoint(event);laserPoint=point;laserHideAt=Date.now()+650;
+      if(Date.now()-lastLaserSent>32){lastLaserSent=Date.now();emit({type:'laser',index:idx,point},{persist:false});}renderInks();return;
+    }
+    if(annotationTool==='circle'&&annotationPointerDown&&draftCircle){const point=annotationPoint(event);draftCircle.x2=point.x;draftCircle.y2=point.y;renderInks();}
+  }
+  function onAnnotationPointerUp(event){
+    if(annotationTool!=='circle'||!annotationPointerDown||!draftCircle)return;event.preventDefault();annotationPointerDown=false;
+    const circle={...draftCircle};draftCircle=null;
+    if(Math.abs(circle.x2-circle.x1)>.012&&Math.abs(circle.y2-circle.y1)>.012){circles.push(circle);emit({type:'circle',index:idx,circle});}
+    renderInks();
+  }
+  function onAnnotationPointerLeave(){
+    if(annotationTool==='laser'){laserPoint=null;emit({type:'laser',index:idx,point:null},{persist:false});renderInks();}
+  }
+  function clearAnnotations(broadcast=true){circles=[];draftCircle=null;laserPoint=null;if(broadcast)emit({type:'clear',index:idx});renderInks();}
+
+  function buildPresenterOverview(){
+    const grid=document.getElementById('ppt-presenter-overview-grid');if(!grid)return;grid.innerHTML='';
+    slides.forEach((slide,i)=>{
+      const n=noteAt(i),button=document.createElement('button');button.type='button';button.className=`ppt-overview-page${i===idx?' is-current':''}`;
+      button.innerHTML=`<span class="ppt-overview-page-no">${String(i+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}</span><span class="ppt-overview-page-title">${escapeHTML(n.title||slideId(i))}</span><span class="ppt-overview-page-meta"><span>${escapeHTML(n.section||'未分組')}</span><span>${Math.round(((i+1)/total)*100)}%</span></span>`;
+      button.onclick=()=>{togglePresenterOverview(false);go(i,{force:true});};grid.appendChild(button);
+    });
+    requestAnimationFrame(()=>grid.querySelector('.is-current')?.scrollIntoView({block:'nearest',inline:'nearest'}));
+  }
+  function togglePresenterOverview(force){
+    presenterOverviewOn=typeof force==='boolean'?force:!presenterOverviewOn;
+    if(presenterOverviewOn&&annotationTool!=='none')setAnnotationTool('none');
+    const stack=document.querySelector('.ppt-preview-stack'),overview=document.getElementById('ppt-presenter-overview');
+    stack?.classList.toggle('is-overview',presenterOverviewOn);if(overview)overview.hidden=!presenterOverviewOn;
+    const button=document.getElementById('ppt-grid');if(button){button.classList.toggle('is-active',presenterOverviewOn);button.setAttribute('aria-pressed',String(presenterOverviewOn));}
+    if(presenterOverviewOn)buildPresenterOverview();else requestAnimationFrame(fitPresenterFrames);renderAutoState();
+  }
+
+  function mountShell(){
+    if(document.getElementById('ppt-presenter'))return;
+    document.body.insertAdjacentHTML('beforeend',`<div id="ppt-presenter" data-layout="${layoutMode}" aria-label="演講者檢視">
+      <div class="ppt-presenter-top"><div><div class="ppt-presenter-brand">演講者檢視</div><div class="ppt-presenter-meta"><span id="ppt-plan"></span><span id="ppt-section" hidden></span></div></div><div class="ppt-presenter-meta"><span id="ppt-sync" class="ppt-sync" data-state="disconnected" title="表示觀眾頁面的軟體同步狀態，不代表 HDMI 等物理線纜狀態">觀眾屏 · 未連線</span><button id="ppt-auto-toggle" class="ppt-ui-btn ppt-auto-state" type="button">自動翻頁 · 關閉</button><button id="ppt-preflight" class="ppt-ui-btn" type="button">檢查</button><button id="ppt-settings" class="ppt-ui-btn" type="button">設定</button><button id="ppt-reopen" class="ppt-ui-btn" type="button">重新開啟觀眾屏</button><button id="ppt-exit" class="ppt-ui-btn" type="button">退出</button></div></div>
+      <div class="ppt-presenter-main"><div class="ppt-preview-stack"><div class="ppt-stage-card"><div class="ppt-stage-label"><span>當前頁</span><span class="ppt-annotation-tools"><button id="ppt-grid" class="ppt-ui-btn ppt-grid-btn" type="button" aria-pressed="false" title="宮格選頁（Esc）"><span class="ppt-grid-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>宮格</button><button class="ppt-ui-btn" data-ppt-tool="laser" type="button" title="雷射筆（L）">雷射</button><button class="ppt-ui-btn" data-ppt-tool="circle" type="button" title="圈選（C）">圈選</button><button id="ppt-ink-clear" class="ppt-ui-btn ppt-clear-btn" type="button" title="清除標記（X）">清除</button></span><span id="ppt-current-label"></span></div><div class="ppt-frame-viewport"><iframe id="ppt-current-frame" class="ppt-frame" title="當前頁預覽"></iframe><canvas id="ppt-presenter-ink" class="ppt-annotation-layer" aria-label="演講標註層"></canvas></div></div><div class="ppt-stage-card" id="ppt-next-card"><div class="ppt-stage-label"><span>下一頁</span><span id="ppt-next-label"></span></div><div class="ppt-frame-viewport"><iframe id="ppt-next-frame" class="ppt-frame ppt-next-frame" title="下一頁預覽"></iframe></div></div><div id="ppt-presenter-overview" class="ppt-presenter-overview" hidden><div class="ppt-overview-head"><strong>選擇頁面</strong><button id="ppt-overview-close" class="ppt-ui-btn" type="button">返回預覽</button></div><div id="ppt-presenter-overview-grid" class="ppt-overview-grid"></div></div></div>
+      <div class="ppt-notes-card"><div class="ppt-notes-head"><div class="ppt-notes-label">標題</div><div id="ppt-notes-title" class="ppt-notes-title"></div><div class="ppt-purpose-block"><div class="ppt-notes-label">本頁目的</div><div id="ppt-notes-purpose" class="ppt-purpose-copy"></div></div><div class="ppt-notes-draft-head"><div><div class="ppt-notes-label">草稿（備註）</div><div id="ppt-note-meta" class="ppt-note-meta"></div></div><span class="ppt-notes-tools"><span id="ppt-saved" class="ppt-saved">已儲存</span><button id="ppt-note-smaller" class="ppt-ui-btn" type="button" title="縮小備註字號">A−</button><button id="ppt-note-larger" class="ppt-ui-btn" type="button" title="放大備註字號">A+</button></span></div></div><textarea id="ppt-note-editor" class="ppt-note-editor" spellcheck="false" aria-label="本頁演講備註"></textarea></div></div>
+      <div class="ppt-presenter-bottom"><div class="ppt-time-dashboard"><div class="ppt-time-stat"><span class="ppt-time-label">已進行</span><strong id="ppt-clock" class="ppt-time-value">00:00</strong><span class="ppt-time-hint">總時長</span></div><div class="ppt-time-stat"><span class="ppt-time-label">本頁</span><strong id="ppt-slide-clock" class="ppt-time-value">00:00</strong><span id="ppt-slide-plan" class="ppt-time-hint">計劃 —</span></div><div id="ppt-slide-status-box" class="ppt-time-stat"><span id="ppt-slide-status-label" class="ppt-time-label">計劃</span><strong id="ppt-slide-status" class="ppt-time-value">—</strong><span id="ppt-slide-status-hint" class="ppt-time-hint">未設定</span></div></div><div class="ppt-control-stack"><div class="ppt-controls"><button id="ppt-first" class="ppt-ui-btn" type="button">首頁</button><button id="ppt-prev" class="ppt-ui-btn" type="button">上一頁</button><button id="ppt-next" class="ppt-ui-btn" type="button">下一頁</button><button id="ppt-last" class="ppt-ui-btn" type="button">尾頁</button></div><div class="ppt-session-actions"><button id="ppt-timer-toggle" class="ppt-ui-btn" type="button">開始計時</button><button id="ppt-timer-reset" class="ppt-ui-btn" type="button">重置計時</button><button id="ppt-rehearsal" class="ppt-ui-btn" type="button">排練</button></div></div><div class="ppt-page-state"><strong id="ppt-page-count"></strong><span id="ppt-page-percent"></span></div></div>
+      <div id="ppt-dialog" class="ppt-dialog" hidden><div class="ppt-dialog-panel" role="dialog" aria-modal="true"><div class="ppt-dialog-head"><div id="ppt-dialog-title" class="ppt-dialog-title"></div><button id="ppt-dialog-close" class="ppt-ui-btn" type="button">關閉</button></div><div id="ppt-dialog-body" class="ppt-dialog-body"></div></div></div>
+    </div>`);
+    document.getElementById('ppt-reopen').onclick=reopenAudience;
+    document.getElementById('ppt-exit').onclick=exitPresenter;
+    document.getElementById('ppt-preflight').onclick=openPreflight;
+    document.getElementById('ppt-settings').onclick=openSettings;
+    document.getElementById('ppt-first').onclick=()=>go(0,{force:true});
+    document.getElementById('ppt-prev').onclick=()=>go(idx-1,{force:true});
+    document.getElementById('ppt-grid').onclick=()=>togglePresenterOverview();
+    document.getElementById('ppt-overview-close').onclick=()=>togglePresenterOverview(false);
+    document.getElementById('ppt-next').onclick=()=>go(idx+1,{force:true});
+    document.getElementById('ppt-last').onclick=()=>go(idx===total-1?0:total-1,{force:true});
+    document.getElementById('ppt-timer-toggle').onclick=toggleTimer;
+    document.getElementById('ppt-timer-reset').onclick=resetTimer;
+    document.getElementById('ppt-rehearsal').onclick=toggleRehearsal;
+    document.getElementById('ppt-auto-toggle').onclick=toggleAutoAdvance;
+    document.getElementById('ppt-note-smaller').onclick=()=>setNoteSize(noteSize-1);
+    document.getElementById('ppt-note-larger').onclick=()=>setNoteSize(noteSize+1);
+    document.getElementById('ppt-note-editor').addEventListener('input',saveNote);
+    document.querySelectorAll('[data-ppt-tool]').forEach(button=>button.onclick=()=>setAnnotationTool(button.dataset.pptTool));
+    document.getElementById('ppt-ink-clear').onclick=()=>clearAnnotations(true);
+    const ink=document.getElementById('ppt-presenter-ink');
+    ink.addEventListener('pointerdown',onAnnotationPointerDown);ink.addEventListener('pointermove',onAnnotationPointerMove);ink.addEventListener('pointerup',onAnnotationPointerUp);ink.addEventListener('pointercancel',onAnnotationPointerUp);ink.addEventListener('pointerleave',onAnnotationPointerLeave);
+    document.getElementById('ppt-dialog-close').onclick=closeDialog;
+    document.getElementById('ppt-dialog').onclick=event=>{if(event.target.id==='ppt-dialog')closeDialog();};
+    if('ResizeObserver'in window){presenterFrameObserver=new ResizeObserver(()=>requestAnimationFrame(fitPresenterFrames));presenterFrameObserver.observe(document.querySelector('.ppt-preview-stack'));}
+    else addEventListener('resize',fitPresenterFrames);
+    setNoteSize(noteSize,false);applyLayout(layoutMode,false);requestAnimationFrame(fitPresenterFrames);
+  }
+  function updateShell(){
+    if(mode!=='presenter')return;mountShell();
+    const n=noteAt(idx),next=Math.min(idx+1,total-1),id=slideId(idx),editor=document.getElementById('ppt-note-editor');
+    const currentFrame=document.getElementById('ppt-current-frame'),nextFrame=document.getElementById('ppt-next-frame');
+    if(currentFrame.dataset.slide!==String(idx))updatePreviewFrame(currentFrame,idx);
+    if(nextFrame.dataset.slide!==String(next))updatePreviewFrame(nextFrame,next);
+    document.getElementById('ppt-next-card').classList.toggle('is-end',idx===total-1);
+    document.getElementById('ppt-current-label').textContent=`${idx+1} / ${total}`;
+    document.getElementById('ppt-next-label').textContent=idx===total-1?'已到尾頁':`${next+1} / ${total}`;
+    document.getElementById('ppt-notes-title').textContent=n.title||`第 ${idx+1} 頁`;
+    document.getElementById('ppt-notes-purpose').textContent=n.purpose||'—';
+    const target=plannedMsAt(idx);document.getElementById('ppt-note-meta').textContent=`建議 ${target?(target/60000).toFixed(1):'—'} 分鐘 · ${id}`;
+    document.getElementById('ppt-page-count').textContent=`第 ${idx+1} / ${total} 頁`;
+    document.getElementById('ppt-page-percent').textContent=`${Math.round(((idx+1)/total)*100)}%`;
+    document.getElementById('ppt-first').disabled=idx===0;document.getElementById('ppt-prev').disabled=idx===0;document.getElementById('ppt-next').disabled=idx===total-1;
+    document.getElementById('ppt-last').textContent=idx===total-1?'重新開始':'尾頁';
+    if(renderedNoteId!==id){renderedNoteId=id;editor.value=loadNoteValue(id,idx,n);editor.scrollTop=0;document.getElementById('ppt-saved').textContent='已儲存';}
+    if(presenterOverviewOn)buildPresenterOverview();requestAnimationFrame(fitPresenterFrames);renderTimer();updateSyncStatus();
+  }
+  function saveNote(){
+    const saved=document.getElementById('ppt-saved');saved.textContent='儲存中…';saved.classList.remove('ppt-saved');clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>{localStorage.setItem(noteStorageKey(renderedNoteId),document.getElementById('ppt-note-editor').value);saved.textContent='已儲存';saved.classList.add('ppt-saved');},300);
+  }
+  function setNoteSize(value,persist=true){noteSize=Math.max(14,Math.min(26,value));document.documentElement.style.setProperty('--ppt-note-size',`${noteSize}px`);if(persist)localStorage.setItem('guizang-ppt-note-size',String(noteSize));}
+  function currentElapsed(){return elapsed+(timerRunning?Date.now()-timerStartedAt:0);}
+  function currentSlideElapsed(i=idx){return slideElapsed[i]+(timerRunning&&timedSlideIndex===i?Date.now()-slideTimerStartedAt:0);}
+  function commitRunningTime(now=Date.now()){
+    if(!timerRunning)return;elapsed+=now-timerStartedAt;slideElapsed[timedSlideIndex]+=now-slideTimerStartedAt;timerStartedAt=now;slideTimerStartedAt=now;
+  }
+  function rollSlideTimer(nextIndex){if(timerRunning)commitRunningTime();timedSlideIndex=nextIndex;slideTimerStartedAt=Date.now();}
+  function renderTimer(){
+    const totalUsed=currentElapsed(),pageUsed=currentSlideElapsed(),target=plannedMsAt(idx),clock=document.getElementById('ppt-clock');
+    if(clock)clock.textContent=durationText(totalUsed);
+    const slideClock=document.getElementById('ppt-slide-clock'),slidePlan=document.getElementById('ppt-slide-plan'),statusBox=document.getElementById('ppt-slide-status-box'),statusLabel=document.getElementById('ppt-slide-status-label'),statusValue=document.getElementById('ppt-slide-status'),statusHint=document.getElementById('ppt-slide-status-hint');
+    if(slideClock)slideClock.textContent=durationText(pageUsed);if(slidePlan)slidePlan.textContent=target?`計劃 ${durationText(target)}`:'計劃 —';
+    if(statusBox&&statusLabel&&statusValue&&statusHint){
+      const over=Boolean(target&&pageUsed>target),remaining=Boolean(target&&!over);statusBox.classList.toggle('is-over',over);statusBox.classList.toggle('is-remaining',remaining);
+      statusLabel.textContent=over?'超時':(remaining?'剩餘':'計劃');statusValue.textContent=target?durationText(Math.abs(target-pageUsed)):'—';statusHint.textContent=over?'已超出本頁計劃':(remaining?'距本頁計劃':'未設定');
+    }
+    const totalPlan=totalPlannedMs(),plan=document.getElementById('ppt-plan');
+    if(plan)plan.textContent=totalPlan?`計劃 ${Number(totalPlan/60000).toFixed(1)} 分鐘 · 預計 ${clockTime(Date.now()+Math.max(0,totalPlan-totalUsed))}`:'計劃 —';
+    const section=sectionInfo(idx),sectionEl=document.getElementById('ppt-section');
+    if(sectionEl){sectionEl.hidden=!section;sectionEl.textContent=section?`${section.name} · ${section.position}/${section.count}${section.planned?` · 剩餘 ${durationText(Math.max(0,section.planned-section.used))}`:''}`:'';}
+    const timerButton=document.getElementById('ppt-timer-toggle');if(timerButton)timerButton.textContent=timerRunning?'暫停':(totalUsed?'繼續計時':'開始計時');
+    const rehearsalButton=document.getElementById('ppt-rehearsal');if(rehearsalButton){rehearsalButton.textContent=rehearsalActive?'結束排練':'排練';rehearsalButton.classList.toggle('ppt-rehearsal-on',rehearsalActive);}
+    renderAutoState();
+  }
+  function toggleTimer(){const now=Date.now();if(timerRunning){commitRunningTime(now);timerRunning=false;}else{timerStartedAt=now;slideTimerStartedAt=now;timedSlideIndex=idx;timerRunning=true;}renderTimer();}
+  function resetTimer(){
+    elapsed=0;slideElapsed=Array(total).fill(0);timedSlideIndex=idx;
+    if(timerRunning){timerStartedAt=Date.now();slideTimerStartedAt=timerStartedAt;}else{timerStartedAt=0;slideTimerStartedAt=0;}
+    renderTimer();
+  }
+  function rehearsalHistory(){try{return JSON.parse(localStorage.getItem(storageKey('rehearsals'))||'[]');}catch(e){return[];}}
+  function toggleRehearsal(){
+    if(rehearsalActive){finishRehearsal(true);return;}
+    rehearsalActive=true;if(timerRunning){commitRunningTime();timerRunning=false;}resetTimer();toggleTimer();renderTimer();
+  }
+  function finishRehearsal(showSummary){
+    if(!rehearsalActive)return;if(timerRunning){commitRunningTime();timerRunning=false;}
+    const result={endedAt:Date.now(),totalMs:elapsed,slides:slideElapsed.map((ms,i)=>({index:i,id:slideId(i),title:noteAt(i).title||slideId(i),ms,targetMs:plannedMsAt(i)}))};
+    const history=rehearsalHistory();history.unshift(result);try{localStorage.setItem(storageKey('rehearsals'),JSON.stringify(history.slice(0,5)));}catch(e){}
+    rehearsalActive=false;renderTimer();if(showSummary)openRehearsalSummary(result,history.slice(0,5));
+  }
+  function openRehearsalSummary(result,history){
+    const rows=result.slides.filter(item=>item.ms>0).map(item=>`<tr><td>${item.index+1}</td><td>${escapeHTML(item.title)}</td><td>${durationText(item.ms)}</td><td>${item.targetMs?signedDuration(item.ms-item.targetMs):'—'}</td></tr>`).join('');
+    const recent=history.map(item=>`<div class="ppt-dialog-row"><span>${new Date(item.endedAt).toLocaleString()}</span><strong>${durationText(item.totalMs)}</strong></div>`).join('');
+    openDialog('排練記錄',`<div class="ppt-dialog-section"><div class="ppt-dialog-row"><span>本次總時長</span><strong>${durationText(result.totalMs)}</strong></div><table class="ppt-summary"><thead><tr><th>#</th><th>頁面</th><th>實際</th><th>與計劃相比</th></tr></thead><tbody>${rows||'<tr><td colspan="4">沒有記錄到頁面時間</td></tr>'}</tbody></table></div><div class="ppt-dialog-section"><h3>最近排練</h3>${recent}</div>`);
+  }
+
+  function autoDurationMs(i=idx){const explicit=Number(noteAt(i).autoAdvanceSeconds);const seconds=Number.isFinite(explicit)&&explicit>0?explicit:autoGlobalSeconds;return seconds>0?seconds*1000:null;}
+  function armAutoAdvance(){autoDeadline=0;autoRemainingMs=autoDurationMs()||0;}
+  function autoBlockedReason(){
+    if(presenterOverviewOn||overviewOn)return'宮格選頁中';if(annotationTool!=='none')return'標註中';if(screenMode!=='normal')return'觀眾屏已暫停';if(document.hidden)return'視窗不可見';
+    const dialog=document.getElementById('ppt-dialog');if(dialog&&!dialog.hidden)return'設定中';
+    if(audienceOpenedAt&&syncState()!=='synced')return'等待觀眾屏同步';return'';
+  }
+  function updateAutoAdvance(){
+    if(!autoEnabled)return;
+    const duration=autoDurationMs();if(!duration||idx===total-1)return;
+    const blocked=autoBlockedReason(),now=Date.now();
+    if(blocked){if(autoDeadline){autoRemainingMs=Math.max(0,autoDeadline-now);autoDeadline=0;}return;}
+    if(!autoDeadline)autoDeadline=now+(autoRemainingMs||duration);
+    autoRemainingMs=Math.max(0,autoDeadline-now);
+    if(now>=autoDeadline){autoDeadline=0;autoRemainingMs=0;go(idx+1,{force:true});}
+  }
+  function renderAutoState(){
+    const button=document.getElementById('ppt-auto-toggle');if(!button)return;
+    const duration=autoDurationMs(),blocked=autoEnabled?autoBlockedReason():'';
+    button.classList.toggle('is-on',autoEnabled&&!blocked);button.classList.toggle('is-paused',autoEnabled&&Boolean(blocked));
+    if(!autoEnabled)button.textContent='自動翻頁 · 關閉';
+    else if(!duration)button.textContent='自動翻頁 · 等待時長';
+    else if(idx===total-1)button.textContent='自動翻頁 · 已結束';
+    else if(blocked)button.textContent=`自動翻頁 · ${blocked}`;
+    else button.textContent=`自動翻頁 · ${durationText(autoRemainingMs||duration)}`;
+  }
+  function toggleAutoAdvance(){
+    if(!autoEnabled&&!autoDurationMs()){openSettings();return;}
+    autoEnabled=!autoEnabled;localStorage.setItem(storageKey('auto-enabled'),autoEnabled?'1':'0');armAutoAdvance();renderAutoState();
+  }
+
+  function openDialog(title,html){
+    const dialog=document.getElementById('ppt-dialog');if(!dialog)return;
+    document.getElementById('ppt-dialog-title').textContent=title;document.getElementById('ppt-dialog-body').innerHTML=html;dialog.hidden=false;renderAutoState();
+  }
+  function closeDialog(){const dialog=document.getElementById('ppt-dialog');if(dialog)dialog.hidden=true;renderAutoState();}
+  function applyLayout(value,persist=true){
+    layoutMode=['balanced','slides','notes'].includes(value)?value:'balanced';
+    document.getElementById('ppt-presenter')?.setAttribute('data-layout',layoutMode);
+    if(persist)localStorage.setItem(storageKey('layout'),layoutMode);requestAnimationFrame(fitPresenterFrames);
+  }
+  function applyAudienceScreen(value){
+    const cover=document.getElementById('ppt-audience-cover');if(!cover)return;
+    cover.classList.remove('is-ended');cover.textContent='';
+    if(value==='black'||value==='white'){cover.style.display='block';cover.style.background=value;}else cover.style.display='none';
+  }
+  function showAudienceEnded(){
+    const cover=document.getElementById('ppt-audience-cover');if(cover){cover.style.display='';cover.style.background='';cover.textContent='演示已結束';cover.classList.add('is-ended');}
+    setTimeout(()=>{try{window.close();}catch(e){}},120);
+  }
+  function setScreenMode(value){
+    const next=['normal','black','white','frozen'].includes(value)?value:'normal',wasFrozen=audienceFrozen;
+    screenMode=next;audienceFrozen=next==='frozen';emit({type:'screen',mode:next});
+    if(wasFrozen&&!audienceFrozen)sendGoto(true);updateSyncStatus();armAutoAdvance();renderAutoState();
+  }
+  function openSettings(){
+    openDialog('演示設定',`<div class="ppt-settings-card"><label class="ppt-switch-row" for="ppt-auto-enabled-setting"><span><strong>自動翻頁</strong><br><span class="ppt-muted">需要時手動開啟，預設關閉</span></span><input id="ppt-auto-enabled-setting" type="checkbox" ${autoEnabled?'checked':''}><span class="ppt-switch" aria-hidden="true"></span></label><div class="ppt-field"><label for="ppt-auto-seconds-setting">全域性間隔</label><div class="ppt-stepper"><button id="ppt-auto-minus" type="button" aria-label="減少一秒">−</button><input id="ppt-auto-seconds-setting" type="number" min="1" step="1" value="${autoGlobalSeconds||''}" placeholder="—"><span class="ppt-stepper-unit">秒</span><button id="ppt-auto-plus" type="button" aria-label="增加一秒">+</button></div></div><button id="ppt-settings-save" class="ppt-ui-btn ppt-settings-save" type="button">儲存自動翻頁</button><p class="ppt-settings-copy">單頁 autoAdvanceSeconds 優先於全域性間隔；minutes 只是講述計劃。</p></div><div class="ppt-settings-card"><h3>演講者佈局</h3><p class="ppt-settings-copy">根據螢幕寬度調整頁面與備註的比例</p><div class="ppt-segmented"><button class="ppt-ui-btn" data-layout-choice="balanced" type="button">均衡</button><button class="ppt-ui-btn" data-layout-choice="slides" type="button">頁面優先</button><button class="ppt-ui-btn" data-layout-choice="notes" type="button">備註優先</button></div></div><div class="ppt-settings-card"><h3>觀眾屏</h3><p class="ppt-settings-copy">臨時遮擋或凍結觀眾屏</p><div class="ppt-segmented screen"><button class="ppt-ui-btn" data-screen-choice="normal" type="button">正常</button><button class="ppt-ui-btn" data-screen-choice="black" type="button">黑屏 B</button><button class="ppt-ui-btn" data-screen-choice="white" type="button">白屏 W</button><button class="ppt-ui-btn" data-screen-choice="frozen" type="button">凍結 F</button></div></div><div class="ppt-dialog-section"><button id="ppt-open-shortcuts" class="ppt-ui-btn" type="button">檢視快捷鍵</button></div>`);
+    document.querySelectorAll('[data-layout-choice]').forEach(button=>{button.classList.toggle('ppt-primary',button.dataset.layoutChoice===layoutMode);button.onclick=()=>{applyLayout(button.dataset.layoutChoice);openSettings();};});
+    document.querySelectorAll('[data-screen-choice]').forEach(button=>{button.classList.toggle('ppt-primary',button.dataset.screenChoice===screenMode);button.onclick=()=>{setScreenMode(button.dataset.screenChoice);openSettings();};});
+    const secondsInput=document.getElementById('ppt-auto-seconds-setting'),stepSeconds=delta=>{const current=Math.max(0,Number(secondsInput.value||0));secondsInput.value=String(Math.max(1,current+delta));};
+    document.getElementById('ppt-auto-minus').onclick=()=>stepSeconds(-1);document.getElementById('ppt-auto-plus').onclick=()=>stepSeconds(1);
+    document.getElementById('ppt-settings-save').onclick=()=>{autoEnabled=document.getElementById('ppt-auto-enabled-setting').checked;autoGlobalSeconds=Math.max(0,Number(secondsInput.value||0));localStorage.setItem(storageKey('auto-enabled'),autoEnabled?'1':'0');localStorage.setItem(storageKey('auto-seconds'),String(autoGlobalSeconds));armAutoAdvance();closeDialog();};
+    document.getElementById('ppt-open-shortcuts').onclick=openShortcuts;
+  }
+  function openShortcuts(){
+    const items=[['← / →','上一頁 / 下一頁'],['Home / End','首頁 / 尾頁'],['Esc','宮格選頁；標註工具啟用時先退出工具'],['L','雷射筆'],['C','圈選'],['X','清除標記'],['B / W','觀眾屏黑屏 / 白屏'],['F','凍結 / 恢復觀眾屏'],['A','開啟 / 關閉自動翻頁'],['R','開始 / 結束排練'],['?','快捷鍵說明']];
+    openDialog('快捷鍵',`<div class="ppt-shortcuts">${items.map(([key,label])=>`<kbd>${key}</kbd><span>${label}</span>`).join('')}</div>`);
+  }
+  function preflightChecks(){
+    const images=[...document.images],videos=[...document.querySelectorAll('video')],frame=document.getElementById('ppt-current-frame'),rect=frame?.getBoundingClientRect();
+    return[
+      {label:'觀眾屏連線',ok:['synced','frozen'].includes(syncState()),detail:`當前狀態：${document.getElementById('ppt-sync')?.textContent||'未連線'}`},
+      {label:'彈窗許可權',ok:!popupBlocked,detail:popupBlocked?'瀏覽器阻止了觀眾視窗':'未檢測到彈窗攔截'},
+      {label:'全屏狀態',ok:Boolean(document.fullscreenElement),warn:true,detail:document.fullscreenElement?'已進入全屏':'尚未全屏，可在演講前進入'},
+      {label:'字型載入',ok:!document.fonts||document.fonts.status==='loaded',detail:document.fonts?`狀態：${document.fonts.status}`:'瀏覽器不提供字型狀態'},
+      {label:'圖片資源',ok:images.every(image=>image.complete&&image.naturalWidth>0),detail:`${images.filter(image=>image.complete&&image.naturalWidth>0).length} / ${images.length} 已載入`},
+      {label:'影片資源',ok:videos.every(video=>video.readyState>=2),detail:videos.length?`${videos.filter(video=>video.readyState>=2).length} / ${videos.length} 可播放`:'沒有影片'},
+      {label:'當前頁 16:9',ok:Boolean(rect&&Math.abs(rect.width/rect.height-16/9)<.003),detail:rect?`${Math.round(rect.width)} × ${Math.round(rect.height)}`:'尚未渲染'}
+    ];
+  }
+  function openPreflight(){
+    const checks=preflightChecks(),html=checks.map(item=>`<div class="ppt-dialog-row"><div class="ppt-check ${item.ok?'is-ok':(item.warn?'is-warn':'')}"><span class="ppt-check-dot"></span><span><strong>${item.label}</strong><br><span class="ppt-muted">${item.detail}</span></span></div><strong>${item.ok?'正常':(item.warn?'建議':'異常')}</strong></div>`).join('');
+    openDialog('演前檢查',`<div class="ppt-dialog-section">${html}</div><div class="ppt-dialog-section"><button id="ppt-preflight-refresh" class="ppt-ui-btn" type="button">重新檢查</button> <button id="ppt-enter-fullscreen" class="ppt-ui-btn" type="button">進入全屏</button></div><p class="ppt-muted">這裡只能檢查瀏覽器和觀眾頁面的軟體狀態，不能確認 HDMI、轉接器或投影儀線纜是否物理連線。</p>`);
+    document.getElementById('ppt-preflight-refresh').onclick=openPreflight;
+    document.getElementById('ppt-enter-fullscreen').onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch(e){}openPreflight();};
+  }
+
+  function initTransport(){
+    if(transportReady)return;transportReady=true;
+    if('BroadcastChannel'in window){try{channel=new BroadcastChannel(channelName());channel.onmessage=e=>receive(e.data);}catch(e){}}
+    addEventListener('message',e=>receive(e.data));
+    addEventListener('storage',e=>{if(e.key===syncKey()&&e.newValue){try{receive(JSON.parse(e.newValue));}catch(err){}}});
+  }
+  function emit(payload,{persist=true}={}){
+    const message={__guizangPptSync:1,session,role:mode,...payload,at:Date.now(),nonce:Math.random().toString(36).slice(2)};
+    try{channel?.postMessage(message);}catch(e){}
+    if(persist)try{localStorage.setItem(syncKey(),JSON.stringify(message));}catch(e){}
+    try{if(mode==='presenter'&&audienceWindow&&!audienceWindow.closed)audienceWindow.postMessage(message,'*');}catch(e){}
+    try{if(mode==='audience'&&window.opener&&!window.opener.closed)window.opener.postMessage(message,'*');}catch(e){}
+  }
+  function receive(message){
+    if(!message||message.__guizangPptSync!==1||message.session!==session||message.role===mode)return;
+    if(message.nonce){if(seenNonceSet.has(message.nonce))return;seenNonceSet.add(message.nonce);seenNonces.push(message.nonce);if(seenNonces.length>256)seenNonceSet.delete(seenNonces.shift());}
+    if(mode==='presenter'){
+      if(message.type==='ready'){popupBlocked=false;sendGoto(true);}
+      if(message.type==='ack'){lastAckAt=Date.now();lastAckIndex=Number(message.index);lastAckSeq=Number(message.seq);updateSyncStatus();}
+      return;
+    }
+    if(mode!=='audience')return;
+    if(message.type==='bye'){showAudienceEnded();return;}
+    if(message.type==='screen'){applyAudienceScreen(message.mode);return;}
+    if(message.type==='laser'&&Number(message.index)===idx){audienceLaser=message.point||null;audienceLaserHideAt=Date.now()+650;renderInks();return;}
+    if(message.type==='circle'&&Number(message.index)===idx&&message.circle){audienceCircles.push(message.circle);renderInks();return;}
+    if(message.type==='clear'&&Number(message.index)===idx){audienceCircles=[];renderInks();return;}
+    if(message.type==='goto'||message.type==='ping'){
+      if(message.type==='goto'){audienceCircles=Array.isArray(message.circles)?message.circles:[];applyAudienceScreen(message.screenMode);go(Number(message.index),{force:true});}
+      emit({type:'ack',index:idx,seq:Number(message.seq)});
+    }
+  }
+  function receivePreview(message){
+    if(!message||message.__guizangPptSync!==1||message.session!==session||message.role!=='presenter'||message.type!=='preview-goto')return;
+    go(Number(message.index),{force:true});
+  }
+  function sendGoto(force=false){
+    if(mode!=='presenter'||audienceFrozen)return;if(force||lastAckIndex!==idx)seq++;
+    emit({type:'goto',index:idx,seq,screenMode,circles});updateSyncStatus();
+  }
+  function syncState(){
+    if(popupBlocked)return'blocked';if(audienceWindow&&audienceWindow.closed)return'disconnected';if(audienceFrozen)return'frozen';
+    if(!lastAckAt)return audienceOpenedAt&&Date.now()-audienceOpenedAt<2600?'connecting':'disconnected';
+    if(Date.now()-lastAckAt>2600)return'disconnected';if(lastAckIndex!==idx||lastAckSeq<seq)return'unsynced';return'synced';
+  }
+  function updateSyncStatus(){
+    const el=document.getElementById('ppt-sync');if(!el)return;const state=syncState();
+    const labels={blocked:'彈窗被攔截',disconnected:'未連線',connecting:'連線中',unsynced:'未同步',frozen:'已凍結',synced:`已同步 · 第 ${idx+1} 頁`};
+    el.dataset.state=state;el.textContent=`觀眾屏 · ${labels[state]}`;
+  }
+  function reopenAudience(){
+    initTransport();popupBlocked=false;audienceOpenedAt=Date.now();lastAckAt=0;lastAckIndex=-1;lastAckSeq=-1;
+    if(audienceFrozen){audienceFrozen=false;screenMode='normal';}
+    audienceWindow=window.open(frameUrl('audience',idx),`guizang-ppt-audience-${session}`,'popup=yes,width=1440,height=900');
+    if(!audienceWindow)popupBlocked=true;updateSyncStatus();
+  }
+  function enterPresenter(openAudience=true){
+    if(mode==='presenter')return;if(overviewOn)toggleOverview();lowPowerBeforePresenter=window.__lowPowerMode;mode='presenter';initTransport();mountShell();
+    document.body.classList.remove('ppt-audience','ppt-preview');document.body.classList.add('ppt-presenter');document.title=`演講者檢視 · ${originalTitle}`;
+    window.__setLowPowerMode?.(true,{persist:false});updateShell();armAutoAdvance();if(openAudience)reopenAudience();
+  }
+  function exitPresenter(){
+    if(rehearsalActive)finishRehearsal(false);else if(timerRunning){commitRunningTime();timerRunning=false;}togglePresenterOverview(false);emit({type:'bye'});audienceWindow=null;audienceOpenedAt=0;lastAckAt=0;lastAckIndex=-1;lastAckSeq=-1;mode='deck';document.body.classList.remove('ppt-presenter');document.title=originalTitle;window.__setLowPowerMode?.(lowPowerBeforePresenter,{persist:false});
+  }
+  function initAudience(){
+    mode='audience';document.body.classList.add('ppt-audience');document.title=`觀眾屏 · ${originalTitle}`;
+    document.body.insertAdjacentHTML('beforeend','<canvas id="ppt-audience-ink" aria-hidden="true"></canvas><div id="ppt-audience-cover" aria-hidden="true"></div>');
+    const resize=()=>{sizeInk(document.getElementById('ppt-audience-ink'),innerWidth,innerHeight);renderInks();};addEventListener('resize',resize);resize();
+    initTransport();emit({type:'ready',index:idx});
+  }
+  function initPreview(){mode='preview';document.body.classList.add('ppt-preview');window.__setLowPowerMode?.(true,{persist:false});addEventListener('message',e=>{if(e.source===parent)receivePreview(e.data);});}
+  function onSlideChange(nextIndex){
+    if(mode!=='presenter')return;rollSlideTimer(nextIndex);circles=[];draftCircle=null;laserPoint=null;annotationPointerDown=false;armAutoAdvance();updateShell();sendGoto();
+  }
+  function handleKey(e){
+    const editable=e.target?.matches?.('input,textarea,[contenteditable="true"]');
+    if(editable){if(e.key==='Escape')e.target.blur();return true;}
+    if(mode==='audience'||mode==='preview'){e.preventDefault();return true;}
+    if(mode==='deck'&&e.key?.toLowerCase()==='p'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();enterPresenter(true);return true;}
+    if(mode!=='presenter')return false;
+    const key=e.key?.toLowerCase();
+    const dialog=document.getElementById('ppt-dialog');
+    if(!dialog?.hidden){if(e.key==='Escape'){e.preventDefault();closeDialog();}return true;}
+    if(e.key==='?'||key==='/'){e.preventDefault();openShortcuts();return true;}
+    if(e.key==='Escape'){e.preventDefault();if(annotationTool!=='none')setAnnotationTool('none');else togglePresenterOverview();return true;}
+    if(presenterOverviewOn)return true;
+    if(key==='l'){e.preventDefault();setAnnotationTool('laser');return true;}
+    if(key==='c'){e.preventDefault();setAnnotationTool('circle');return true;}
+    if(key==='x'){e.preventDefault();clearAnnotations(true);return true;}
+    if(key==='b'){e.preventDefault();setScreenMode(screenMode==='black'?'normal':'black');return true;}
+    if(key==='w'){e.preventDefault();setScreenMode(screenMode==='white'?'normal':'white');return true;}
+    if(key==='f'){e.preventDefault();setScreenMode(audienceFrozen?'normal':'frozen');return true;}
+    if(key==='a'){e.preventDefault();toggleAutoAdvance();return true;}
+    if(key==='r'){e.preventDefault();toggleRehearsal();return true;}
+    if(['ArrowRight','PageDown',' ','ArrowDown'].includes(e.key)){e.preventDefault();go(idx+1,{force:true});return true;}
+    if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();go(idx-1,{force:true});return true;}
+    if(e.key==='Home'){e.preventDefault();go(0,{force:true});return true;}
+    if(e.key==='End'){e.preventDefault();go(total-1,{force:true});return true;}
+    return false;
+  }
+  function initMode(){
+    document.getElementById('ppt-low-power-btn')?.addEventListener('click',()=>window.__setLowPowerMode(!window.__lowPowerMode));
+    document.getElementById('ppt-overview-btn')?.addEventListener('click',toggleOverview);
+    document.getElementById('ppt-presenter-btn')?.addEventListener('click',()=>enterPresenter(true));
+    if(requestedMode==='audience')initAudience();else if(requestedMode==='preview')initPreview();else if(requestedMode==='presenter')enterPresenter(false);
+  }
+  setInterval(()=>{
+    renderTimer();renderInks();updateAutoAdvance();
+    if(mode==='presenter'&&Date.now()-lastPingAt>900){lastPingAt=Date.now();if(audienceWindow?.closed)updateSyncStatus();emit({type:'ping',index:idx,seq});updateSyncStatus();}
+  },250);
+  return{initMode,onSlideChange,handleKey,slideLabel,enterPresenter,reopenAudience,toggleOverview:togglePresenterOverview,debugState:()=>({mode,idx,session,syncState:syncState(),timerRunning,rehearsalActive,presenterOverviewOn,autoEnabled,autoGlobalSeconds,autoRemainingMs,screenMode,annotationTool,circles:[...circles],audienceCircles:[...audienceCircles],layoutMode})};
+})();
+/* =============== /演講者模式 / 觀眾屏同步 =============== */
+
+addEventListener('keydown',e=>{
+  if(window.__pptPresenter?.handleKey(e))return;
+  if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
+  if(e.key && e.key.toLowerCase()==='b' && !e.metaKey && !e.ctrlKey && !e.altKey){
+    e.preventDefault();
+    window.__setLowPowerMode(!window.__lowPowerMode);
+    return;
+  }
+  if(overviewOn)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='ArrowDown'){
+    if(window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+1);
+    return;
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp')go(idx-1);
+  if(e.key==='Home')go(0);
+  if(e.key==='End')go(total-1);
+});
+
+let wheelTO=null,wheelAcc=0;
+addEventListener('wheel',e=>{
+  wheelAcc+=e.deltaY+e.deltaX;
+  if(Math.abs(wheelAcc)>50){
+    if(wheelAcc>0 && window.__pipeAdvance && window.__pipeAdvance()){
+      wheelAcc=0;
+    }else{
+      go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
+    }
+  }
+  clearTimeout(wheelTO);wheelTO=setTimeout(()=>wheelAcc=0,150);
+},{passive:true});
+
+let tx=0,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=(e.changedTouches[0].clientX-tx);
+  const dy=(e.changedTouches[0].clientY-ty);
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){
+    if(dx<0 && window.__pipeAdvance && window.__pipeAdvance()) return;
+    go(idx+(dx<0?1:-1));
+  }
+},{passive:true});
+
+/* ?slide=N 直達（1-based），與 Swiss 模板行為一致 */
+const initialSlideParam = new URLSearchParams(location.search).get('slide');
+const initialSlide = initialSlideParam ? Number(initialSlideParam) - 1 : 0;
+go(Number.isFinite(initialSlide) ? initialSlide : 0);
+window.__pptPresenter?.initMode();
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<!-- ============ Motion One 動效引擎（本地優先,CDN 兜底） ============
+     載入策略:先 ./assets/motion.min.js(本地,離線可用),失敗 fallback 到 jsDelivr CDN
+     載入完成後掛 window.__playSlide / window.__pipeAdvance,
+     導航指令碼會在翻頁中段呼叫 __playSlide(idx),鍵盤/滾輪/觸屏會在翻頁前呼叫 __pipeAdvance()
+     雙雙失敗時會兜底把所有 [data-anim] 設為可見,不讓動效破壞閱讀
+-->
+<script type="module">
+let motion;
+try {
+  motion = await import('./assets/motion.min.js');
+} catch(e1) {
+  try {
+    motion = await import('https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm');
+  } catch(e2) {
+    console.warn('[motion] local + CDN both failed, disabling animations', e1, e2);
+    document.querySelectorAll('[data-anim]').forEach(el=>{el.style.opacity='1';el.style.transform='none'});
+    document.querySelectorAll('[data-animate="pipeline"] [data-anim]').forEach(el=>el.style.opacity='1');
+  }
+}
+
+if(motion){
+  const { animate, stagger } = motion;
+  document.body.classList.add('motion-ready');
+  const EASE = [.22, 1, .36, 1];
+  const slides = [...document.querySelectorAll('.slide')];
+  let pipeStep = -1;
+  let lastIdx = -1;
+
+  function resetAnims(slide){
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='';
+      el.style.transform='';
+    });
+  }
+
+  function revealStatic(slide){
+    resetAnims(slide);
+    document.getAnimations?.().forEach(a=>a.cancel());
+    slide.querySelectorAll('[data-anim]').forEach(el=>{
+      el.style.opacity='1';
+      el.style.transform='none';
+    });
+  }
+
+  function playSlide(i){
+    const slide = slides[i];
+    if(!slide) return;
+    lastIdx = i;
+    const recipe = slide.dataset.animate || (slide.classList.contains('hero') ? 'hero' : 'cascade');
+
+    if(window.__lowPowerMode){
+      revealStatic(slide);
+      return;
+    }
+
+    if(recipe === 'pipeline'){
+      pipeStep = -1;
+      slide.querySelectorAll('[data-anim]').forEach(el=>{
+        el.style.opacity='0.15';
+        el.style.transform='none';
+      });
+      return;
+    }
+
+    resetAnims(slide);
+    const all = [...slide.querySelectorAll('[data-anim]')];
+    if(!all.length) return;
+
+    if(recipe === 'directional'){
+      const lefts  = all.filter(el=>el.dataset.anim==='left');
+      const divs   = all.filter(el=>el.dataset.anim==='divider');
+      const rights = all.filter(el=>el.dataset.anim==='right');
+      const others = all.filter(el=>!['left','right','divider'].includes(el.dataset.anim));
+      if(others.length) animate(others, {opacity:[0,1], y:[12,0]}, {duration:.6, delay:stagger(.1, {start:.15}), easing:EASE});
+      if(lefts.length)  animate(lefts,  {opacity:[0,1], x:[-24,0]}, {duration:.8, delay:.35, easing:EASE});
+      if(divs.length)   animate(divs,   {opacity:[0,.25]},          {duration:.5, delay:.9});
+      if(rights.length) animate(rights, {opacity:[0,1], x:[24,0]},  {duration:.8, delay:1.0, easing:EASE});
+      return;
+    }
+
+    if(recipe === 'quote'){
+      const lines = all.filter(el=>el.dataset.anim==='line');
+      const others = all.filter(el=>el.dataset.anim!=='line');
+      if(others.length) animate(others, {opacity:[0,1], y:[8,0]},    {duration:.6, delay:stagger(.12, {start:.2}), easing:EASE});
+      if(lines.length)  animate(lines,  {opacity:[.35,1], y:[10,0]}, {duration:.8, delay:stagger(.55, {start:.5}), easing:EASE});
+      return;
+    }
+
+    if(recipe === 'hero'){
+      animate(all, {opacity:[0,1], y:[14,0]}, {duration:.9, delay:stagger(.16, {start:.2}), easing:EASE});
+      return;
+    }
+
+    // default: cascade
+    animate(all, {opacity:[0,1], y:[16,0]}, {duration:.75, delay:stagger(.1, {start:.15}), easing:EASE});
+  }
+
+  function pipeAdvance(){
+    if(window.__lowPowerMode) return false;
+    const slide = slides[lastIdx];
+    if(!slide || slide.dataset.animate !== 'pipeline') return false;
+    const steps  = [...slide.querySelectorAll('[data-anim="step"]')];
+    const arrows = [...slide.querySelectorAll('[data-anim="arrow"]')];
+    if(pipeStep >= steps.length - 1) return false;
+    pipeStep++;
+    animate(steps[pipeStep], {opacity:[0.15,1], y:[8,0]}, {duration:.5, easing:EASE});
+    if(pipeStep > 0 && arrows[pipeStep-1]){
+      animate(arrows[pipeStep-1], {opacity:[0.15,.7]}, {duration:.3, delay:.15});
+    }
+    return true;
+  }
+
+  window.__playSlide = playSlide;
+  window.__pipeAdvance = pipeAdvance;
+
+  // 首屏:go() 已跑過(同步),沒來得及觸發動效 → 這裡補一下(尊重 ?slide=N)
+  playSlide(window.__currentSlideIndex || 0);
+}
+</script>
+</body>
+</html>

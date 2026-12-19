@@ -1,5 +1,5 @@
 import type {
-  ChatResponse, EtaEstimate, Health, Origin, RecommendationResponse, StopCandidate, StopDetail, WalkRoute,
+  ChatResponse, ChatTurn, EtaEstimate, Health, Origin, RecommendationResponse, StopCandidate, StopDetail, WalkRoute,
 } from './models'
 
 export type ApiError =
@@ -76,9 +76,9 @@ export function createApi(simulatedAt: () => string | null = () => null, baseUrl
         body: { ...origin, at: at() },
         signal,
       }),
-    chat: (message: string, origin: Origin, signal?: AbortSignal) =>
+    chat: (message: string, origin: Origin, history: ChatTurn[], signal?: AbortSignal) =>
       call<ChatResponse>('/chat', 60, (it) => typeof it?.reply === 'string' && Array.isArray(it.tool_results), {
-        body: { message, ...origin, at: at() },
+        body: { message, ...origin, at: at(), ...(history.length ? { history } : {}) },
         signal,
       }),
   }

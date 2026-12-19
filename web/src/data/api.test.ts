@@ -24,11 +24,21 @@ it('goes through the same-origin proxy and only sends the simulated time when th
 
 it('posts JSON bodies', async () => {
   const fetch = useFetch(respond({ reply: '好', tool_results: [], at: '2026-11-23T18:49:00+08:00' }))
-  await createApi().chat('哪裡丟垃圾？', ORIGIN)
+  await createApi().chat('哪裡丟垃圾？', ORIGIN, [])
   const [url, init] = fetch.mock.lastCall!
   expect(url).toBe('/api/chat')
   expect(init.method).toBe('POST')
   expect(JSON.parse(init.body as string)).toEqual({ message: '哪裡丟垃圾？', ...ORIGIN })
+})
+
+it('sends history only when there is some', async () => {
+  const fetch = useFetch(respond({ reply: '好', tool_results: [], at: '2026-11-23T18:49:00+08:00' }))
+  await createApi().chat('那 19:30 呢', ORIGIN, [{ question: '問', reply: '答' }])
+  expect(JSON.parse(fetch.mock.lastCall![1].body as string)).toEqual({
+    message: '那 19:30 呢',
+    ...ORIGIN,
+    history: [{ question: '問', reply: '答' }],
+  })
 })
 
 it.each([
@@ -52,7 +62,7 @@ it('rejects answers that are not GarbageGo JSON', async () => {
 
 it('never retries: a repeated /chat costs money', async () => {
   const fetch = useFetch(vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
-  expect(await createApi().chat('問', ORIGIN)).toEqual({ ok: false, error: { kind: 'unreachable' } })
+  expect(await createApi().chat('問', ORIGIN, [])).toEqual({ ok: false, error: { kind: 'unreachable' } })
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 

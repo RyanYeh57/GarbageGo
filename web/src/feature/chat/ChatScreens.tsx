@@ -74,7 +74,7 @@ const Suggestion = ({ icon, text, onAsk }: { icon: IconName; text: string; onAsk
   </button>
 )
 
-/** 底部的輸入列；點了進到「撰寫問題」。 */
+/** 問答首頁底部的輸入列；點了進到「撰寫問題」。 */
 const AskBar = ({ placeholder }: { placeholder: string }) => (
   <Link className="ask-bar" to="/chat/new" aria-label="撰寫問題">
     <span className="ask-field t-small muted">{placeholder}</span>
@@ -83,6 +83,38 @@ const AskBar = ({ placeholder }: { placeholder: string }) => (
     </span>
   </Link>
 )
+
+/** Enter 送出、Shift+Enter 換行；注音選字也是按 Enter，組字中不能送出（Safari 的 isComposing 不準，要另外看 keyCode 229）。 */
+const isSendKey = (event: KeyboardEvent) =>
+  event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229
+
+/** 回答頁底部的輸入框：直接在這頁接著問。AI 還在想的時候可以先打字，但不能送出（送出會取消還沒答完的那題）。 */
+function FollowUpBar({ busy }: { busy: boolean }) {
+  const { chat } = useApp()
+  const { draft } = useStore(chat)
+  const send = (event: FormEvent) => {
+    event.preventDefault()
+    if (!busy) chat.send({ type: 'ask', question: draft })
+  }
+  return (
+    <form className="ask-bar" onSubmit={send}>
+      <textarea
+        className="ask-field ask-input t-body"
+        aria-label="接著問"
+        placeholder="再問一個清運問題…"
+        rows={1}
+        value={draft}
+        maxLength={MAX_QUESTION_LENGTH}
+        enterKeyHint="send"
+        onKeyDown={(event) => isSendKey(event) && send(event)}
+        onChange={(event) => chat.send({ type: 'draftChanged', text: event.target.value })}
+      />
+      <button className="ask-send" type="submit" aria-label="送出" disabled={busy}>
+        <Icon name="send" size={22} />
+      </button>
+    </form>
+  )
+}
 
 export function ChatDraftScreen() {
   const { chat } = useApp()
@@ -103,9 +135,7 @@ export function ChatDraftScreen() {
     ask(draft)
   }
   const onKeyDown = (event: KeyboardEvent) => {
-    // 注音選字也是按 Enter，組字中不能送出（Safari 的 isComposing 不準，要另外看 keyCode 229）。
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return
-    submit(event)
+    if (isSendKey(event)) submit(event)
   }
   return (
     <>
@@ -179,7 +209,7 @@ export function ChatAnswerScreen() {
           )
         })}
       </Scroll>
-      {last.answer.type !== 'thinking' && <AskBar placeholder="再問一個清運問題…" />}
+      <FollowUpBar busy={last.answer.type === 'thinking'} />
       <BottomBar />
     </>
   )

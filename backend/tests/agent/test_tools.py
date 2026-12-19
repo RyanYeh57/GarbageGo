@@ -78,6 +78,23 @@ def test_tools_have_no_location_inputs():
         assert not {"lat", "lon", "at"} & set(t["input_schema"]["properties"])
 
 
+def test_run_tool_nearby_returns_recycle_slots(db_session, add_stop):
+    # Recycling questions are answered from these slots, so nearby_stops must keep recycle-only stops too.
+    both = add_stop(1, dlat=0.0001, slots=EVENING + [(1, "recycle", time(19, 0), time(19, 0))])
+    only = add_stop(2, dlat=0.0002, slots=[(1, "recycle", time(20, 0), time(20, 0))])
+    out = run_tool(db_session, "nearby_stops", {}, *USER, MONDAY)
+    kinds = {s["stop"]["id"]: {t["kind"] for t in s["stop"]["today_slots"]} for s in out["stops"]}
+    assert kinds == {both: {"general", "recycle"}, only: {"recycle"}}
+
+
+def test_tool_descriptions_say_which_tool_knows_recycling():
+    desc = {t["name"]: t["description"] for t in TOOLS}
+    for word in ("資源回收", "recycle", "today_slots", "表定"):
+        assert word in desc["nearby_stops"]
+    for name in ("recommend_stops", "day_schedule"):
+        assert "一般垃圾" in desc[name] and "資源回收" not in desc[name]
+
+
 # --- day_schedule (docs/specs/2026-12-17-chat-day-schedule-design.md §4) -------------------------
 
 PAST_MONDAY = date(2026, 11, 30)

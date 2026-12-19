@@ -54,7 +54,7 @@
 | 工具 | 輸入（都可省略） | 背後呼叫 | 交回 Claude 的內容 |
 |---|---|---|---|
 | `recommend_stops` | `deadline`：今天最晚幾點要倒完，`HH:MM`；`depart`：今天幾點才出發，`HH:MM`，比現在早當作現在（2026-12-18 加，`2026-12-18-chat-depart-time-design.md`） | `recommendation.recommend(session, lat, lon, at, deadline, depart=depart)` | `RecommendationResponse` |
-| `nearby_stops` | `radius_m`：100～1000，預設 500 | `gis.find_nearby_stops` + `eta_service.estimate_many` | 直線最近的 10 個點，每個附 ETA |
+| `nearby_stops` | `radius_m`：100～1000，預設 500 | `gis.find_nearby_stops` + `eta_service.estimate_many` | 直線最近的 10 個點，每個附 ETA；`today_slots` 有今天的表定時段，`kind` 是 `general` 或 `recycle`，問資源回收用這個（2026-12-19 起寫進工具說明） |
 | `day_schedule`（2026-12-17 新增） | `date`（必填）、`radius_m` | `gis.find_nearby_stops` + `eta_service.day_arrivals` | 某一天最近 10 個點幾點到；見 `docs/specs/2026-12-17-chat-day-schedule-design.md` |
 
 - `deadline` 用 `at` 那天的日期組成臺北時間。格式錯 → 回 `is_error` 的工具結果，讓 Claude 自己修正。
@@ -68,6 +68,7 @@
 
 - 用繁體中文，簡短回答，先講結論。
 - 只用純文字，不用 Markdown（粗體、標題、表格、程式碼符號）：App 把回答當純文字顯示，`**` 和 `|` 會原樣露出來。分項一行一項，用「- 」或「1. 」開頭（2026-12-19 加）。
+- 問今天附近哪些點收資源回收：用 `nearby_stops` 的 `today_slots` 裡 `kind = recycle` 的時段，說是「表定」；`eta` 是垃圾車的估計，不說成資源回收車幾點到。`recommend_stops`、`day_schedule` 只算一般垃圾，問別天或「去哪倒回收來得及」就說目前只能查今天的表定時段（2026-12-19 加：原本工具說明都寫「一般垃圾」，Claude 先說查不到資源回收，下一輪看到資料又改口）。
 - 時間、地點、步行時間、距離**只能用工具查到的**。沒查到就說「目前沒有資料」，不要猜。
 - ETA 是估計值。資料是表定、歷史或過期 GPS 時，要說出來。
 - 推薦結果有 `message`（例如國定假日、附近沒有可行的點）時，照它的意思說。

@@ -210,6 +210,27 @@ def test_system_prompt_asks_for_plain_text():
         assert word in SYSTEM_PROMPT
 
 
+def test_system_prompt_insists_on_traditional_chinese():
+    # Asked for bold, Claude explained why it couldn't in Simplified Chinese (2026-12-19).
+    for word in ("繁體中文", "每一句", "不要出現簡體字", "不用解釋為什麼不能用"):
+        assert word in SYSTEM_PROMPT
+
+
+def test_chat_reply_drops_markdown_marks(db_session):
+    # Claude still wrote **bold** now and then despite the prompt (2026-12-19), and the App shows it raw.
+    reply = "**大勇街18號對面**這一站\n## 結論\n- 用 `nearby_stops` 查\n#3 號"
+    c = FakeClient([resp([text(reply)], "end_turn")])
+    assert chat(db_session, c, "q", *USER, MONDAY).reply == "大勇街18號對面這一站\n結論\n- 用 nearby_stops 查\n#3 號"
+
+
+def test_system_prompt_leads_with_the_primary_stop():
+    # The App's title and buttons point at primary; Claude once led with an alternative instead (2026-12-19).
+    for word in ("primary", "標題和按鈕", "alternatives", "備案", "不要自己下"):
+        assert word in SYSTEM_PROMPT
+    # A sample line "不想等那麼久，也可以去某某" made Claude call a later truck "earlier" (2026-12-19).
+    assert "不想等那麼久" not in SYSTEM_PROMPT
+
+
 def test_system_prompt_says_feasibility_is_walking_only():
     for word in ("以走路計算", "早 3 分鐘", "騎車", "開車"):
         assert word in SYSTEM_PROMPT

@@ -1,21 +1,25 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useApp } from '../../appContext'
 import map from '../../assets/map.svg'
 import { useStore } from '../../core/mvi'
 import { CircleLink, Icon, IconText, IconTile, Notice, ScreenHeader, Scroll, TitleBlock, WideButton } from '../../ui/components'
-import { createOrigin } from './originStore'
+import { createOrigin, returnPath, withNext } from './originStore'
+
+/** 選好位置後要回去的頁，例如從「問清運」來就回問清運。 */
+export const useNext = () => returnPath(useLocation().search)
 
 function useOrigin() {
   const { locator, session } = useApp()
   const navigate = useNavigate()
+  const next = useNext()
   const store = useMemo(
     () =>
       createOrigin(locator, (origin) => {
         session.send({ type: 'originChosen', origin })
-        navigate('/')
+        navigate(next)
       }),
-    [locator, session, navigate],
+    [locator, session, navigate, next],
   )
   return { ...useStore(store), locate: () => store.send({ type: 'locate' }) }
 }
@@ -24,9 +28,10 @@ export function OriginScreen() {
   const { locator } = useApp()
   const { locating, message, locate } = useOrigin()
   const navigate = useNavigate()
+  const next = useNext()
   const useCurrent = async () => {
     if (await locator.hasPermission()) locate()
-    else navigate('/origin/permission')
+    else navigate(withNext('/origin/permission', next))
   }
   return (
     <>
@@ -51,9 +56,9 @@ export function OriginScreen() {
           loading={locating}
           onClick={useCurrent}
         />
-        <WideButton text="在地圖上選位置" icon="map" to="/origin/map" secondary />
+        <WideButton text="在地圖上選位置" icon="map" to={withNext('/origin/map', next)} secondary />
         <hr />
-        <IconText icon="info" className="t-small muted" text="僅在查詢附近收運點時使用位置，不會儲存。" />
+        <IconText icon="info" className="t-small muted" text="位置只存在這個瀏覽器分頁，關掉分頁就清除，不會存到伺服器。" />
       </Scroll>
     </>
   )
@@ -61,6 +66,7 @@ export function OriginScreen() {
 
 export function PermissionScreen() {
   const { locating, message, locate } = useOrigin()
+  const next = useNext()
   return (
     <>
       <ScreenHeader title="定位授權" />
@@ -70,7 +76,7 @@ export function PermissionScreen() {
         <p className="t-body">GarbageGo 會依目前位置估算到站步行時間。你也可以自行在地圖上選出發點。</p>
         {message && <Notice text={message} />}
         <WideButton text={locating ? '正在定位…' : '允許使用位置'} icon="check" loading={locating} onClick={locate} />
-        <WideButton text="略過，手動選點" icon="map" to="/origin/map" secondary />
+        <WideButton text="略過，手動選點" icon="map" to={withNext('/origin/map', next)} secondary />
       </Scroll>
     </>
   )

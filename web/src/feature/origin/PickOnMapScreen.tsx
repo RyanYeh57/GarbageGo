@@ -5,6 +5,7 @@ import { useStore } from '../../core/mvi'
 import { ScreenHeader, WideButton } from '../../ui/components'
 import { GoMap } from '../../ui/map/GoMap'
 import type { MapScene } from '../../ui/stage'
+import { useNext } from './OriginScreens'
 import { createPick, TAICHUNG_STATION } from './pickStore'
 
 const PLACE_TEXT = { looking: '查詢地點中…', outOfService: '不在服務範圍', unknown: '暫時查不到地名' }
@@ -12,6 +13,7 @@ const PLACE_TEXT = { looking: '查詢地點中…', outOfService: '不在服務�
 export function PickOnMapScreen() {
   const { api, session } = useApp()
   const navigate = useNavigate()
+  const next = useNext()
   // 只決定地圖一開始的位置；之後由使用者拖動，不再被拉回去。
   const [start] = useState(() => session.get().origin ?? TAICHUNG_STATION)
   const store = useMemo(() => createPick(api, start), [api, start])
@@ -25,7 +27,7 @@ export function PickOnMapScreen() {
   )
   const confirm = () => {
     session.send({ type: 'originChosen', origin: center })
-    navigate('/')
+    navigate(next)
   }
   return (
     <>

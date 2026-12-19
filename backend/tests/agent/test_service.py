@@ -240,3 +240,15 @@ def test_system_prompt_forbids_inventing_departure_times():
     for word in ("不要自己建議出發時間", "最晚", "沒有確定趕得上的車"):
         assert word in SYSTEM_PROMPT
     assert "今天這附近沒有趕得上的車" not in SYSTEM_PROMPT
+
+
+def test_system_prompt_forbids_vague_advice_when_nothing_fits():
+    # With nothing in time Claude said 「你可以試著在更早的時間出門，或改去別處」 (2026-12-19).
+    for word in ("不要給空泛的建議", "早點出門", "改去別處"):
+        assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_keeps_tool_talk_out_of_replies():
+    # Claude echoed the prompt's wording back as 「備案有兩個，依工具結果列出」 (2026-12-19).
+    assert "不要提到「工具」" in SYSTEM_PROMPT
+    assert "照工具結果說" not in SYSTEM_PROMPT

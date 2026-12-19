@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import { useStore } from './core/mvi'
 import { createApi, type Api } from './data/api'
 import { browserLocator, type Locator } from './data/location'
-import { createSession, type Session, type SessionStore } from './data/session'
+import { createRememberedSession, type Session, type SessionStore } from './data/session'
 import { createChat, type ChatStore } from './feature/chat/chatStore'
 import { createHome, type HomeStore } from './feature/home/homeStore'
 
@@ -16,7 +16,7 @@ export interface AppContainer {
 }
 
 export function createContainer(overrides: Partial<Pick<AppContainer, 'api' | 'locator' | 'session'>> = {}): AppContainer {
-  const session = overrides.session ?? createSession()
+  const session = overrides.session ?? createRememberedSession()
   const api = overrides.api ?? createApi(() => session.get().simulatedAt)
   return {
     api,

@@ -49,6 +49,22 @@ it('first visit: choose the current position, then see the recommendation', asyn
   expect(screen.getByText('表定 19:40–19:50 · 僅供參考')).toBeTruthy()
 })
 
+it('opening 問清運 without a position asks for one first, then comes back to chat', async () => {
+  const { user } = open('/chat', { origin: null })
+  expect(await screen.findByText('你從哪裡出發？')).toBeTruthy()
+  expect(screen.getByText('位置只存在這個瀏覽器分頁，關掉分頁就清除，不會存到伺服器。')).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: '使用目前位置' }))
+  await user.click(await screen.findByRole('button', { name: '允許使用位置' }))
+  expect(await screen.findByText('想問什麼清運問題？')).toBeTruthy()
+})
+
+it('picking the position on the map also comes back to chat', async () => {
+  const { user } = open('/chat', { origin: null })
+  await user.click(await screen.findByRole('link', { name: '在地圖上選位置' }))
+  await user.click(await screen.findByRole('button', { name: '從這裡查詢' }))
+  expect(await screen.findByText('想問什麼清運問題？')).toBeTruthy()
+})
+
 it('going to a stop and back does not ask for a new recommendation', async () => {
   const { user, calls } = open('/')
   await user.click(await screen.findByText('示範路 1 號'))

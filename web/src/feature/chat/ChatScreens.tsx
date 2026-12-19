@@ -43,9 +43,12 @@ function useAsk() {
 
 export function ChatHomeScreen() {
   const { chat } = useApp()
+  const { origin } = useSession()
   const place = usePlace()
   const ask = useAsk()
   useEffect(() => chat.send({ type: 'closed' }), [chat])
+  // 沒有出發位置就問不了：先去選，選好回來這裡。用 replace，在選位置頁按返回不會又被彈回來。
+  if (!origin) return <Navigate to="/origin?next=%2Fchat" replace />
   return (
     <>
       <BrandHeader>

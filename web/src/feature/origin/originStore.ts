@@ -28,3 +28,13 @@ export const createOrigin = (locator: Locator, onLocated: (origin: Origin) => vo
     send({ type: 'located' })
     onLocated(result)
   })
+
+/** 選好位置後要回去的頁（網址的 `?next=`）；只收站內路徑，其他都回首頁。 */
+export function returnPath(search: string): string {
+  const next = new URLSearchParams(search).get('next') ?? ''
+  return /^\/(?![/\\])/.test(next) ? next : '/'
+}
+
+/** 在選位置的幾個畫面之間換頁時，把 `?next=` 帶著走。 */
+export const withNext = (path: string, next: string) =>
+  next === '/' ? path : `${path}?next=${encodeURIComponent(next)}`

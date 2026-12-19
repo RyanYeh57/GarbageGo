@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatTurn } from '../data/models'
-import { createSession } from '../data/session'
+import { createRememberedSession, createSession } from '../data/session'
 import {
   at, failed, fakeApi, item, liveEta, NO_ETA, ok, ORIGIN, recommendation, settle, stop, walkRoute,
 } from '../test/fixtures'
 import { createChat, MAX_QUESTION_LENGTH, MAX_REPLY_LENGTH, reduceChat } from './chat/chatStore'
 import { createHome } from './home/homeStore'
 import { createNearby, nearbyRows } from './nearby/nearbyStore'
-import { createOrigin } from './origin/originStore'
+import { createOrigin, returnPath } from './origin/originStore'
 import { createPick } from './origin/pickStore'
 import { createSettings, parseSimulatedAt } from './settings/settingsStore'
 import { createStop } from './stop/stopStore'
@@ -326,3 +326,69 @@ describe('settings', () => {
   })
 })
 
+
+describe('remembered session', () => {
+  /** A Storage stand-in, so tests never touch the real sessionStorage. */
+  function memoryStorage(items: Record<string, string> = {}) {
+    return {
+      items,
+      getItem: (key: string) => items[key] ?? null,
+      setItem: (key: string, value: string) => void (items[key] = value),
+      removeItem: (key: string) => void delete items[key],
+    }
+  }
+
+  it('keeps the origin across a reload of the same tab', () => {
+    const storage = memoryStorage()
+    createRememberedSession(storage).send({ type: 'originChosen', origin: ORIGIN })
+    expect(createRememberedSession(storage).get().origin).toEqual(ORIGIN)
+  })
+
+  it('stores only the coordinates', () => {
+    const storage = memoryStorage()
+    const session = createRememberedSession(storage)
+    session.send({ type: 'originChosen', origin: { ...ORIGIN, extra: 'x' } as typeof ORIGIN })
+    session.send({ type: 'recommended', recommendation: recommendation() })
+    expect(Object.values(storage.items)).toEqual([JSON.stringify({ lat: ORIGIN.lat, lon: ORIGIN.lon })])
+  })
+
+  it.each(['nope', '{"lat":"24","lon":120}', '{"lat":24}', 'null', '{"lat":null,"lon":null}'])(
+    'ignores a broken stored origin: %s',
+    (value) => {
+      const storage = memoryStorage()
+      createRememberedSession(storage).send({ type: 'originChosen', origin: ORIGIN })
+      const key = Object.keys(storage.items)[0]
+      storage.items[key] = value
+      expect(createRememberedSession(storage).get().origin).toBeNull()
+    },
+  )
+
+  it('still works when the browser blocks storage', () => {
+    const blocked = {
+      getItem: () => { throw new Error('blocked') },
+      setItem: () => { throw new Error('blocked') },
+      removeItem: () => { throw new Error('blocked') },
+    }
+    const session = createRememberedSession(blocked)
+    expect(session.get().origin).toBeNull()
+    session.send({ type: 'originChosen', origin: ORIGIN })
+    expect(session.get().origin).toEqual(ORIGIN)
+  })
+
+  it('works with no storage at all', () => {
+    expect(createRememberedSession(null).get().origin).toBeNull()
+  })
+})
+
+describe('return path after choosing an origin', () => {
+  it.each([
+    ['?next=%2Fchat', '/chat'],
+    ['', '/'],
+    ['?next=', '/'],
+    ['?next=%2F%2Fevil.example', '/'],
+    ['?next=https%3A%2F%2Fevil.example', '/'],
+    ['?next=%2F%5Cevil.example', '/'],
+  ])('%s goes to %s', (search, path) => {
+    expect(returnPath(search)).toBe(path)
+  })
+})

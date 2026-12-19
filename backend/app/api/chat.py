@@ -36,6 +36,6 @@ def chat(req: ChatRequest, session: Session = Depends(get_session),
     if not limiter.allow(time.monotonic()):
         raise HTTPException(429, "rate_limited")
     try:
-        return agent.chat(session, client, req.message, req.lat, req.lon, resolve_at(req.at))
+        return agent.chat(session, client, req.message, req.lat, req.lon, resolve_at(req.at), req.history)
     except ChatUnavailable:
         raise HTTPException(503, "chat_unavailable") from None

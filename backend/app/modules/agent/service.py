@@ -1,13 +1,15 @@
-"""/chat: one question, one answer, through a bounded Claude tool loop (docs/specs/2026-12-08-chat-design.md §4)."""
+"""/chat: one question (plus the recent turns the App sends back), answered through a bounded Claude tool loop
+(docs/specs/2026-12-08-chat-design.md §4, 2026-12-18-chat-history-design.md)."""
 import json
 import logging
+from collections.abc import Sequence
 from datetime import datetime
 from functools import lru_cache
 
 import anthropic
 from sqlalchemy.orm import Session
 
-from app.api.schemas import ChatResponse
+from app.api.schemas import ChatResponse, ChatTurn
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
 from app.modules.agent.tools import TOOLS, ToolError, run_tool, strip_coords
@@ -88,10 +90,13 @@ def _run(session: Session, use, lat: float, lon: float, at: datetime) -> tuple[d
             {"tool": use.name, "input": use.input, "result": result})
 
 
-def chat(session: Session, client, message: str, lat: float, lon: float, at: datetime) -> ChatResponse:
+def chat(session: Session, client, message: str, lat: float, lon: float, at: datetime,
+         history: Sequence[ChatTurn] = ()) -> ChatResponse:
     max_rounds = get_settings().chat_max_tool_rounds
     now = at.astimezone(TAIPEI)
-    messages: list[dict] = [{"role": "user", "content": f"現在時間：{now:%Y-%m-%d %H:%M}（臺北）\n\n{message}"}]
+    messages: list[dict] = [m for t in history for m in ({"role": "user", "content": t.question},
+                                                          {"role": "assistant", "content": t.reply})]
+    messages.append({"role": "user", "content": f"現在時間：{now:%Y-%m-%d %H:%M}（臺北）\n\n{message}"})
     tool_results: list[dict] = []
     calls, tokens_in, tokens_out, request_id = 0, 0, 0, None
 

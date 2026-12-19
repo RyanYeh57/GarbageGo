@@ -6,6 +6,8 @@ import { dateTimeText, shortAddress, unique } from '../../domain/text'
 
 export const MAX_QUESTION_LENGTH = 500
 export const MAX_HISTORY_TURNS = 5
+/** `/chat` 的 history 每個 reply 最多 4000 字；回答本身沒上限，太長要截掉，不然之後每題都被擋（422）。 */
+export const MAX_REPLY_LENGTH = 4000
 
 export type Answer =
   | { type: 'thinking' }
@@ -63,7 +65,7 @@ export function reduceChat(state: ChatState, intent: ChatIntent): ChatState {
 /** 送給 `/chat` 的前幾輪：只取答好的，最多最近 MAX_HISTORY_TURNS 輪。 */
 export function historyOf(turns: Turn[]): ChatTurn[] {
   return turns
-    .flatMap(({ question, answer }) => (answer.type === 'ready' ? [{ question, reply: answer.reply }] : []))
+    .flatMap(({ question, answer }) => (answer.type === 'ready' ? [{ question, reply: answer.reply.slice(0, MAX_REPLY_LENGTH) }] : []))
     .slice(-MAX_HISTORY_TURNS)
 }
 

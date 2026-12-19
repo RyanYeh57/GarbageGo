@@ -4,7 +4,7 @@ import { createSession } from '../data/session'
 import {
   at, failed, fakeApi, item, liveEta, NO_ETA, ok, ORIGIN, recommendation, settle, stop, walkRoute,
 } from '../test/fixtures'
-import { createChat, MAX_QUESTION_LENGTH, reduceChat } from './chat/chatStore'
+import { createChat, MAX_QUESTION_LENGTH, MAX_REPLY_LENGTH, reduceChat } from './chat/chatStore'
 import { createHome } from './home/homeStore'
 import { createNearby, nearbyRows } from './nearby/nearbyStore'
 import { createOrigin } from './origin/originStore'
@@ -245,6 +245,13 @@ describe('chat', () => {
     for (const question of ['1', '2', '3', '4', '5', '6', '7']) await askAndWait(question)
     expect(sent[6].history.map((it) => it.question)).toEqual(['2', '3', '4', '5', '6'])
     expect(chat.get().turns).toHaveLength(7)
+  })
+
+  it('cuts very long replies so the next question is not rejected', async () => {
+    const { sent, askAndWait } = recording(async () => ok({ reply: '長'.repeat(4500), tool_results: [], at: at('18:50') }))
+    await askAndWait('A')
+    await askAndWait('B')
+    expect(sent[1].history[0].reply).toHaveLength(MAX_REPLY_LENGTH)
   })
 
   it('asking again while thinking replaces the unanswered turn', async () => {

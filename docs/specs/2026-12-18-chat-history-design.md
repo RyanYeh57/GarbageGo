@@ -102,7 +102,9 @@ user:      現在時間：YYYY-MM-DD HH:MM（臺北）\n\n{message}
 | 驗收 | 結果 |
 |---|---|
 | 1–3 後端 | pytest 387 passed（Mock Claude）：不送 `history` 的舊測試照過；6 輪／reply 4001 字／空問題／問題 501 字都回 422 且沒打 Claude；messages 依 4.2 排好；log 沒有歷史內容 |
-| 4–6 網頁 | Vitest 71 passed（假 API）；`npm run build` 成功。連問兩題畫面有兩輪、第二題帶第一輪；失敗那輪不帶；最多帶 5 輪；思考中又問會換掉沒答的那輪 |
-| 7 真的 Claude | 見下方（要使用者同意才打） |
+| 4–6 網頁 | Vitest 72 passed（假 API）；`npm run build` 成功。連問兩題畫面有兩輪、第二題帶第一輪；失敗那輪不帶；最多帶 5 輪；思考中又問會換掉沒答的那輪 |
+| 7 真的 Claude | 未實測（等使用者同意花費額度） |
+
+最終審查（opus）修正：回答超過 4000 字時，網頁送 history 前先截到 4000 字，不然之後每題都會被 422 擋下。
 
 已知限制：重新整理頁面對話就不見（設計如此）；Android 還是一問一答；回答裡的 Markdown 還是原樣顯示。

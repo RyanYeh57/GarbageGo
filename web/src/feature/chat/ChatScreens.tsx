@@ -232,7 +232,10 @@ const ReadyAnswer = ({ answer }: { answer: Extract<Answer, { type: 'ready' }> })
       <Notice text="這則回答沒有查詢站點資料，請以班表和推薦結果為準。" />
     )}
     {answer.stopId !== null && (
-      <WideButton text="查看站點與時間" icon="chevronRight" to={`/stops/${answer.stopId}`} secondary />
+      <>
+        <WideButton text="查看步行路線" icon="walk" to={`/stops/${answer.stopId}/walk`} />
+        <WideButton text="查看站點與時間" icon="chevronRight" to={`/stops/${answer.stopId}`} secondary />
+      </>
     )}
   </>
 )

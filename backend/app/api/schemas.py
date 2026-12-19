@@ -148,11 +148,18 @@ class WalkRoute(WalkEstimate):
     coordinates: list[tuple[float, float]] = Field(description="[lon, lat] pairs (GeoJSON order)")
 
 
+class ChatTurn(BaseModel):
+    """One earlier question and its answer, sent back by the App (the backend stores no conversation)."""
+    question: str = Field(min_length=1, max_length=500)
+    reply: str = Field(min_length=1, max_length=4000)
+
+
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=500)
     lat: Lat
     lon: Lon
     at: TaipeiDatetime | None = None
+    history: list[ChatTurn] = Field(default_factory=list, max_length=5, description="Most recent turns, oldest first")
 
 
 class ChatResponse(BaseModel):

@@ -102,6 +102,18 @@ it('Enter sends the question, but not while choosing Zhuyin characters', async (
   expect(calls.filter((call) => call === 'chat')).toHaveLength(1)
 })
 
+it('the answer page keeps earlier turns so you can follow up', async () => {
+  const { user, calls } = open('/chat')
+  await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))
+  await screen.findByText('先去示範路 1 號。')
+  await user.click(screen.getByRole('link', { name: '撰寫問題' }))
+  await user.type(screen.getByLabelText('你的問題'), '那 19:30 呢{Enter}')
+  expect(await screen.findByText('那 19:30 呢')).toBeTruthy()
+  expect(screen.getByText('現在出門，去哪一站比較來得及？')).toBeTruthy()
+  await waitFor(() => expect(screen.getAllByText('先去示範路 1 號。')).toHaveLength(2))
+  expect(calls.filter((call) => call === 'chat')).toHaveLength(2)
+})
+
 it('when the AI is unavailable, offers the recommendation instead', async () => {
   const { user } = open('/chat', { api: { chat: async () => failed({ kind: 'server', status: 503 }) } })
   await user.click(screen.getByRole('button', { name: '附近今天哪些站收資源回收？' }))

@@ -6,6 +6,7 @@ from datetime import time
 
 import pytest
 
+from app.api.schemas import ChatTurn
 from app.core.config import get_settings
 from app.modules.agent import service
 from app.modules.agent.service import SYSTEM_PROMPT, ChatUnavailable, chat, get_claude_client
@@ -144,6 +145,24 @@ def test_chat_log_has_counts_but_no_question_or_location(db_session, add_stop, m
     assert "秘密路" not in log and "答案內容" not in log and str(USER[0]) not in log
 
 
+def test_chat_sends_history_before_the_question(db_session):
+    c = FakeClient([resp([text("好")], "end_turn")])
+    history = [ChatTurn(question="晚上 7 點要倒垃圾", reply="你是 19:00 出發，還是 19:00 前要倒完？")]
+    chat(db_session, c, "出發", *USER, MONDAY, history)
+    sent = c.calls[0]["messages"]
+    assert sent[0] == {"role": "user", "content": "晚上 7 點要倒垃圾"}
+    assert sent[1] == {"role": "assistant", "content": "你是 19:00 出發，還是 19:00 前要倒完？"}
+    assert sent[2]["role"] == "user" and sent[2]["content"].endswith("出發")
+    assert "現在時間" in sent[2]["content"] and "現在時間" not in sent[0]["content"]
+
+
+def test_chat_log_leaves_out_history(db_session, caplog):
+    c = FakeClient([resp([text("好")], "end_turn")])
+    with caplog.at_level(logging.INFO, logger="garbagego.chat"):
+        chat(db_session, c, "出發", *USER, MONDAY, [ChatTurn(question="我家在秘密路3號", reply="舊回答內容")])
+    assert "秘密路" not in caplog.text and "舊回答內容" not in caplog.text
+
+
 def test_system_prompt_explains_maybe_passed():
     assert "maybe_passed" in SYSTEM_PROMPT
 
@@ -168,8 +187,15 @@ def test_system_prompt_only_answers_for_current_location():
 
 
 def test_system_prompt_limits_offers_and_follow_ups():
-    for word in ("工具做不到", "看不到上一句", "要不要我", "跟工具結果不一樣"):
+    for word in ("工具做不到", "跟工具結果不一樣"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_reads_history_but_requeries_numbers():
+    for word in ("最近幾輪", "這一輪重新用工具查", "不要沿用前面回答裡的數字"):
+        assert word in SYSTEM_PROMPT
+    for gone in ("看不到上一句", "記住之前的對話"):
+        assert gone not in SYSTEM_PROMPT
 
 
 def test_system_prompt_says_feasibility_is_walking_only():

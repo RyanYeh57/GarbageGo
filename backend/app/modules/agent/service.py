@@ -1,13 +1,15 @@
-"""/chat: one question, one answer, through a bounded Claude tool loop (docs/specs/2026-12-08-chat-design.md §4)."""
+"""/chat: one question (plus the recent turns the App sends back), answered through a bounded Claude tool loop
+(docs/specs/2026-12-08-chat-design.md §4, 2026-12-18-chat-history-design.md)."""
 import json
 import logging
+from collections.abc import Sequence
 from datetime import datetime
 from functools import lru_cache
 
 import anthropic
 from sqlalchemy.orm import Session
 
-from app.api.schemas import ChatResponse
+from app.api.schemas import ChatResponse, ChatTurn
 from app.core.clock import TAIPEI
 from app.core.config import get_settings
 from app.modules.agent.tools import TOOLS, ToolError, run_tool, strip_coords
@@ -36,8 +38,8 @@ SYSTEM_PROMPT = """你是 GarbageGo 的倒垃圾小幫手，服務臺中市的�
 - day_schedule 回日期不能查的錯誤時，告訴使用者能查哪幾天。
 - 不要說出任何座標。
 - 工具只能查使用者現在的位置附近。使用者問別的地方（例如「逢甲大學附近」「我公司那邊」），說目前只能查你現在所在位置附近，請到那裡再問；不要拿現在位置的結果回答別的地方。
-- 不要答應工具做不到的事。工具做不到：用地址或地名查、查別的位置、改 recommend_stops 的範圍（固定 500 公尺）、記住之前的對話。
-- 每次提問都是獨立的，你看不到上一句，使用者回「好」你也不知道指什麼。不要問「要不要我…？」；想讓使用者再問，直接給一句完整的話讓他照著問，例如：可以再問我「今天 19:30 出發去倒」。
+- 不要答應工具做不到的事。工具做不到：用地址或地名查、查別的位置、改 recommend_stops 的範圍（固定 500 公尺）。
+- 你看得到這段對話最近幾輪。使用者說「那 19:30 呢」「出發」「好」，照前面的對話理解。但時間、ETA、地址、步行時間、距離，一律這一輪重新用工具查，不要沿用前面回答裡的數字。
 - 使用者說的跟工具結果不一樣時（例如說車已經走了、錯過了，但 ETA 的 status 不是 passed，或 day_schedule 是 none），先講出不一樣：「系統顯示這裡今天的車還沒經過，預計幾點到」，再回答。不要照使用者的說法當成事實。
 - 跟倒垃圾無關的問題，說明你只能回答倒垃圾相關的事。"""
 
@@ -88,10 +90,13 @@ def _run(session: Session, use, lat: float, lon: float, at: datetime) -> tuple[d
             {"tool": use.name, "input": use.input, "result": result})
 
 
-def chat(session: Session, client, message: str, lat: float, lon: float, at: datetime) -> ChatResponse:
+def chat(session: Session, client, message: str, lat: float, lon: float, at: datetime,
+         history: Sequence[ChatTurn] = ()) -> ChatResponse:
     max_rounds = get_settings().chat_max_tool_rounds
     now = at.astimezone(TAIPEI)
-    messages: list[dict] = [{"role": "user", "content": f"現在時間：{now:%Y-%m-%d %H:%M}（臺北）\n\n{message}"}]
+    messages: list[dict] = [m for t in history for m in ({"role": "user", "content": t.question},
+                                                          {"role": "assistant", "content": t.reply})]
+    messages.append({"role": "user", "content": f"現在時間：{now:%Y-%m-%d %H:%M}（臺北）\n\n{message}"})
     tool_results: list[dict] = []
     calls, tokens_in, tokens_out, request_id = 0, 0, 0, None
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useApp, useSession } from '../../appContext'
 import { useStore } from '../../core/mvi'
@@ -135,7 +135,7 @@ export function ChatDraftScreen() {
           </div>
           <WideButton text="送出問題" icon="send" onClick={() => ask(draft)} />
           <p className="t-small muted">
-            每次提問都是獨立的，AI 不記得上一題。問題會送到後端的 AI 服務，請不要輸入個人資料。
+            AI 會參考這段對話最近 5 輪，回到問答首頁就會清掉。問題會送到後端的 AI 服務，請不要輸入個人資料。
           </p>
         </Scroll>
       </form>
@@ -144,26 +144,39 @@ export function ChatDraftScreen() {
 }
 
 export function ChatAnswerScreen() {
-  const { question, answer } = useStore(useApp().chat)
-  if (!answer) return <Navigate to="/chat" replace />
+  const { turns } = useStore(useApp().chat)
+  const latest = useRef<HTMLParagraphElement>(null)
+  // 新的一輪出現時捲到它的問題；回答很長時才看得到開頭（jsdom 沒有 scrollIntoView）。
+  useEffect(() => latest.current?.scrollIntoView?.({ block: 'start' }), [turns.length])
+  if (!turns.length) return <Navigate to="/chat" replace />
+  const last = turns.at(-1)!
   return (
     <>
       <ScreenHeader title="清運問答" trailing={<InfoLink />} />
       <Scroll top={17} gap={17}>
-        <p className="question t-medium">{question}</p>
-        <IconText icon="truck" size={18} className="t-en teal" text="GarbageGo" />
-        <div className="answer" aria-live="polite">
-          {answer.type === 'thinking' && (
-            <p className="thinking t-body muted">
-              <Spinner size={20} />
-              思考中…
-            </p>
-          )}
-          {answer.type === 'failed' && <FailedAnswer error={answer.error} />}
-          {answer.type === 'ready' && <ReadyAnswer answer={answer} />}
-        </div>
+        {turns.map(({ question, answer }, index) => {
+          const isLast = index === turns.length - 1
+          return (
+            <Fragment key={index}>
+              <p className="question t-medium" ref={isLast ? latest : undefined}>
+                {question}
+              </p>
+              <IconText icon="truck" size={18} className="t-en teal" text="GarbageGo" />
+              <div className="answer" aria-live={isLast ? 'polite' : undefined}>
+                {answer.type === 'thinking' && (
+                  <p className="thinking t-body muted">
+                    <Spinner size={20} />
+                    思考中…
+                  </p>
+                )}
+                {answer.type === 'failed' && <FailedAnswer error={answer.error} />}
+                {answer.type === 'ready' && <ReadyAnswer answer={answer} />}
+              </div>
+            </Fragment>
+          )
+        })}
       </Scroll>
-      {answer.type !== 'thinking' && <AskBar placeholder="再問一個清運問題…" />}
+      {last.answer.type !== 'thinking' && <AskBar placeholder="再問一個清運問題…" />}
       <BottomBar />
     </>
   )

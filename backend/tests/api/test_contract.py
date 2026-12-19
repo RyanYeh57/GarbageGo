@@ -77,6 +77,24 @@ def test_chat_validation_does_not_count(chat_client):
     assert c.post("/chat", json=BODY).status_code == 200
 
 
+def test_chat_accepts_history(chat_client):
+    c, fake = chat_client([resp([text_block("好")], "end_turn")])
+    r = c.post("/chat", json={**BODY, "history": [{"question": "q", "reply": "a"}]})
+    assert r.status_code == 200 and len(fake.calls[0]["messages"]) == 3
+
+
+@pytest.mark.parametrize("history", [
+    [{"question": "q", "reply": "a"}] * 6,
+    [{"question": "q", "reply": "a" * 4001}],
+    [{"question": "", "reply": "a"}],
+    [{"question": "q" * 501, "reply": "a"}],
+])
+def test_chat_rejects_bad_history(chat_client, history):
+    c, fake = chat_client([])
+    assert c.post("/chat", json={**BODY, "history": history}).status_code == 422
+    assert fake.calls == []
+
+
 def test_nearby_returns_candidates(client_with_db, db_session):
     db_session.execute(text(
         "INSERT INTO collection_stops (source_index, area, village, caption, task_type, geom, geocode_level) "

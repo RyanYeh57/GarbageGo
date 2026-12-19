@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import type { ChatTurn } from '../data/models'
 import { createSession } from '../data/session'
 import {
   at, failed, fakeApi, item, liveEta, NO_ETA, ok, ORIGIN, recommendation, settle, stop, walkRoute,
 } from '../test/fixtures'
-import { createChat, MAX_QUESTION_LENGTH, reduceChat } from './chat/chatStore'
+import { createChat, MAX_QUESTION_LENGTH, MAX_REPLY_LENGTH, reduceChat } from './chat/chatStore'
 import { createHome } from './home/homeStore'
 import { createNearby, nearbyRows } from './nearby/nearbyStore'
 import { createOrigin } from './origin/originStore'
@@ -160,9 +161,28 @@ describe('chat', () => {
   const ask = async (overrides: Parameters<typeof fakeApi>[0]) => {
     const chat = createChat(fakeApi(overrides).api, createSession({ origin: ORIGIN }))
     chat.send({ type: 'ask', question: ' 現在去哪？ ' })
-    expect(chat.get()).toEqual({ draft: '', question: '現在去哪？', answer: { type: 'thinking' } })
+    expect(chat.get()).toEqual({ draft: '', turns: [{ question: '現在去哪？', answer: { type: 'thinking' } }] })
     await settle()
-    return chat.get().answer
+    return chat.get().turns.at(-1)!.answer
+  }
+
+  /** 記下每次送給 /chat 的問題與 history。 */
+  const recording = (reply: (question: string) => Promise<any> = async () => ok({ reply: '答', tool_results: [], at: at('18:50') })) => {
+    const sent: { question: string; history: ChatTurn[] }[] = []
+    const chat = createChat(
+      fakeApi({
+        chat: async (question, _origin, history) => {
+          sent.push({ question, history })
+          return reply(question)
+        },
+      }).api,
+      createSession({ origin: ORIGIN }),
+    )
+    const askAndWait = async (question: string) => {
+      chat.send({ type: 'ask', question })
+      await settle()
+    }
+    return { chat, sent, askAndWait }
   }
 
   it('builds the headline and basis from what the AI looked up', async () => {
@@ -196,7 +216,52 @@ describe('chat', () => {
     chat.send({ type: 'ask', question: '問' })
     chat.send({ type: 'closed' })
     await settle()
-    expect(chat.get()).toEqual({ draft: '', question: '', answer: null })
+    expect(chat.get()).toEqual({ draft: '', turns: [] })
+  })
+
+  it('sends earlier answered turns as history', async () => {
+    const { chat, sent, askAndWait } = recording()
+    await askAndWait('A')
+    await askAndWait('B')
+    expect(sent).toEqual([
+      { question: 'A', history: [] },
+      { question: 'B', history: [{ question: 'A', reply: '答' }] },
+    ])
+    expect(chat.get().turns).toHaveLength(2)
+  })
+
+  it('leaves failed turns out of the history', async () => {
+    const { chat, sent, askAndWait } = recording(async (question) =>
+      question === 'A' ? failed({ kind: 'server', status: 503 }) : ok({ reply: '答', tool_results: [], at: at('18:50') }),
+    )
+    await askAndWait('A')
+    await askAndWait('B')
+    expect(sent[1].history).toEqual([])
+    expect(chat.get().turns[0].answer.type).toBe('failed')
+  })
+
+  it('sends at most the last 5 turns', async () => {
+    const { chat, sent, askAndWait } = recording()
+    for (const question of ['1', '2', '3', '4', '5', '6', '7']) await askAndWait(question)
+    expect(sent[6].history.map((it) => it.question)).toEqual(['2', '3', '4', '5', '6'])
+    expect(chat.get().turns).toHaveLength(7)
+  })
+
+  it('cuts very long replies so the next question is not rejected', async () => {
+    const { sent, askAndWait } = recording(async () => ok({ reply: '長'.repeat(4500), tool_results: [], at: at('18:50') }))
+    await askAndWait('A')
+    await askAndWait('B')
+    expect(sent[1].history[0].reply).toHaveLength(MAX_REPLY_LENGTH)
+  })
+
+  it('asking again while thinking replaces the unanswered turn', async () => {
+    const { chat, sent } = recording()
+    chat.send({ type: 'ask', question: 'A' })
+    chat.send({ type: 'ask', question: 'B' })
+    await settle()
+    expect(chat.get().turns.map((it) => it.question)).toEqual(['B'])
+    expect(chat.get().turns[0].answer.type).toBe('ready')
+    expect(sent.at(-1)).toEqual({ question: 'B', history: [] })
   })
 
   it('ignores blank questions and cuts long drafts', async () => {

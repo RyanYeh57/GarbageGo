@@ -95,6 +95,12 @@ export interface ChatResponse {
   at: string
 }
 
+/** 送回 `/chat` 的前一輪問答（後端不存對話）。 */
+export interface ChatTurn {
+  question: string
+  reply: string
+}
+
 export interface Health {
   status: 'ok'
   db: 'ok' | 'error'

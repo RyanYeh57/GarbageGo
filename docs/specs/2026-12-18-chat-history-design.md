@@ -1,7 +1,7 @@
 # 問答：可以接著問（對話紀錄）
 
 - 日期：2026-12-18
-- 狀態：Planned（使用者 2026-12-18 確認設計；計畫：`docs/plans/2026-12-18-chat-history.md`）
+- 狀態：Implemented / Unverified（使用者 2026-12-18 確認設計；計畫：`docs/plans/2026-12-18-chat-history.md`；實作結果見 §7）
 - 分支：`feat/chat-history`
 - 相關：`2026-12-08-chat-design.md` §2（原本「不做：記得前面的對話」）、`2026-12-17-web-app-design.md`
 
@@ -78,7 +78,7 @@ user:      現在時間：YYYY-MM-DD HH:MM（臺北）\n\n{message}
 - 送出時帶最近 5 輪**已經答好**（`ready`）的問答當 `history`；失敗的那輪不帶。
 - 回答頁把每一輪往下排（問題泡泡 → 回答），新的一輪出現時，捲到那一輪的問題（回答很長時才看得到開頭）。每輪保留自己的「回答依據」和「查看站點與時間」。
 - 「再問一個」照現在的流程：按下去到撰寫頁，送出後回到回答頁，看到整段對話。
-- 撰寫頁那句「每次提問都是獨立的，AI 不記得上一題」改成「AI 會參考這段對話最近 5 輪；回到問答首頁就會清掉。請不要輸入個人資料。」
+- 撰寫頁那句「每次提問都是獨立的，AI 不記得上一題」改成「AI 會參考這段對話最近 5 輪，回到問答首頁就會清掉。問題會送到後端的 AI 服務，請不要輸入個人資料。」（實作時保留「送到後端的 AI 服務」這句隱私說明）
 
 ## 5. 驗收
 
@@ -96,3 +96,13 @@ user:      現在時間：YYYY-MM-DD HH:MM（臺北）\n\n{message}
 
 - 回答頁泡泡的樣式沿用現有 `question`／`answer` class，不另外設計。
 - 要更新的文件：`2026-12-08-chat-design.md` §2、`docs/architecture/api-reference.md`（`/chat`）、`docs/architecture/app-integration.md`（若有寫一問一答）、`DESIGN.md` LLM Agent／Web UI 列。
+
+## 7. 實作結果（2026-12-19）
+
+| 驗收 | 結果 |
+|---|---|
+| 1–3 後端 | pytest 387 passed（Mock Claude）：不送 `history` 的舊測試照過；6 輪／reply 4001 字／空問題／問題 501 字都回 422 且沒打 Claude；messages 依 4.2 排好；log 沒有歷史內容 |
+| 4–6 網頁 | Vitest 71 passed（假 API）；`npm run build` 成功。連問兩題畫面有兩輪、第二題帶第一輪；失敗那輪不帶；最多帶 5 輪；思考中又問會換掉沒答的那輪 |
+| 7 真的 Claude | 見下方（要使用者同意才打） |
+
+已知限制：重新整理頁面對話就不見（設計如此）；Android 還是一問一答；回答裡的 Markdown 還是原樣顯示。

@@ -223,6 +223,7 @@ docker compose logs tunnel | Select-String "https://.*trycloudflare.com"
 | 沒設 Key 時 | 回 503 `chat_unavailable`（2026-12-11 實測；這天之前的版本會回 500 純文字） |
 | 次數限制 | 全站每分鐘 10 次，超過回 429 |
 | 回什麼 | `reply`（中文回答）＋ `tool_results`（AI 查了哪些資料，含座標，可以拿來在地圖上標點） |
+| 接著問 | 選填 `history`：App 每次帶最近 5 輪問答，AI 才看得懂「那 19:30 呢」。後端不存對話；不帶就是一問一答（網頁 2026-12-18 起有帶，Android 還沒有） |
 
 **App 的做法：** `/chat` 只要不是 200，就顯示「AI 助理暫時不能用」，並給一個按鈕直接打 `/recommendations`。這樣不管 503 還是其他錯誤，App 都不會壞。
 

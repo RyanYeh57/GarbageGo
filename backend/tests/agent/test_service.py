@@ -198,6 +198,12 @@ def test_system_prompt_reads_history_but_requeries_numbers():
         assert gone not in SYSTEM_PROMPT
 
 
+def test_system_prompt_sends_recycling_questions_to_nearby_stops():
+    # Without this rule Claude read the tool descriptions as "general waste only" and refused (2026-12-19).
+    for word in ("資源回收", "nearby_stops", "recycle", "表定時段", "不要說成資源回收車幾點到"):
+        assert word in SYSTEM_PROMPT
+
+
 def test_system_prompt_asks_for_plain_text():
     # The App shows the reply as plain text, so Markdown marks would show up as raw ** and |.
     for word in ("純文字", "不要用 Markdown", "**", "表格"):

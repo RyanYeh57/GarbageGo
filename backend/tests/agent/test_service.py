@@ -187,8 +187,15 @@ def test_system_prompt_only_answers_for_current_location():
 
 
 def test_system_prompt_limits_offers_and_follow_ups():
-    for word in ("工具做不到", "看不到上一句", "要不要我", "跟工具結果不一樣"):
+    for word in ("工具做不到", "跟工具結果不一樣"):
         assert word in SYSTEM_PROMPT
+
+
+def test_system_prompt_reads_history_but_requeries_numbers():
+    for word in ("最近幾輪", "這一輪重新用工具查", "不要沿用前面回答裡的數字"):
+        assert word in SYSTEM_PROMPT
+    for gone in ("看不到上一句", "記住之前的對話"):
+        assert gone not in SYSTEM_PROMPT
 
 
 def test_system_prompt_says_feasibility_is_walking_only():

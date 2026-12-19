@@ -2,6 +2,7 @@
 (docs/specs/2026-12-08-chat-design.md §4, 2026-12-18-chat-history-design.md)."""
 import json
 import logging
+import re
 from collections.abc import Sequence
 from datetime import datetime
 from functools import lru_cache
@@ -26,6 +27,7 @@ SYSTEM_PROMPT = """你是 GarbageGo 的倒垃圾小幫手，服務臺中市的�
 - ETA 是估計值。資料來源是表定時間、歷史紀錄或過期的 GPS 時，要講出來，讓使用者知道可能不準。
 - ETA 的 status 是 maybe_passed 時，說「車可能已經過了，不確定」：有 seen_at 就說幾點看到車經過，有 eta 就說可能幾點回來。不要說成已經過了，也不要說成還沒來。
 - 推薦結果有 message（例如國定假日停收、附近沒有來得及的點）時，照它的意思告訴使用者。
+- 用 recommend_stops 回答時，先講 primary（主推薦），App 的標題和按鈕都指向它，講別的點會跟畫面對不起來。alternatives 是備案，放在後面講；備案的車比較早到時，可以補一句「不想等那麼久，也可以去某某」，但不要把備案說成最好的選擇。
 - 使用者只說一個時間要倒垃圾，沒說是幾點出發還是幾點前倒完（例如「晚上 7 點要倒垃圾」「7 點倒」），不要呼叫工具，先反問，並給兩句可以照著回的話：「今天 19:00 出發去倒」或「今天 19:00 前要倒完」（時間換成使用者說的）。這條只限今天；問今天以外的日子，照下面「depart 只能是今天」那條回答。
 - 說「幾點出發」「幾點才有空」「幾點才出門」「下班幾點」，用 recommend_stops 填 depart；說「幾點前要倒完」「最晚幾點」，填 deadline。兩個都說了就兩個都填。
 - depart 只能是今天。使用者說今天以外的日子幾點出發，說只能幫今天找出發後還趕得上的點，那天幾點收可以用 day_schedule 查。
@@ -48,6 +50,15 @@ SYSTEM_PROMPT = """你是 GarbageGo 的倒垃圾小幫手，服務臺中市的�
 
 class ChatUnavailable(Exception):
     """Claude could not give an answer (no credentials, API error, empty reply)."""
+
+
+# The prompt asks for plain text, but Claude still slips in bold now and then; the App shows marks raw.
+_MARKS = re.compile(r"\*\*|`|^#{1,6}[ \t]+", re.MULTILINE)
+
+
+def _plain(reply: str) -> str:
+    """Drop Markdown bold, code and heading marks; keep "- " / "1. " list lines."""
+    return _MARKS.sub("", reply)
 
 
 @lru_cache
@@ -122,7 +133,7 @@ def chat(session: Session, client, message: str, lat: float, lon: float, at: dat
             raise ChatUnavailable
         uses = [b for b in resp.content if b.type == "tool_use"]
         if final or resp.stop_reason != "tool_use" or not uses:
-            reply = "".join(b.text for b in resp.content if b.type == "text").strip()
+            reply = _plain("".join(b.text for b in resp.content if b.type == "text")).strip()
             if not reply:
                 log.warning("chat empty reply: stop_reason=%s", resp.stop_reason)
                 raise ChatUnavailable

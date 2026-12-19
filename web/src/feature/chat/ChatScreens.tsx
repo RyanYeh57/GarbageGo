@@ -147,7 +147,10 @@ export function ChatAnswerScreen() {
   const { turns } = useStore(useApp().chat)
   const latest = useRef<HTMLParagraphElement>(null)
   // 新的一輪出現時捲到它的問題；回答很長時才看得到開頭（jsdom 沒有 scrollIntoView）。
-  useEffect(() => latest.current?.scrollIntoView?.({ block: 'start' }), [turns.length])
+  // Block body on purpose: newer Chrome returns a Promise, and React would call it as the cleanup.
+  useEffect(() => {
+    latest.current?.scrollIntoView?.({ block: 'start' })
+  }, [turns.length])
   if (!turns.length) return <Navigate to="/chat" replace />
   const last = turns.at(-1)!
   return (

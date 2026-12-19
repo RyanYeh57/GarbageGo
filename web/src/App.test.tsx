@@ -132,6 +132,21 @@ it('the answer page keeps earlier turns so you can follow up', async () => {
   expect((screen.getByRole('textbox', { name: '接著問' }) as HTMLTextAreaElement).value).toBe('')
 })
 
+it('an answer that picks a stop links straight to its walking route', async () => {
+  const tool_results = [{ tool: 'recommend_stops', result: recommendation() }]
+  const { user } = open('/chat', { api: { chat: async () => ok({ reply: '好', tool_results, at: '2026-11-23T18:50:00+08:00' }) } })
+  await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))
+  await user.click(await screen.findByRole('link', { name: '查看步行路線' }))
+  expect(await screen.findByRole('heading', { name: '步行路線' })).toBeTruthy()
+})
+
+it('an answer without a picked stop has no walking link', async () => {
+  const { user } = open('/chat')
+  await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))
+  await screen.findByText('先去示範路 1 號。')
+  expect(screen.queryByRole('link', { name: '查看步行路線' })).toBeNull()
+})
+
 it('you can type the next question while the AI is thinking, but not send it yet', async () => {
   const { user } = open('/chat', { api: { chat: () => new Promise(() => {}) } })
   await user.click(screen.getByRole('button', { name: '現在出門，去哪一站比較來得及？' }))

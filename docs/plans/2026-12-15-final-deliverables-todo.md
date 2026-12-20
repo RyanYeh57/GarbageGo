@@ -39,21 +39,21 @@
 | 1-2 | `/chat` 用真的 API Key 實測一次（目前只有 Mock 測試） | | [ ] |
 | 1-3 | 決定正式部署主機，跑起後端 + Tunnel（`docs/architecture/deploy-host.md`） | | [ ] |
 | 1-4 | 匯入最新 GPS 資料（`work-items.md` A3） | | [ ] |
-| 1-5 | Demo site（依 0-3 決定的做法） | | [ ] |
-| 1-6 | 整理 `README.md`：安裝、執行、Demo 連結 | | [ ] |
+| 1-5 | Demo site（依 0-3 決定的做法） | | [x] 2026-12-20 直接用線上版 https://garbagego.anjyue.com |
+| 1-6 | 整理 `README.md`：安裝、執行、Demo 連結 | | [x] 2026-12-20（PR #45） |
 | 1-7 | 檢查 repo 沒有 `.env`、Key、憑證 | | [ ] |
 
 ### #2 會議論文格式稿 🟡
 
 | 編號 | 工作 | 誰 | 完成 |
 |---|---|---|---|
-| 2-1 | 確認論文格式（例如 IEEE 雙欄）和頁數限制 | | [ ] |
+| 2-1 | 確認論文格式（例如 IEEE 雙欄）和頁數限制 | | [x] 2026-12-20 使用者決定 IEEE 雙欄、英文、LaTeX；頁數上限未知 |
 | 2-2 | 補推薦評估：趕上率（真的趕得上垃圾車的比例）。設計見 `docs/specs/2026-12-15-recommendation-catch-rate-design.md`；結果見 `docs/research/recommendation-evaluation.md` | | [x] |
-| 2-3 | 視時間補 GIS、Agent 評估（目前是 Planned） | | [ ] |
-| 2-3a | 論文「未來工作」寫機器學習改良 ETA（分位數迴歸、路過 vs 真的收運分類），用 2026-12-11 之後新收的 GPS 當新測試段。2026-12-15 決定期末不做 | | [ ] |
-| 2-4 | 把 Proposal 6 章改寫成論文：Abstract、Introduction、Related Work、Method、Experiments、Results、Conclusion | | [ ] |
-| 2-5 | 放 ETA 評估結果（`docs/research/eta-evaluation.md`，圖在 `docs/research/img/`） | | [ ] |
-| 2-6 | 檢查引用：不虛構來源、不寫沒跑過的結果 | | [ ] |
+| 2-3 | 視時間補 GIS、Agent 評估（目前是 Planned） | | 不做（截止前 2～3 天），論文寫進限制與未來工作 |
+| 2-3a | 論文「未來工作」寫機器學習改良 ETA（分位數迴歸、路過 vs 真的收運分類），用 2026-12-11 之後新收的 GPS 當新測試段。2026-12-15 決定期末不做 | | [x] 已寫進論文 §VIII |
+| 2-4 | 把 Proposal 6 章改寫成論文：Abstract、Introduction、Related Work、Method、Experiments、Results、Conclusion | | 初稿 2026-12-20：`docs/final/paper/main.tex`（5 頁），作者欄待填 |
+| 2-5 | 放 ETA 評估結果（`docs/research/eta-evaluation.md`，圖在 `docs/research/img/`） | | [x] 用表格（原圖是中文字，不放） |
+| 2-6 | 檢查引用：不虛構來源、不寫沒跑過的結果 | | 引用全取自 `docs/proposal/06-references.md`；[16]、[27] 等條目待逐篇對原文 |
 
 ### #3 影片 10 分鐘 🟢（要等 #1）
 

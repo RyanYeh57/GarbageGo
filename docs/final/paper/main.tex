@@ -1,0 +1,329 @@
+% GarbageGo final paper (IEEE conference, two-column).
+% Build: tectonic -X compile main.tex   (or upload this folder to Overleaf)
+% Every number below comes from docs/research/eta-evaluation.md,
+% docs/research/recommendation-evaluation.md, docs/research/eta-arrivals.md or DESIGN.md.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{newtxtext,newtxmath}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\begin{document}
+
+\title{GarbageGo: Recommending Reachable Garbage-Truck Stops with GPS-Based ETA and a Tool-Grounded LLM Agent}
+
+% TODO(team): replace with real names, affiliation and e-mail.
+\author{\IEEEauthorblockN{Author One, Author Two, Author Three, Author Four}
+\IEEEauthorblockA{Department / University\\
+City, Taiwan\\
+email@example.edu}}
+
+\maketitle
+
+\begin{abstract}
+In Taichung, Taiwan, residents must hand their garbage directly to a truck that stops only briefly at each collection point. Existing apps show schedules and estimated arrival times, but leave residents to work out which stop they can still reach in time. We present GarbageGo, a system that recommends a reachable stop by combining open-data truck GPS, walking time and an uncertainty-aware estimated time of arrival (ETA). Because there is no ground-truth arrival log, we detect arrivals from GPS by interpolating passes near each stop within its scheduled window. An ETA engine layers schedule, history and live delay estimates, and reports a ``maybe passed'' status instead of guessing when evidence is weak. A recommendation engine ranks stops by time slack, defined as the earliest likely arrival minus walking time and a safety buffer. A large language model (LLM) agent answers natural-language questions only through these engines. On a held-out test period evaluated once, with 115,742 detected arrivals, wrong ``already passed'' answers 10 minutes before arrival drop from 19.3\% to 6.7\%. On 5,000 synthetic queries, the recommended stop is caught in 99.9\% of cases with known outcomes, versus 93.6\% for the nearest stop, a gain of 6.3 percentage points (95\% CI 5.5--7.1). The system is deployed as a public web app with an Android client.
+\end{abstract}
+
+\begin{IEEEkeywords}
+estimated time of arrival, waste collection, GPS, open data, recommender systems, large language models, tool use
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Taichung City runs most household waste collection as \emph{hand-to-truck} service: residents wait at a collection point and hand their bags to the truck while it stops there. On national holidays, street collection is replaced by fixed-time, fixed-point service~\cite{tc-holiday}. Missing the truck means keeping the garbage at home until the next slot or finding another stop in time.
+
+The city's official app covers 29 districts, more than 370 routes and more than 20,000 stops, and had about 650,000 downloads by September 2026~\cite{tc-app-news}. It shows truck progress and per-stop estimates, yet its App Store rating was about 2.6 stars from 609 ratings when we checked in November 2026, and many recent one-star reviews complained about wrong timing~\cite{tc-app-store}. A popular third-party app shows walking time but still sorts stops by distance~\cite{garbage-app}. Both answer ``when does the truck come?''. A resident leaving home actually needs a different answer: \emph{which stop can I still reach before the truck leaves?}
+
+Answering this is harder than it looks. The truck GPS feed is open data~\cite{od-gps}, but it is labelled as updated every 10 minutes and contains only the latest position of each vehicle. The stop list~\cite{od-stops} gives announced times and free-text addresses without coordinates. The scheduled time is not the arrival time, and the city's own system estimates delays by simple propagation along the route~\cite{tc-gps-report}. A useful answer must therefore combine where the truck will be, how long the walk takes, and how much the data can be trusted.
+
+We present GarbageGo, a deployed system that addresses this problem. Our contributions are:
+\begin{itemize}
+\item A method to \textbf{detect truck arrivals at stops from sparse GPS} without ground truth, and an evaluation protocol that avoids look-ahead by re-detecting today's arrivals from data available at each question time.
+\item A \textbf{layered ETA engine} (schedule, history, live delay) that reports an explicit status. This includes ``maybe passed'', which cuts wrong ``already passed'' answers from 19.3\% to 6.7\%.
+\item A \textbf{slack-based recommendation} that ranks stops by whether the user can arrive before the earliest likely truck arrival, raising the catch rate over the nearest stop by 6.3 percentage points.
+\item A \textbf{tool-grounded LLM agent} and a public deployment. The agent answers questions in Chinese, but every time, place and walking duration it states comes from the engines.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Vehicle ETA prediction.} Chen et al.\ predict garbage-truck travel time in Hsinchu by clustering trips and fitting a linear regression per cluster, and show nearby stops with ETA in an app~\cite{chen2019travel}. Bus arrival prediction often uses LSTMs, for example tuned by an improved whale algorithm on one route~\cite{zhang2024bus}, or with route embeddings across 20 New York routes, where the authors report an MAE of about 2.0\,min against 2.8\,min for a historical average~\cite{rawat2026bus}. Taichung's operator documents a delay-propagation estimate but no accuracy~\cite{tc-gps-report, tc-ethics}. None of these combines vehicle ETA with the walking time of the person who must meet the vehicle.
+
+\textbf{Waste-collection systems.} Most work optimizes the operator's routes: GIS routing in Dubai~\cite{hassan2025dubai}, and IoT routing, which a meta-analysis finds cuts distance by 21.5\% on average but only 12.4\% with real operating data~\cite{maciel2025iot}. Resident-facing work is thinner. A pilot in Lima pushed truck GPS to 70 residents and reports shorter garbage dwell time on the street, but it uses no ETA or walking time~\cite{duran2026lima}. The Taichung system itself is documented mainly in an agency self-assessment~\cite{tc-ethics}.
+
+\textbf{Walking time.} Open travel-time matrices built on OpenStreetMap~\cite{fink2024helsinki} and GIS walking-route planners~\cite{alshammas2023walking} model pedestrian access, but they do not target collection points or couple walking with a vehicle's arrival.
+
+\textbf{LLMs with tools.} Toolformer~\cite{schick2023toolformer} and ReAct~\cite{yao2023react} let language models call external tools and interleave reasoning with actions. LLMAP lets an LLM parse a route request into constraints while a graph-search algorithm computes the route, and it outperforms using the LLM as the planner~\cite{yuan2025llmap}. We follow the same division of labour: the LLM interprets and explains, and deterministic engines compute.
+
+\textbf{Open-data quality.} A survey of Brazilian agencies found that only 54\% follow their stated update frequency~\cite{tejedo2025brazil}. This matches our experience that open feeds must be validated, not trusted, which is why GarbageGo exposes data freshness to the user.
+
+\section{System Overview}
+\label{sec:system}
+
+GarbageGo is a modular monolith: one FastAPI service backed by PostgreSQL/PostGIS, deployed with Docker Compose on a single cloud VM and exposed through a Cloudflare tunnel. Fig.~\ref{fig:arch} shows the data flow. A guiding rule is that \emph{the LLM understands, the engines compute}: the language model never produces a location, a walking time or an arrival time by itself; it can only call tools that return engine results.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=0.62cm, minimum width=1.9cm, inner sep=2pt},
+  arr/.style={-{Stealth[length=1.6mm]}, thin}]
+  \node[box] (od)  at (0,0)     {Open data\\(GPS, stops)};
+  \node[box] (wk)  at (2.7,0)   {GPS worker\\(every 5 min)};
+  \node[box] (db)  at (5.4,0)   {PostGIS\\+ arrivals};
+  \node[box] (gis) at (0,-1.35) {GIS engine\\(PostGIS, Valhalla)};
+  \node[box] (eta) at (2.7,-1.35) {ETA engine};
+  \node[box] (rec) at (5.4,-1.35) {Recommendation\\engine};
+  \node[draw, dashed, rounded corners=3pt, inner sep=3pt, fit=(gis)(eta)(rec)] (eng) {};
+  \node[box] (api) at (1.35,-2.85) {FastAPI\\(7 endpoints)};
+  \node[box] (llm) at (4.75,-2.85) {LLM agent\\(Claude, 3 tools)};
+  \node[box] (ui)  at (1.35,-4.05) {Web app /\\Android app};
+  \draw[arr] (od) -- (wk);
+  \draw[arr] (wk) -- (db);
+  \draw[arr] (db) -- (eng.north -| db);
+  \draw[arr] (gis) -- (eta);
+  \draw[arr] (eta) -- (rec);
+  \draw[arr] (api.north) -- (api.north |- eng.south);
+  \draw[arr] (llm.north) -- node[right, font=\scriptsize] {tools} (llm.north |- eng.south);
+  \draw[arr, {Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}] (api) -- node[above, font=\scriptsize] {/chat} (llm);
+  \draw[arr, {Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}] (ui) -- (api);
+\end{tikzpicture}
+\caption{GarbageGo architecture. The LLM agent reaches data only through the same engines that serve the app.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Data.} We use two Taichung City open datasets: the collection-stop list with weekly time slots (20,090 stops; 19,479 geocoded with coordinates, mostly by matching against the city's address-point layer) and the real-time garbage-truck GPS feed. We imported 1,710,839 historical GPS records from 2026-10-05 to 2026-11-19; since 2026-12-11 a worker polls the live feed every five minutes, stores new records, and re-detects today's arrivals in the same transaction.
+
+\textbf{Engines.} The GIS engine finds stops within a radius (PostGIS, at most 50 stops, excluding stops whose geocoding was flagged as suspicious) and computes walking time with Valhalla's pedestrian router over OpenStreetMap; if Valhalla fails or exceeds 5\,s it falls back to a straight-line estimate and marks the result. The ETA engine and the recommendation engine are described in Section~\ref{sec:method}.
+
+\textbf{Clients.} A React web app and an Android app (Jetpack Compose) show the recommendation, a stop's weekly schedule and ETA, the walking route on a MapLibre map, and a chat page.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Arrival Detection from GPS}
+There is no ground-truth log of when a truck served a stop, so we detect arrivals from GPS. For each stop with a general-waste slot on a given day, we take its truck's GPS points from 60\,min before to 90\,min after the slot, connect consecutive points that are at most 15\,min apart, and compute the shortest distance from the stop to each segment (TWD97 coordinates). A \emph{pass} is a segment within 100\,m whose interpolated pass time lies between the slot start $-30$\,min and the slot end $+45$\,min. If several passes qualify, the one closest in time to the slot is the arrival. Over the development period this rule produced 229,322 arrivals; the full backfill wrote 345,064. The 100\,m threshold was fixed by design rather than tuned: without ground truth, tuning it on error would be circular. Instead we report coverage at 50, 100 and 150\,m (41.4\%, 57.5\% and 65.1\% of stop-days under the earlier window rule).
+
+\subsection{ETA Estimation}
+For a stop $s$ and query time $t$, the engine returns an estimate $\hat{a}$, a range $[\ell, h]$ and a status. Three baselines are layered:
+\begin{itemize}
+\item \textbf{Schedule:} midpoint of the slot; range from slot start $-9$\,min to slot end $+9$\,min. The offsets are the P10/P90 of arrival minus schedule on development data.
+\item \textbf{History:} mean time of day of arrivals at $s$ on the same weekday in the last 8 weeks (at least 3 records); range from earliest to latest.
+\item \textbf{Live delay shift:} if the truck reported GPS in the last 15\,min and has arrivals today, today's delay is the median of (actual $-$ baseline) over its last three arrivals within 60\,min, and the baseline estimate and range are shifted by it.
+\end{itemize}
+The status tells the user how much to trust the number: \texttt{live}, \texttt{historical}, \texttt{schedule\_only}, \texttt{stale} (GPS older than 15\,min), \texttt{passed}, \texttt{no\_data} (holiday or no slot), and \texttt{maybe\_passed}.
+
+\textbf{Maybe passed.} An early evaluation showed that asking 10\,min before the arrival, 19.3\% of answers wrongly said the truck had already passed, because some trucks drive past a stop before coming back to collect. We therefore added \texttt{maybe\_passed}: (A) at stops where at least 25\% of past arrivals were preceded by an earlier qualifying pass, an early pass yields \texttt{maybe\_passed} instead of \texttt{passed}; (B) when $t > h$ but no pass was seen, the answer is also \texttt{maybe\_passed}. A hard \texttt{passed} is returned only after slot end $+45$\,min. Both thresholds were chosen on development data only.
+
+\subsection{Feasibility-Based Recommendation}
+Given a location and time, the engine takes up to 50 nearby stops, estimates ETA for all of them, drops stops that are \texttt{passed}, \texttt{maybe\_passed} or \texttt{no\_data}, keeps the 10 nearest, and requests walking times in one Valhalla matrix call. For each candidate,
+\begin{equation}
+\mathit{slack} = \ell - (t + w) - b,
+\label{eq:slack}
+\end{equation}
+where $\ell$ is the earliest likely arrival, $w$ the walking time and $b = 180$\,s a safety buffer. A stop is feasible if $\mathit{slack} \ge 0$ (and, if the user gives a deadline, $\hat{a}$ is before it). Feasible stops are ranked by walking time, then data freshness (\texttt{live} before \texttt{stale}, \texttt{historical}, \texttt{schedule\_only}); the first is the primary recommendation and the next two are alternatives. Each result carries risk flags (stale GPS, history only, schedule only, approximate location, straight-line walk) and a templated reason. When nothing is feasible, the system says so instead of guessing.
+
+Using $\ell$ rather than $\hat{a}$ in (\ref{eq:slack}) is deliberately conservative: arriving early and waiting is cheap, missing the truck is not. Algorithm~\ref{alg:rec} summarizes the procedure.
+
+\begin{algorithm}[t]
+\caption{Feasibility-based stop recommendation}
+\label{alg:rec}
+\begin{algorithmic}[1]
+\Require location $p$, time $t$, radius $r$, optional deadline $d$
+\If{$t$ is a national holiday}
+  \State \Return no recommendation, holiday message
+\EndIf
+\State $C \gets$ up to 50 stops within $r$ of $p$, nearest first
+\For{$s \in C$}
+  \State $(\hat{a}_s, \ell_s, h_s, \mathit{status}_s) \gets \textsc{Eta}(s, t)$
+\EndFor
+\State drop $s$ whose status is \texttt{passed}, \texttt{maybe\_passed} or \texttt{no\_data}
+\State drop $s$ with $\ell_s - t - b < 0$, or $\hat{a}_s > d$ if $d$ is given
+\State $C \gets$ the 10 nearest remaining stops
+\State $w_s \gets$ walking time to every $s \in C$ (one Valhalla matrix call; straight line on failure)
+\State $F \gets \{\, s \in C : \ell_s - (t + w_s) - b \ge 0 \,\}$
+\If{$F = \emptyset$}
+  \State \Return no recommendation, ``no stop can be reached in time''
+\EndIf
+\State sort $F$ by $w_s$, then data freshness, then stop id
+\State \Return primary $F_1$, alternatives $F_2, F_3$, each with reason and risks
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Tool-Grounded LLM Agent}
+The \texttt{/chat} endpoint lets users ask in Chinese, e.g., ``I leave at 7\,pm, where should I take my trash?'' Claude (Haiku) is given three tools: \texttt{recommend\_stops} (the engine above, with optional departure time and deadline), \texttt{nearby\_stops} (stops and today's slots, including recycling), and \texttt{day\_schedule} (when trucks reached nearby stops on a past or future date, each marked as GPS-recorded, estimated, or unknown). The agent may use at most three tool rounds. Coordinates are removed from tool results before they reach the model, the system prompt forbids inventing times or places, and a deterministic post-filter strips Markdown. The backend stores no conversation; the client may send the last five turns as history. If the model is unavailable the endpoint returns HTTP 503 rather than a fabricated answer.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Data split.} Days before 2026-11-07 are the development period, used for every threshold and offset. Days from 2026-11-07 to 2026-11-19 are the test period, which contains 8 full collection days. Each test evaluation was run \emph{once}, and no parameter was changed afterwards.
+
+\textbf{No look-ahead.} History uses only development data, and for every question, today's arrivals are re-detected from GPS available before the question time, so the evaluation sees what the live system would have seen.
+
+\textbf{ETA evaluation.} Each of the 115,742 detected test arrivals is queried 10, 30 and 60\,min before it (and 10 and 30\,min after it). We report MAE and RMSE in minutes on the questions all three methods answer, the share of arrivals inside $[\ell, h]$, and the \emph{false-passed} rate: the share of before-arrival questions answered \texttt{passed}, which would wrongly tell a user to stay home.
+
+\textbf{Recommendation evaluation.} We generate 5,000 synthetic queries (seed 42): pick a stop with a general-waste slot that day, move 100--400\,m in a random direction, and ask 0--60\,min before its slot. A primary recommendation is \emph{caught} if the recommended stop has a detected arrival no earlier than query time plus walking time (straight line $\times 1.3$ at 1.2\,m/s, the same for all methods). We compare \texttt{nearest} (nearest stop with an unfinished slot, no ETA) with the GarbageGo pipeline using schedule, history and full ETA. 95\% confidence intervals come from 1,000 bootstrap resamples by day.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{ETA Accuracy}
+
+\begin{table}[t]
+\centering
+\caption{ETA error on the test period (questions all three methods answer, before \texttt{maybe\_passed}).}
+\label{tab:eta}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Lead & Method & MAE (min) & RMSE (min) & In range \\
+\midrule
+10 min & Schedule & 5.15 & 7.48 & 86.6\% \\
+       & History  & 5.01 & 7.49 & 70.0\% \\
+       & Full     & 5.29 & 7.70 & 66.9\% \\
+\midrule
+30 min & Schedule & 5.27 & 7.85 & 86.6\% \\
+       & History  & 5.13 & 7.73 & 69.2\% \\
+       & Full     & 6.42 & 9.37 & 62.1\% \\
+\midrule
+60 min & Schedule & 5.40 & 8.13 & 86.2\% \\
+       & History  & 5.27 & 8.03 & 68.9\% \\
+       & Full     & 6.58 & 9.91 & 62.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:eta} shows that all three methods are within about 5--6.6 minutes on average. History is slightly more accurate than the schedule (0.1--0.15\,min lower MAE) but its range covers far fewer arrivals (69--70\% vs.\ 86--87\%). The live delay shift is the weakest, and gets worse with longer leads. With the current \texttt{maybe\_passed} version, 85.0\%, 86.1\% and 86.3\% of 10-minute-lead estimates (schedule, history, full; 93,815 common questions) fall within 10 minutes of the detected arrival. A simple schedule-based estimate, calibrated on development data, is therefore a strong baseline for this service.
+
+\subsection{False ``Passed'' Answers}
+
+\begin{table}[t]
+\centering
+\caption{Answers 10 min before arrival that say the truck has passed (test period, 115,742 questions).}
+\label{tab:passed}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Before & Hard \texttt{passed} & \texttt{maybe\_passed} \\
+\midrule
+Schedule & 16.9\% & 15.5\% & 1.4\% \\
+History  & 16.6\% & 6.7\%  & 9.9\% \\
+Full     & 19.3\% & 6.7\%  & 11.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:passed} compares the share of wrong ``already passed'' answers before and after adding \texttt{maybe\_passed}. For the full method, hard false-passed answers drop from 19.3\% to 6.7\%. This is not the same as 12.6 points more correct answers: 11.5\% of questions now receive ``maybe passed'', an honest ``unsure''. The schedule method barely improves because it does not use history, so rule A cannot fire. At 30 and 60\,min leads, hard false-passed answers are at most 0.9\% and 0.1\%. After the truck has come, fewer than 0.1\% of answers 10\,min later still say it has not passed.
+
+\subsection{Catching the Truck}
+
+\begin{table}[t]
+\centering
+\caption{Recommendation on 5,000 synthetic test queries (95\% CI by day).}
+\label{tab:catch}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Answered & Catch rate & 95\% CI \\
+\midrule
+Nearest  & 99.8\% & 93.6\% & 92.8--94.4 \\
+Schedule & 96.8\% & 99.8\% & 99.7--99.9 \\
+History  & 97.4\% & 99.8\% & 99.7--99.9 \\
+Full     & 97.0\% & 99.9\% & 99.8--99.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:catch} shows that feasibility-based recommendation catches the truck more often than walking to the nearest stop: 99.9\% vs.\ 93.6\%, a difference of 6.3 percentage points (95\% CI 5.5--7.1). In other words, about 6 of every 100 nearest-stop users would arrive after the truck had left, compared with about 0.1 with GarbageGo. The cost is that GarbageGo gives no recommendation for 3\% of queries. The three ETA variants cannot be told apart here: all share the GPS-based ``already passed'' filter, and all use the conservative $\ell$ with a 3-minute buffer. We cannot separate how much of the gain comes from the passed filter and how much from the slack check.
+
+Three caveats apply. First, the catch rate counts only primary recommendations whose stop has a detected arrival that day; 1,079 of the 4,850 full-method primaries (22.2\%) do not, and their outcome is unknown. Over all 5,000 queries, the full method is confirmed to catch the truck in 75.3\%, against an upper bound of 92.6\% of queries that have at least one catchable stop within 500\,m. Second, the queries are generated near a stop shortly before its slot, which favours high catch rates. Third, ranking by walking time ignores waiting: the median wait is 54.6\,min and the 90th percentile is 266.8\,min (nearest: 49.4 and 258.5\,min).
+
+\subsection{Deployed System}
+The system is live as a public web app. On 2026-12-20 we checked it from outside: health, nearby stops, recommendation (about 2\,s), ETA with \texttt{live} status, Valhalla walking route, and a real Claude chat answer (about 5\,s) all returned valid results. During development the chat agent was also tested informally with real Claude on a few dozen hand-written Chinese questions, focusing on tool choice, answer order and wording. These checks are not a benchmark, and we do not report an accuracy for the agent.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\textbf{Ground truth is detected, not observed.} All errors are measured against GPS-detected arrivals, with GPS every 5--10\,min. Detection errors are not included, and stop-days with no detected arrival (about 35\% of visible stop-days in development data) produce no question.
+
+\textbf{Short test period.} The test period has only 8 full collection days in one city.
+
+\textbf{Uncertainty has a cost.} \texttt{maybe\_passed} converts wrong answers into ``unsure'' ones; how users should act on ``maybe passed'' is a design question we have not studied with users.
+
+\textbf{Not evaluated.} Real walking routes in the recommendation evaluation (we used a straight-line model), the LLM agent, and real users.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+GarbageGo answers a question that current apps leave to the user: which stop can I still reach before the truck? By detecting arrivals from open GPS data, layering schedule, history and live-delay ETA with explicit uncertainty, and recommending stops by time slack rather than distance, it raises the catch rate from 93.6\% to 99.9\% on test-period queries, and a tool-grounded LLM agent lets residents ask in plain language without the model inventing times. Future work includes machine-learning ETA (for example quantile regression and classifying drive-bys versus real collection) trained on GPS collected after 2026-12-11, ranking that also weighs waiting time, a formal evaluation of the agent and of walking routes, and a user study.
+
+% Entries follow docs/proposal/06-references.md (original number in the comment).
+% Chinese titles are translated; the original is in Chinese.
+\begin{thebibliography}{99}
+
+\bibitem{tc-holiday} % [7]
+Environmental Protection Bureau, Taichung City Government, ``National holiday fixed-point collection schedule,'' Taichung garbage collection real-time query system (in Chinese), 2026. [Online]. Available: \url{https://cleaner.epb.taichung.gov.tw/schedule.aspx}
+
+\bibitem{tc-app-news} % [1]
+Environmental Protection Bureau, Taichung City Government, ``Taichung garbage collection fleet service upgraded: more intuitive app tracking,'' Taichung City Government news (in Chinese), Sep.\ 29, 2026. [Online]. Available: \url{https://www.taichung.gov.tw/8868/8872/9962/3379879}
+
+\bibitem{tc-app-store} % [4]
+Taichung City Government, ``Taichung garbage collection fleet'' (iOS app, v2.63), App Store Taiwan. Ratings and reviews retrieved Nov.\ 7, 2026. [Online]. Available: \url{https://apps.apple.com/tw/app/id935569593}
+
+\bibitem{garbage-app} % [11]
+G.-J. Chen, ``Garbage truck app'' (iOS app, v5.10.0), App Store Taiwan. Retrieved Nov.\ 7, 2026. [Online]. Available: \url{https://apps.apple.com/tw/app/id1527915502}
+
+\bibitem{od-gps} % [2]
+Environmental Protection Bureau, Taichung City Government, ``Taichung City garbage and recycling truck real-time information,'' Government Open Data Platform (in Chinese). Accessed: Nov.\ 7, 2026. [Online]. Available: \url{https://data.gov.tw/dataset/83558}
+
+\bibitem{od-stops} % [3]
+Environmental Protection Bureau, Taichung City Government, ``Taichung City fixed-time fixed-point garbage collection locations,'' Government Open Data Platform (in Chinese). Accessed: Nov.\ 7, 2026. [Online]. Available: \url{https://data.gov.tw/dataset/84004}
+
+\bibitem{tc-gps-report} % [12]
+Environmental Protection Bureau, Taichung City Government, ``Final report of the 2022 cleaning-vehicle real-time GPS query and management system project'' (in Chinese), 2022, pp.~18--20.
+
+\bibitem{chen2019travel} % [14]
+C.-H. Chen, F.-J. Hwang, and H.-Y. Kung, ``Travel time prediction system based on data clustering for waste collection vehicles,'' \emph{IEICE Trans. Inf. Syst.}, vol.~E102.D, no.~7, pp.~1374--1383, 2019, doi: 10.1587/transinf.2018EDP7299.
+
+\bibitem{zhang2024bus} % [15]
+B. Zhang, L. Tang, D. Zhou, K. Liu, and Y. Xue, ``Bus arrival time prediction based on the optimized long short-term memory neural network model with the improved whale algorithm,'' \emph{J. Adv. Transp.}, vol.~2024, Art.~no.~6997338, 2024, doi: 10.1155/2024/6997338.
+
+\bibitem{rawat2026bus} % [16]
+S. Rawat, A. Abaidullina, D. Alimbayeva, D. Kumar, and P. Kumar, ``Real-time bus arrival prediction and bus bunching prevention using a multi-agent LSTM approach,'' \emph{Front. Built Environ.}, vol.~12, 2026, doi: 10.3389/fbuil.2026.1894212.
+
+\bibitem{tc-ethics} % [22]
+Environmental Protection Bureau, Taichung City Government, ``Taichung garbage collection fleet real-time query website and app'' (in Chinese), application document for the Taichung integrity and transparency award, c.~2021.
+
+\bibitem{hassan2025dubai} % [24]
+H. Hassan, T. Ali, and A. Tamimi, ``Development of a smart waste management system for route optimization and adaptive demand management in Dubai,'' \emph{Int. Arch. Photogramm. Remote Sens. Spatial Inf. Sci.}, vol.~XLVIII-G-2025, pp.~575--581, 2025, doi: 10.5194/isprs-archives-XLVIII-G-2025-575-2025.
+
+\bibitem{maciel2025iot} % [25]
+R. R. Maciel, A. D. de Souza, R. M. A. Almeida, and J. P. R. R. Leite, ``The impact of IoT-enabled routing optimization on waste collection distance: A systematic review and meta-analysis,'' \emph{Logistics}, vol.~9, no.~4, Art.~no.~161, 2025, doi: 10.3390/logistics9040161.
+
+\bibitem{duran2026lima} % [27]
+N. Duran Guerrero, Y. Paccini Ventura, J. Mansilla Lopez, and R. Loza, ``Improvement of garbage collection management using the Internet of Things,'' in \emph{Proc. 24th LACCEI Int. Multi-Conf. Eng., Educ., Technol.}, Santiago, Chile, 2026, doi: 10.18687/LACCEI2026.1.1.1106.
+
+\bibitem{fink2024helsinki} % [17]
+C. Fink, E. Willberg, R. Klein, V. Heikinheimo, and T. Toivonen, ``A travel time matrix data set for the Helsinki region 2023 that is sensitive to time, mode and interpersonal differences, and uses open data and novel open-source software,'' \emph{Sci. Data}, vol.~11, Art.~no.~858, 2024, doi: 10.1038/s41597-024-03689-z.
+
+\bibitem{alshammas2023walking} % [18]
+T. Al Shammas, P. Gull\'{o}n, O. Klein, and F. Escobar, ``Development of a GIS-based walking route planner with integrated comfort walkability parameters,'' \emph{Comput. Environ. Urban Syst.}, vol.~103, Art.~no.~101981, 2023, doi: 10.1016/j.compenvurbsys.2023.101981.
+
+\bibitem{schick2023toolformer} % [19]
+T. Schick \emph{et al.}, ``Toolformer: Language models can teach themselves to use tools,'' in \emph{Advances in Neural Information Processing Systems}, vol.~36, 2023.
+
+\bibitem{yao2023react} % [20]
+S. Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2023.
+
+\bibitem{yuan2025llmap} % [21]
+L. Yuan, D.-J. Han, C. G. Brinton, and S. Brunswicker, ``LLMAP: LLM-assisted multi-objective route planning with user preferences,'' in \emph{Findings Assoc. Comput. Linguist.: EMNLP 2025}, 2025, pp.~7866--7894, doi: 10.18653/v1/2025.findings-emnlp.416.
+
+\bibitem{tejedo2025brazil} % [28]
+F. Tejedo-Romero, J. F. F. E. Araujo, and M. J. Gon\c{c}alves Ribeiro, ``The usability of Brazilian government open data portals: Ensuring data quality,'' \emph{Humanit. Soc. Sci. Commun.}, vol.~12, Art.~no.~297, 2025, doi: 10.1057/s41599-025-04404-y.
+
+\end{thebibliography}
+
+\end{document}

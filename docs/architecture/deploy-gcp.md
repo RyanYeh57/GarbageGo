@@ -1,7 +1,7 @@
 # GCP 部署手冊（單台 VM + Docker Compose）
 
 > 對應：`docs/architecture/deploy-host.md`（自備主機版）、`docs/docker-guide.md`。
-> 狀態：**Implemented / Verified（部分）**：VM 上 `db`、`api`、`worker` 已實測（§6）；對外 `https` 網址（Cloudflare 帳號 tunnel）已放真的 token，從一台電腦測通 `/health`，VM 重開機後會自己恢復（§6），手機行動網路還沒測；開發資料尚未還原。
+> 狀態：**Implemented / Verified（部分）**：VM 上 `db`、`api`、`worker` 已實測（§6）；對外 `https` 網址（Cloudflare 帳號 tunnel）已放真的 token，從一台電腦測通 `/health`，VM 重開機後會自己恢復（§6），手機行動網路還沒測；開發資料尚未還原。2026-12-20 從外部打公開網址 `https://garbagego.anjyue.com`：收運點、推薦、ETA、步行、AI 問答都正常，代表資料與 `ANTHROPIC_API_KEY` 已在正式環境（還原步驟由管主機的人處理，本文件沒記錄）。
 > 最後更新：2026-12-16
 
 **白話：** 把 `deploy-host.md` 那台「不關機的電腦」換成一台 GCP VM，跑的還是同一份 `docker-compose.yml`，程式不用改。

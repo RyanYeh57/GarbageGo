@@ -4,9 +4,9 @@
 
 GarbageGo 是一個結合 Domain AI Agent、GIS、垃圾車資料與 ETA Prediction 的垃圾清運推薦系統。系統的目標不是只找最近的收運點，而是判斷使用者現在出發後，是否還有機會趕上垃圾車。
 
-> **Status:** Proposal / Initial Design
+> **Status:** 期末版：系統已上線
 >
-> 目前專案正在進行資料可行性分析與系統設計，尚未完成正式服務或即時推薦功能。
+> 線上版：**<https://garbagego.anjyue.com>**（網頁版，見 [Demo](#demo)）。後端 7 支 API 都接上真資料，AI 問答用 Claude。各模組的驗證程度見 [Current Status](#current-status)。
 
 ## Problem
 
@@ -68,15 +68,15 @@ flowchart TD
 
 | Module | Responsibility | Status |
 |---|---|---|
-| Data Acquisition | 取得官方 API 與歷史 JSON 資料 | Planned |
-| Data Validation | 檢查時間、座標、欄位與資料新鮮度 | Planned |
-| GIS Engine | 搜尋附近收運點與估計步行時間 | Planned |
-| ETA Engine | 估計垃圾車到達時間與不確定性 | Planned |
-| Recommendation Engine | 計算可行性、排序與備選方案 | Planned |
-| LLM Agent / Orchestrator | 理解需求、協調工具與說明結果 | Planned |
-| User Interface | 呈現地圖、推薦結果與風險提示 | Planned |
+| Data Acquisition | 取得官方 API 與歷史 JSON 資料 | Verified（歷史匯入、每 5 分鐘即時收集） |
+| Data Validation | 檢查時間、座標、欄位與資料新鮮度 | Implemented / Verified（部分） |
+| GIS Engine | 搜尋附近收運點與估計步行時間 | Implemented / Verified（部分） |
+| ETA Engine | 估計垃圾車到達時間與不確定性 | Implemented / Verified |
+| Recommendation Engine | 計算可行性、排序與備選方案 | Implemented / Verified（部分） |
+| LLM Agent / Orchestrator | 理解需求、協調工具與說明結果 | Implemented / Verified（部分） |
+| User Interface | 呈現地圖、推薦結果與風險提示 | Implemented / Unverified（網頁版、Android App） |
 
-初版採用**模組化單體架構（Modular Monolith）+ PostgreSQL/PostGIS**，尚未實作。
+採用**模組化單體架構（Modular Monolith）+ PostgreSQL/PostGIS**，已實作（`backend/`）。
 
 P1 技術選型已於 2026-11-22 決定（細節見 [`docs/architecture/p1-tech-selection.md`](docs/architecture/p1-tech-selection.md)）：
 
@@ -98,10 +98,10 @@ P1 技術選型已於 2026-11-22 決定（細節見 [`docs/architecture/p1-tech-
 
 | Data | Intended Use | Status |
 |---|---|---|
-| [臺中市垃圾清運及資源回收車動態資訊](https://data.gov.tw/dataset/83558) | 車輛位置、路線、時間與速度資料 | To Verify |
-| 歷史 JSON 資料 | ETA 統計、模型訓練與評估 | Available / To Validate |
-| 收運點與清運時段資料 | 候選收運點查詢與清運條件判斷 | To Verify |
-| 地圖／路徑服務 | 使用者步行時間估計 | To Decide |
+| [臺中市垃圾清運及資源回收車動態資訊](https://data.gov.tw/dataset/83558) | 車輛位置、路線、時間與速度資料 | Verified（`worker` 每 5 分鐘收集） |
+| 歷史 JSON 資料 | ETA 統計、模型訓練與評估 | Verified（2026-10-05 起已匯入） |
+| 收運點與清運時段資料 | 候選收運點查詢與清運條件判斷 | Verified（20,090 點） |
+| 地圖／路徑服務 | 使用者步行時間估計 | Decided：Valhalla（OSM 路網） |
 
 官方資料頁面目前標示提供 JSON 資料，主要欄位包含 `lineid`、`car`、`time`、`location`、`X`、`Y`、`SpeedValue` 與 `OverSpeed`，更新頻率為每 10 分鐘。
 
@@ -164,16 +164,17 @@ slack = truck_ETA - walking_time - safety_buffer
 
 | Area | Status | Notes |
 |---|---|---|
-| Requirements | Draft | 待進一步確認需求與驗收條件 |
-| Architecture | Proposed | 已建立邏輯架構，部署方式尚未定案 |
-| Official Data Verification | To Verify | 需要確認欄位、座標、更新頻率與資料品質 |
-| Historical JSON Import | Planned | 歷史資料格式與 API 相同，尚未建立匯入流程 |
-| GIS Engine | Planned | 尚未實作 |
-| ETA Engine | Planned | 尚未選型或訓練 |
-| Recommendation Engine | Planned | 目前只有概念性規則 |
-| LLM Agent | Planned | 尚未實作 |
-| UI / Map | Implemented / Unverified | Android App（`android/`）：畫面、地圖、問答都已完成；有推薦結果的流程已用本機後端＋真資料測過；線上後端目前沒有收運點資料 |
-| Evaluation | Planned | 尚無實驗結果 |
+| Architecture | Implemented | 模組化單體（FastAPI + PostGIS），Docker Compose 部署到 GCP VM，經 Cloudflare 對外 |
+| Official Data | Verified | 收運點 20,090 個（19,216 有座標）；歷史 GPS 2026-10-05 起；`worker` 每 5 分鐘收即時 GPS |
+| GIS Engine | Implemented / Verified（部分） | 附近收運點（PostGIS）、步行路線與時間（Valhalla，失敗改直線粗估） |
+| ETA Engine | Implemented / Verified | GPS 判斷到點＋表定／歷史／今天遲到修正；有 `maybe_passed`（可能已過）狀態 |
+| Recommendation Engine | Implemented / Verified（部分） | slack = `eta_low` − 步行 − 3 分；1 個主推薦＋最多 2 個備案 |
+| LLM Agent | Implemented / Verified（部分） | `POST /chat`：Claude 用 3 個工具查資料再回答；真的 Claude 測過 30 多題 |
+| Web UI | Implemented / Unverified | `web/`（React + Vite），已上線；單元測試用假 API，主要流程用本機後端＋真資料走過 |
+| Android App | Implemented / Unverified | `android/`；模擬器走過主要流程，還沒在實體手機測 |
+| Evaluation | Verified（ETA、推薦） | 結果見下方 [Evaluation](#evaluation) |
+
+各模組的完整驗證紀錄見 [`DESIGN.md`](DESIGN.md) §13。
 
 ## Repository Structure
 
@@ -184,6 +185,9 @@ GarbageGo/
 ├── DESIGN.md
 ├── README.md
 ├── android/             # Android App（Jetpack Compose + MVI）
+├── backend/             # FastAPI 後端（GIS、ETA、推薦、AI 問答、GPS 收集）
+├── web/                 # 網頁版（React + Vite）
+├── scripts/             # 資料匯入、Geocoding、部署腳本
 ├── docs/
 │   ├── architecture/
 │   ├── plans/
@@ -237,18 +241,32 @@ cd android
 
 ## Demo
 
-目前尚無可公開使用的 Demo。Demo 將在 MVP 完成並通過基本驗證後補充。
+線上版：**<https://garbagego.anjyue.com>**（手機、電腦都能開）
 
-預計 Demo 會展示：
+| 試試看 | 怎麼做 |
+|---|---|
+| 推薦去哪倒 | 先選出發位置（臺中市內），首頁會給 1 個主推薦＋備案，附步行時間、垃圾車預計幾點到、資料時間 |
+| 附近收運點 | 看地圖和列表，點進去看一週時段和 ETA |
+| 步行路線 | 在推薦或站點頁按「查看步行路線」 |
+| 問 AI | 在「問清運」打字問，例如「我晚上七點出門，要去哪裡倒垃圾？」 |
 
-- 使用者位置輸入。
-- 附近收運點搜尋。
-- 垃圾車 ETA 顯示。
-- 是否趕得上的判斷。
-- 推薦理由、資料時間與風險提示。
-- 備選收運點。
+**注意：**
 
-## Evaluation Plan
+- 臺中**星期日不收一般垃圾**，星期日打開會顯示「今天沒有收一般垃圾的點」，這是正確結果。要看推薦請在星期一～六。
+- ETA 是估計，不保證垃圾車準時；畫面會標資料時間，GPS 過期時會提醒。
+- 2026-12-20 從外部實測：`/api/health`、附近收運點、推薦、ETA、步行路線、AI 問答都有正常回應。
+
+## Evaluation
+
+離線評估用 2026-11-07 以後的 GPS 當測試段，只跑一次、沒有回頭調參數。答案是從 GPS 偵測出來的到點，不是人工記錄。
+
+| 項目 | 結果 | 詳細 |
+|---|---|---|
+| ETA 誤差 | 表定與歷史方法 MAE 約 5.0～5.4 分鐘 | [`docs/research/eta-evaluation.md`](docs/research/eta-evaluation.md) |
+| ETA 誤判「車已經過了」 | 提前 10 分鐘問：19.3% → 6.7%（加入 `maybe_passed` 後；另有 11.5% 回「可能已過」） | 同上 §10 |
+| 推薦趕上率 | 完整方法 99.9%，直線最近 93.6%（差 6.3 個百分點，95% 區間 5.5～7.1）；約 22% 的主推薦沒偵測到到點，不在分母內 | [`docs/research/recommendation-evaluation.md`](docs/research/recommendation-evaluation.md) |
+
+以下是 Proposal 階段列的評估計畫，留作對照：
 
 預計使用固定測試資料與歷史資料評估系統，並比較不同 ETA 方法：
 
@@ -267,7 +285,7 @@ cd android
 - 資料過期識別率。
 - API 失敗與降級處理結果。
 
-目前尚未完成實驗，因此不填入預測或虛構數值。
+誤判率、備案有效率、資料過期識別率、API 失敗與降級處理結果還沒有正式評估。
 
 ## Documentation
 
@@ -279,23 +297,19 @@ cd android
 
 ## Limitations
 
-- 官方資料更新頻率可能限制即時 ETA 精度。
-- 目前尚未確認所有路線、車輛與收運點能否可靠對應。
-- 步行路線已選用 Valhalla（OSM 路網），但台中人行道完整度與 matrix 一次算多點尚未驗證。
-- 歷史資料仍需要進行清理、驗證與時間切分。
+- 官方 GPS 更新間隔與延遲，限制 ETA 的精度；ETA 只是估計。
+- 約 22% 的推薦點在測試段沒偵測到到點，趕上率不含這些點。
+- 推薦目前「步行短的優先」，可能選到要等比較久的點（等待中位數約 55 分）。
+- 即時 GPS 只有主機開著時收得到，停機那段補不回來。
 - 沒有足夠資料時，系統必須顯示不確定性，而不是產生精確但沒有依據的結果。
 
 ## Future Work
 
-- 完成官方資料欄位、座標系統與更新品質驗證。
-- 建立歷史 JSON 匯入與標準化流程。
-- 建立 GIS 與 PostGIS 查詢功能。
-- 實作 ETA Baseline 並建立測試資料集。
-- 實作候選收運點推薦與備案邏輯。
-- 用真實收運點資料驗證 Android App 的完整流程。
-- 視資料品質評估是否加入 Machine Learning。
-- 再評估 LLM Tool Calling 與 RAG 的必要性。
-- 完成實驗、比較、限制分析與 Demo。
+- 用機器學習改良 ETA（例如分位數迴歸、分辨「路過」和「真的收運」）。
+- 推薦排序同時考慮等待時間。
+- 補 GIS 與 AI 問答的正式評估。
+- 在實體手機上驗證 Android App。
+- 再評估 RAG（清運規則檢索）的必要性。
 
 ## License
 

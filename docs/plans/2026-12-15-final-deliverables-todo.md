@@ -35,25 +35,25 @@
 
 | 編號 | 工作 | 誰 | 完成 |
 |---|---|---|---|
-| 1-1 | App 接上真的 API（見 `docs/architecture/app-integration.md`） | | [ ] |
-| 1-2 | `/chat` 用真的 API Key 實測一次（目前只有 Mock 測試） | | [ ] |
-| 1-3 | 決定正式部署主機，跑起後端 + Tunnel（`docs/architecture/deploy-host.md`） | | [ ] |
-| 1-4 | 匯入最新 GPS 資料（`work-items.md` A3） | | [ ] |
-| 1-5 | Demo site（依 0-3 決定的做法） | | [ ] |
-| 1-6 | 整理 `README.md`：安裝、執行、Demo 連結 | | [ ] |
-| 1-7 | 檢查 repo 沒有 `.env`、Key、憑證 | | [ ] |
+| 1-1 | App 接上真的 API（見 `docs/architecture/app-integration.md`） | | [x] Android 與網頁 App 都接上（PR #30、#31） |
+| 1-2 | `/chat` 用真的 API Key 實測一次（目前只有 Mock 測試） | | [x] 2026-12-20 線上版實測，約 5 秒回正確中文 |
+| 1-3 | 決定正式部署主機，跑起後端 + Tunnel（`docs/architecture/deploy-host.md`） | | [x] GCP VM + Cloudflare Tunnel（`docs/architecture/deploy-gcp.md`） |
+| 1-4 | 匯入最新 GPS 資料（`work-items.md` A3） | | [x] 歷史 1,710,839 筆已匯入；2026-12-11 起 worker 每 5 分鐘收 |
+| 1-5 | Demo site（依 0-3 決定的做法） | | [x] 2026-12-20 直接用線上版 https://garbagego.anjyue.com |
+| 1-6 | 整理 `README.md`：安裝、執行、Demo 連結 | | [x] 2026-12-20（PR #45） |
+| 1-7 | 檢查 repo 沒有 `.env`、Key、憑證 | | [x] 2026-12-21 掃過：只追蹤 `.env.example`（值是空的）；檔案與 git 歷史都沒有 Key 樣式字串 |
 
 ### #2 會議論文格式稿 🟡
 
 | 編號 | 工作 | 誰 | 完成 |
 |---|---|---|---|
-| 2-1 | 確認論文格式（例如 IEEE 雙欄）和頁數限制 | | [ ] |
+| 2-1 | 確認論文格式（例如 IEEE 雙欄）和頁數限制 | | [x] 2026-12-20 使用者決定 IEEE 雙欄、英文、LaTeX；頁數上限未知 |
 | 2-2 | 補推薦評估：趕上率（真的趕得上垃圾車的比例）。設計見 `docs/specs/2026-12-15-recommendation-catch-rate-design.md`；結果見 `docs/research/recommendation-evaluation.md` | | [x] |
-| 2-3 | 視時間補 GIS、Agent 評估（目前是 Planned） | | [ ] |
-| 2-3a | 論文「未來工作」寫機器學習改良 ETA（分位數迴歸、路過 vs 真的收運分類），用 2026-12-11 之後新收的 GPS 當新測試段。2026-12-15 決定期末不做 | | [ ] |
-| 2-4 | 把 Proposal 6 章改寫成論文：Abstract、Introduction、Related Work、Method、Experiments、Results、Conclusion | | [ ] |
-| 2-5 | 放 ETA 評估結果（`docs/research/eta-evaluation.md`，圖在 `docs/research/img/`） | | [ ] |
-| 2-6 | 檢查引用：不虛構來源、不寫沒跑過的結果 | | [ ] |
+| 2-3 | 視時間補 GIS、Agent 評估（目前是 Planned） | | 不做（截止前 2～3 天），論文寫進限制與未來工作 |
+| 2-3a | 論文「未來工作」寫機器學習改良 ETA（分位數迴歸、路過 vs 真的收運分類），用 2026-12-11 之後新收的 GPS 當新測試段。2026-12-15 決定期末不做 | | [x] 已寫進論文 §VIII |
+| 2-4 | 把 Proposal 6 章改寫成論文：Abstract、Introduction、Related Work、Method、Experiments、Results、Conclusion | | [x] `docs/final/paper/main.tex`（5 頁）；作者欄 2026-12-21 填好（PR #46） |
+| 2-5 | 放 ETA 評估結果（`docs/research/eta-evaluation.md`，圖在 `docs/research/img/`） | | [x] 用表格（原圖是中文字，不放） |
+| 2-6 | 檢查引用：不虛構來源、不寫沒跑過的結果 | | 引用全取自 `docs/proposal/06-references.md`；[16]、[27] 等條目待逐篇對原文 |
 
 ### #3 影片 10 分鐘 🟢（要等 #1）
 
@@ -66,13 +66,15 @@
 
 ### #4 PPT 20 頁 🟢
 
+> 2026-12-19 已做成網頁簡報 `docs/final/slides/index.html`（21 頁，含參考文獻頁）＋ PDF；2026-12-21 對過數字，第 20 頁拿掉已完成的「雲端放收運點資料」。第 2 頁「近八成 5 分鐘以內」以本機 DB 驗證：一般垃圾時段 77.3%（93,717 個）≤ 5 分鐘。
+
 | 編號 | 工作 | 誰 | 完成 |
 |---|---|---|---|
-| 4-1 | 從 `docs/proposal/GarbageGo.pptx` 延伸 | | [ ] |
-| 4-2 | 加實作頁：架構、各模組完成狀態 | | [ ] |
-| 4-3 | 加結果頁：ETA 圖表、推薦趕上率 | | [ ] |
-| 4-4 | 加 Demo 截圖 | | [ ] |
-| 4-5 | 控制在 20 頁 | | [ ] |
+| 4-1 | 從 `docs/proposal/GarbageGo.pptx` 延伸 | | [x] 改做網頁簡報，內容沿用期中 |
+| 4-2 | 加實作頁：架構、各模組完成狀態 | | [x] 第 7、8 頁 |
+| 4-3 | 加結果頁：ETA 圖表、推薦趕上率 | | [x] 第 16、17 頁 |
+| 4-4 | 加 Demo 截圖 | | [x] 第 19 頁 |
+| 4-5 | 控制在 20 頁 | | [x] 正文 20 頁＋參考文獻 1 頁 |
 
 ### #5 專案解析報告（DIC3）+ 資訊圖表 🟡（要等 #2 的數字）
 
@@ -80,13 +82,13 @@
 
 | 編號 | 工作 | 誰 | 完成 |
 |---|---|---|---|
-| 5-1 | **Part 1**：用 NotebookLM 產生「專題解析」PDF（餵論文、`DESIGN.md`、評估結果） | | [ ] |
-| 5-2 | **Part 1**：用 ChatGPT 產生 1 張資訊圖表（Infograph）：問題 → 解法 → 架構 → 成果數字 | | [ ] |
-| 5-3 | **Part 2**：中文 Abstract，A–F 六段（動機、挑戰、解法、方法、評估、成果）＋中文摘要＋關鍵字 | | [ ] |
-| 5-4 | **Part 3**：英文 IEEE 格式 Abstract，約 250 字＋Index Terms（跟 #2 論文的 Abstract 共用，不要寫兩份） | | [ ] |
-| 5-5 | ⚠️ 把「預期成果」改成**實際跑出來的結果**；還沒評估的部分（例如趕上率）要寫明「未評估」 | | [ ] |
-| 5-6 | ⚠️ slack 公式要跟程式一致：程式是 `slack = eta_low − 步行 − 3 分`，沒有 λ、γ 兩項（`DESIGN.md` 實作狀態 Recommendation Engine 那列） | | [ ] |
-| 5-7 | 範例裡的外部數字（下載量、準點率 92.61%、API 更新頻率）要附來源再用 | | [ ] |
+| 5-1 | **Part 1**：用 NotebookLM 產生「專題解析」PDF（餵論文、`DESIGN.md`、評估結果） | 組員（來源清單與指示已寫在 `docs/final/dic3/DIC3-解析報告.md`） | [ ] |
+| 5-2 | **Part 1**：用 ChatGPT 產生 1 張資訊圖表（Infograph）：問題 → 解法 → 架構 → 成果數字 | 組員（prompt 已寫在同一檔） | [ ] |
+| 5-3 | **Part 2**：中文 Abstract，A–F 六段（動機、挑戰、解法、方法、評估、成果）＋中文摘要＋關鍵字 | Claude（2026-12-20 草稿） | [x] |
+| 5-4 | **Part 3**：英文 IEEE 格式 Abstract，約 250 字＋Index Terms（跟 #2 論文的 Abstract 共用，不要寫兩份） | Claude（與論文同文，2026-12-20 加長到 256 字，補上優勢） | [x] |
+| 5-5 | ⚠️ 把「預期成果」改成**實際跑出來的結果**；還沒評估的部分（例如趕上率）要寫明「未評估」 | 已改；未評估：LLM Agent、真實步行路線、真實使用者 | [x] |
+| 5-6 | ⚠️ slack 公式要跟程式一致：程式是 `slack = eta_low − 步行 − 3 分`，沒有 λ、γ 兩項（`DESIGN.md` 實作狀態 Recommendation Engine 那列） | 已改 | [x] |
+| 5-7 | 範例裡的外部數字（下載量、準點率 92.61%、API 更新頻率）要附來源再用 | 下載量、更新頻率已附來源；92.61% 找不到可查來源，**已拿掉** | [x] |
 
 ### #6 對話開發 Log 匯出 🟢
 

@@ -1945,7 +1945,7 @@ return ok[0], ok[1:3]   # or a message when ok is empty</pre>
           <li>用機器學習預測 ETA（如 XGBoost；目前是統計規則）</li>
           <li>回饋迴圈：存下預測與實際到點，偵測資料變化後重新訓練</li>
           <li>排序加入「要等多久」</li>
-          <li>雲端放進收運點資料、App 實機測試</li>
+          <li>Android App 實機測試</li>
           <li>真實步行路線、LLM 與真人使用者評估</li>
         </ul>
       </div>
@@ -2019,7 +2019,7 @@ const SPEAKER_NOTES = [
     transition: '接下來用五層架構，看 LLM 和引擎各放在哪一層。' },
   { id: 'agent-layers', title: 'Agent 五層架構', section: '方法', minutes: 0.6,
     purpose: '用五層 Domain AI Agent 架構定位每個模組；完成度用口頭補充。',
-    talk: ['由下往上：L1 抓開放資料進 PostGIS，L2 是 GIS、ETA、推薦這些工具，L4 是 Claude，L5 是 App 和聊天回答。', 'L4 用 Claude API 的 Haiku 模型，一題最多呼叫 3 輪工具。', '重點是：趕不趕得上是 L2 算的，Claude 只決定問哪個工具；使用者的位置和時間由後端直接帶進工具，Claude 碰不到也編不出來。', 'L3 的對話記憶：網頁會帶最近 5 輪，所以可以接著問「那 19:30 呢」；後端不存對話，時間和 ETA 每一輪都重新查工具，不沿用上一輪的數字。', '還沒做完的也直接說：App 有 Android 和網頁兩版，都接上真的後端 API，網頁版也放上雲端了；但雲端還沒有收運點資料，Android 也還沒在實體手機上測過。'],
+    talk: ['由下往上：L1 抓開放資料進 PostGIS，L2 是 GIS、ETA、推薦這些工具，L4 是 Claude，L5 是 App 和聊天回答。', 'L4 用 Claude API 的 Haiku 模型，一題最多呼叫 3 輪工具。', '重點是：趕不趕得上是 L2 算的，Claude 只決定問哪個工具；使用者的位置和時間由後端直接帶進工具，Claude 碰不到也編不出來。', 'L3 的對話記憶：網頁會帶最近 5 輪，所以可以接著問「那 19:30 呢」；後端不存對話，時間和 ETA 每一輪都重新查工具，不沿用上一輪的數字。', '還沒做完的也直接說：App 有 Android 和網頁兩版，都接上真的後端 API；網頁版已經放上雲端，可以用公開網址實際操作，但 Android 還沒在實體手機上測過。'],
     transition: '再看這些模組實際怎麼接在一起。' },
   { id: 'architecture', title: '系統架構', section: '方法', minutes: 0.7,
     purpose: '讓觀眾看懂資料從哪裡來、經過哪些模組、怎麼變成建議，以及使用者問問題時怎麼走。',
@@ -2071,7 +2071,7 @@ const SPEAKER_NOTES = [
     transition: '最後總結。' },
   { id: 'conclusion', title: '結論與未來工作', section: '展示與結論', minutes: 0.4,
     purpose: '收束：做到了什麼、下一步做什麼。',
-    talk: ['我們完成了資料管線、三層 ETA 和時間可行性推薦，趕上率有實際評估；LLM Agent 只用工具結果回答；Android 和網頁 App 也接上後端了。', '下一步是用機器學習改進 ETA、把等待時間加入排序；App 方面，要在雲端放進收運點資料，並用實體手機測試。','更長期是回饋迴圈：把每次預測和實際到點存下來，資料變了就重新訓練，通過測試段比較才換新模型。'],
+    talk: ['我們完成了資料管線、三層 ETA 和時間可行性推薦，趕上率有實際評估；LLM Agent 只用工具結果回答；Android 和網頁 App 也接上後端了。', '下一步是用機器學習改進 ETA、把等待時間加入排序；App 方面，要用實體手機測試 Android 版。','更長期是回饋迴圈：把每次預測和實際到點存下來，資料變了就重新訓練，通過測試段比較才換新模型。'],
     transition: '謝謝大家，參考文獻在最後一頁。' },
   { id: 'references', title: '參考文獻', section: '展示與結論', minutes: 0.1,
     purpose: '列出引用來源。',

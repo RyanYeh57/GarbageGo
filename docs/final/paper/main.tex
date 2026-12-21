@@ -18,15 +18,15 @@
 
 \title{GarbageGo: Recommending Reachable Garbage-Truck Stops with GPS-Based ETA and a Tool-Grounded LLM Agent}
 
-% TODO(team): replace with real names, department and university (no e-mail, decided 2026-12-20).
-\author{\IEEEauthorblockN{Author One, Author Two, Author Three, Author Four}
-\IEEEauthorblockA{Department\\
-University, Taiwan}}
+% Authors confirmed 2026-12-21 (no e-mail, decided 2026-12-20).
+\author{\IEEEauthorblockN{Wen Xian Yeh, An Chueh Li, Tung Chia Chiu, Yi Xuan Li}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+National Chung Hsing University, Taichung, Taiwan}}
 
 \maketitle
 
 \begin{abstract}
-In Taichung, Taiwan, residents must hand their garbage directly to a truck that stops only briefly at each collection point. Existing apps show schedules and estimated arrival times, but leave residents to work out which stop they can still reach in time. We present GarbageGo, a system that recommends a reachable stop by combining open-data truck GPS, walking time and an uncertainty-aware estimated time of arrival (ETA). Because there is no ground-truth arrival log, we detect arrivals from GPS by interpolating passes near each stop within its scheduled window. An ETA engine layers schedule, history and live delay estimates, and reports a ``maybe passed'' status instead of guessing when evidence is weak. A recommendation engine ranks stops by time slack, defined as the earliest likely arrival minus walking time and a safety buffer. A large language model (LLM) agent answers natural-language questions only through these engines. On a held-out test period evaluated once, with 115,742 detected arrivals, wrong ``already passed'' answers 10 minutes before arrival drop from 19.3\% to 6.7\%. On 5,000 synthetic queries, the recommended stop is caught in 99.9\% of cases with known outcomes, versus 93.6\% for the nearest stop, a gain of 6.3 percentage points (95\% CI 5.5--7.1). The system is deployed as a public web app with an Android client.
+In Taichung, Taiwan, residents must hand their garbage to a truck that stops only briefly at each collection point. Existing apps show where the truck is and when it is expected, but leave residents to work out which stop they can still reach in time; in the studies we reviewed, none combines the truck's arrival time with the walking time of the person who must meet it. We present GarbageGo, which recommends a reachable stop using only public open data: truck GPS, the stop list and OpenStreetMap walking routes. Because there is no ground-truth arrival log, we detect arrivals from GPS by interpolating passes near each stop within its scheduled window. An estimated time of arrival (ETA) engine layers schedule, history and live delay estimates, returns a range rather than a single time, and reports a ``maybe passed'' status instead of guessing when evidence is weak. A recommendation engine ranks stops by time slack: the earliest likely arrival minus walking time and a 3-minute buffer. A large language model (LLM) agent answers natural-language questions only through these engines. On a held-out test period evaluated once, with 115,742 detected arrivals, mean absolute ETA errors are 5.0 to 6.6 minutes, and wrong ``already passed'' answers 10 minutes before arrival drop from 19.3\% to 6.7\%. On 5,000 synthetic queries, the recommended stop is caught in 99.9\% of cases with known outcomes, versus 93.6\% for the nearest stop, a gain of 6.3 percentage points (95\% CI 5.5--7.1). The system is deployed as a public web app with an Android client.
 \end{abstract}
 
 \begin{IEEEkeywords}

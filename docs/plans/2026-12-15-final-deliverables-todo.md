@@ -92,14 +92,14 @@
 
 ### #6 對話開發 Log 匯出 🟢
 
-> Claude 目前有 20 個 session，共約 65 MB。
+> 2026-12-21：Claude 共 26 個 session（約 180 MB）；扣掉 9 個自動命名用的小 session，匯出 17 份到 `docs/final/ai-logs/`（約 1.1 MB）。
 
 | 編號 | 工作 | 誰 | 完成 |
 |---|---|---|---|
-| 6-1 | 確認要交的格式（Markdown／PDF／HTML） | | [ ] |
-| 6-2 | 把 session 轉成好讀的格式 | | [ ] |
-| 6-3 | ⚠️ **刪掉 API Key、Token、精確定位等敏感資料** | | [ ] |
-| 6-4 | 其他組員的 AI 對話紀錄（Codex 等）一起收 | | [ ] |
+| 6-1 | 確認要交的格式（Markdown／PDF／HTML） | | [x] Markdown（使用者 2026-12-21 決定） |
+| 6-2 | 把 session 轉成好讀的格式 | | [x] 每份 session 一個檔，`README.md` 是目錄；只留使用者訊息、Claude 回答、工具呼叫摘要 |
+| 6-3 | ⚠️ **刪掉 API Key、Token、精確定位等敏感資料** | | [x] 已遮蔽 Key、Token、密碼、Email、使用者路徑；台灣經緯度只留小數 2 位。匯出後再掃一次，0 筆漏網 |
+| 6-4 | 其他組員的 AI 對話紀錄（Codex 等）一起收 | 組員 | [ ] |
 
 ## 3. 收尾檢查
 

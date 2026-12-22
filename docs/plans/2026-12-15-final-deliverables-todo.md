@@ -63,7 +63,8 @@
 | 3-2 | 錄 App 操作 Demo | | [x] 2026-12-22 錄線上版（載入與等待有剪短） |
 | 3-3 | 配 PPT 講解錄音 | | [x] AI 語音（`edge-tts`），片尾有標示 |
 | 3-4 | 剪輯，**要超過 10 分鐘**（`docs/proposal-rule.txt`：>10 min） | | [x] 12 分 14 秒，附字幕；`GarbageGo-final.mp4` 不進 Git |
-| 3-5 | 完整看過一遍、上傳 YouTube、把連結放進 README | | [ ] |
+| 3-5 | 上傳 YouTube、把連結放進 README | | [x] 2026-12-22 上傳（不公開）：<https://youtu.be/27KS925MKRM> |
+| 3-6 | 組員把影片完整聽過一遍，確認沒有唸錯 | | [ ] |
 
 ### #4 PPT 20 頁 🟢
 

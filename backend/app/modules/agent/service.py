@@ -8,6 +8,7 @@ from datetime import datetime
 from functools import lru_cache
 
 import anthropic
+from opencc import OpenCC
 from sqlalchemy.orm import Session
 
 from app.api.schemas import ChatResponse, ChatTurn
@@ -60,6 +61,27 @@ _MARKS = re.compile(r"\*\*|`|^#{1,6}[ \t]+", re.MULTILINE)
 def _plain(reply: str) -> str:
     """Drop Markdown bold, code and heading marks; keep "- " / "1. " list lines."""
     return _MARKS.sub("", reply)
+
+
+_S2TW = OpenCC("s2tw")
+
+
+def _simplified_only(char: str) -> bool:
+    """True when char is not normal Traditional text: outside Big5, or 几／么, which Big5 has but we never use."""
+    try:
+        char.encode("big5")
+    except UnicodeEncodeError:
+        return True
+    return char in "几么"
+
+
+def _traditional(reply: str) -> str:
+    """The prompt asks for Traditional Chinese, but Claude still slips in a Simplified sentence now and then.
+    Only Simplified-only characters change: a full conversion would turn 中興里 into 中興裡, a wrong address."""
+    converted = _S2TW.convert(reply)
+    if len(converted) != len(reply):  # s2tw maps one to one; if that ever changes, keep the original
+        return reply
+    return "".join(new if _simplified_only(old) else old for old, new in zip(reply, converted))
 
 
 @lru_cache
@@ -134,7 +156,7 @@ def chat(session: Session, client, message: str, lat: float, lon: float, at: dat
             raise ChatUnavailable
         uses = [b for b in resp.content if b.type == "tool_use"]
         if final or resp.stop_reason != "tool_use" or not uses:
-            reply = _plain("".join(b.text for b in resp.content if b.type == "text")).strip()
+            reply = _traditional(_plain("".join(b.text for b in resp.content if b.type == "text"))).strip()
             if not reply:
                 log.warning("chat empty reply: stop_reason=%s", resp.stop_reason)
                 raise ChatUnavailable

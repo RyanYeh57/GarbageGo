@@ -223,6 +223,20 @@ def test_chat_reply_drops_markdown_marks(db_session):
     assert chat(db_session, c, "q", *USER, MONDAY).reply == "大勇街18號對面這一站\n結論\n- 用 nearby_stops 查\n#3 號"
 
 
+def test_chat_reply_turns_simplified_into_traditional(db_session):
+    # Claude still opened with a Simplified sentence despite the prompt (live site, 2026-12-22).
+    # 中興里 must survive: converting the whole text would make it 中興裡, a wrong address.
+    c = FakeClient([resp([text("从 19:00 出发，建议去公益路110號（西區中興里）。车几点来？")], "end_turn")])
+    assert chat(db_session, c, "q", *USER, MONDAY).reply == "從 19:00 出發，建議去公益路110號（西區中興里）。車幾點來？"
+
+
+def test_chat_reply_keeps_traditional_text_as_is(db_session):
+    # These characters are also the Simplified form of others (裡、後、臺、隻、乾、麵).
+    reply = "台中市后里區天后宮、中興里，走 1.2 公里；只有一站，若干時段，放在茶几上，面對公園"
+    c = FakeClient([resp([text(reply)], "end_turn")])
+    assert chat(db_session, c, "q", *USER, MONDAY).reply == reply
+
+
 def test_system_prompt_leads_with_the_primary_stop():
     # The App's title and buttons point at primary; Claude once led with an alternative instead (2026-12-19).
     for word in ("primary", "標題和按鈕", "alternatives", "備案", "不要自己下"):

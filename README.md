@@ -6,7 +6,7 @@ GarbageGo 是一個結合 Domain AI Agent、GIS、垃圾車資料與 ETA Predict
 
 > **Status:** 期末版：系統已上線
 >
-> 線上版：**<https://garbagego.anjyue.com>**（網頁版，見 [Demo](#demo)）。後端 7 支 API 都接上真資料，AI 問答用 Claude。各模組的驗證程度見 [Current Status](#current-status)。
+> 線上版：**<https://garbagego.anjyue.com>**（網頁版，截圖與玩法見 [Demo](#demo)）。後端 7 支 API 都接上真資料，AI 問答用 Claude。各模組的驗證程度見 [Current Status](#current-status)。
 
 ## Problem
 
@@ -242,6 +242,12 @@ cd android
 ## Demo
 
 線上版：**<https://garbagego.anjyue.com>**（手機、電腦都能開）
+
+| 推薦 | 附近收運點 | 步行路線 | 問 AI |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/demo/home.png" width="200" alt="推薦頁：建議前往中美街 316 號，步行 1 分鐘，歷史推估 14:36–15:09 抵達"> | <img src="docs/images/demo/map.png" width="200" alt="地圖頁：最近 50 個收運點的地圖與列表"> | <img src="docs/images/demo/walk.png" width="200" alt="步行路線頁：走到中美街 316 號約 1 分鐘、38 公尺"> | <img src="docs/images/demo/chat.png" width="200" alt="AI 問答頁：回答晚上七點出門先去公益路 110 號，並附兩個備案"> |
+
+截圖是 2026-12-22（週二）10:07 從線上版拍的，出發位置用西區的示範地點。畫面上的「GPS 已過期」是指負責那一站的車，最後一筆 GPS 停在 09:36，所以系統改用過去紀錄推估，並標出來提醒。
 
 | 試試看 | 怎麼做 |
 |---|---|

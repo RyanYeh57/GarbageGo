@@ -243,6 +243,8 @@ cd android
 
 線上版：**<https://garbagego.anjyue.com>**（手機、電腦都能開）
 
+專題影片：**<https://youtu.be/27KS925MKRM>**（12 分 14 秒，簡報＋線上版操作，有字幕，旁白是 AI 語音）
+
 | 推薦 | 附近收運點 | 步行路線 | 問 AI |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/demo/home.png" width="200" alt="推薦頁：建議前往中美街 316 號，步行 1 分鐘，歷史推估 14:36–15:09 抵達"> | <img src="docs/images/demo/map.png" width="200" alt="地圖頁：最近 50 個收運點的地圖與列表"> | <img src="docs/images/demo/walk.png" width="200" alt="步行路線頁：走到中美街 316 號約 1 分鐘、38 公尺"> | <img src="docs/images/demo/chat.png" width="200" alt="AI 問答頁：回答晚上七點出門先去公益路 110 號，並附兩個備案"> |

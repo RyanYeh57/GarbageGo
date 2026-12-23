@@ -74,7 +74,7 @@ flowchart TD
 | ETA Engine | 估計垃圾車到達時間與不確定性 | Implemented / Verified |
 | Recommendation Engine | 計算可行性、排序與備選方案 | Implemented / Verified（部分） |
 | LLM Agent / Orchestrator | 理解需求、協調工具與說明結果 | Implemented / Verified（部分） |
-| User Interface | 呈現地圖、推薦結果與風險提示 | Implemented / Unverified（網頁版、Android App） |
+| User Interface | 呈現地圖、推薦結果與風險提示 | 網頁版 Implemented / Verified（部分）；Android App Implemented / Unverified |
 
 採用**模組化單體架構（Modular Monolith）+ PostgreSQL/PostGIS**，已實作（`backend/`）。
 
@@ -165,12 +165,12 @@ slack = truck_ETA - walking_time - safety_buffer
 | Area | Status | Notes |
 |---|---|---|
 | Architecture | Implemented | 模組化單體（FastAPI + PostGIS），Docker Compose 部署到 GCP VM，經 Cloudflare 對外 |
-| Official Data | Verified | 收運點 20,090 個（19,216 有座標）；歷史 GPS 2026-10-05 起；`worker` 每 5 分鐘收即時 GPS |
+| Official Data | Verified | 收運點 20,090 個（19,479 有座標）；歷史 GPS 2026-10-05 起；`worker` 每 5 分鐘收即時 GPS |
 | GIS Engine | Implemented / Verified（部分） | 附近收運點（PostGIS）、步行路線與時間（Valhalla，失敗改直線粗估） |
 | ETA Engine | Implemented / Verified | GPS 判斷到點＋表定／歷史／今天遲到修正；有 `maybe_passed`（可能已過）狀態 |
 | Recommendation Engine | Implemented / Verified（部分） | slack = `eta_low` − 步行 − 3 分；1 個主推薦＋最多 2 個備案 |
 | LLM Agent | Implemented / Verified（部分） | `POST /chat`：Claude 用 3 個工具查資料再回答；真的 Claude 測過 30 多題 |
-| Web UI | Implemented / Unverified | `web/`（React + Vite），已上線；單元測試用假 API，主要流程用本機後端＋真資料走過 |
+| Web UI | Implemented / Verified（部分） | `web/`（React + Vite），已上線；單元測試用假 API，2026-12-22 在線上版走過推薦、附近、步行、問答 |
 | Android App | Implemented / Unverified | `android/`；模擬器走過主要流程，還沒在實體手機測 |
 | Evaluation | Verified（ETA、推薦） | 結果見下方 [Evaluation](#evaluation) |
 
@@ -266,7 +266,7 @@ cd android
 
 ## Evaluation
 
-離線評估用 2026-11-07 以後的 GPS 當測試段，只跑一次、沒有回頭調參數。答案是從 GPS 偵測出來的到點，不是人工記錄。
+離線評估用 2026-11-07 以後的 GPS 當測試段，每版規則只跑一次，沒有用它調參數。答案是從 GPS 偵測出來的到點，不是人工記錄。
 
 | 項目 | 結果 | 詳細 |
 |---|---|---|

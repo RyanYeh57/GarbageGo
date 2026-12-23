@@ -57,7 +57,7 @@
 - 只用公開資料，方法公開、可以重做
 - AI 助手只負責聽懂問題，時間與地點都由系統計算，不讓 AI 自己編
 
-【成果（測試期間 2026-11-07～11-19，只跑一次）】
+【成果（測試期間 2026-11-07～11-19，每版規則只跑一次）】
 - 趕上率：GarbageGo 99.9%，走最近的點 93.6%（多 6.3 個百分點）
 - 錯誤說「車已經過了」：從 19.3% 降到 6.7%
 - 測試資料：115,742 筆偵測到的到點紀錄、5,000 筆模擬查詢
@@ -100,7 +100,7 @@
 | ETA 給範圍，也說明可信度 | 每個估計都附範圍與狀態（即時、歷史、過期等）；證據不足時回答「可能已經過了」，不硬猜 |
 | 推薦偏保守 | 用「最早可能到點時間」計算餘裕，再留 3 分鐘緩衝：早到等一下的代價小，錯過的代價大 |
 | LLM 不編數字 | Claude 只負責聽懂問題、挑工具；時間、地點、步行時間全部來自引擎 |
-| 評估嚴謹 | 開發期與測試期分開，測試只跑一次；不偷看未來；有基準方法與 95% 信賴區間 |
+| 評估嚴謹 | 開發期與測試期分開，每版規則在測試期只跑一次；不偷看未來；有基準方法與 95% 信賴區間 |
 | 已經上線 | 公開網頁版與 Android App 都接上同一個後端 |
 
 **與既有研究比較：**
@@ -121,7 +121,7 @@ GarbageGo 採模組化單體架構（FastAPI + PostgreSQL/PostGIS），以 Docke
 
 | 層 | 負責 | GarbageGo 怎麼做 |
 |---|---|---|
-| L5 互動與輸出 | 把結果給人看 | 網頁與 Android App 的推薦頁、地圖；`/chat` 回一段中文 |
+| L5 互動與輸出 | 把結果給人看 | 網頁與 Android App 的推薦頁、地圖；`/chat` 用中文回答，附查詢依據與站點連結 |
 | L4 推理與規劃 | 聽懂問題、挑工具 | Claude（Haiku）；一題最多 3 輪工具呼叫 |
 | L3 記憶與狀態 | 記住上下文與車況 | 車況是今天偵測到的到點；對話由網頁帶最近 5 輪，後端不儲存 |
 | L2 工具 | 實際計算 | `recommend_stops`、`nearby_stops`、`day_schedule`，背後是 GIS、ETA、推薦引擎與 Valhalla |
@@ -205,7 +205,7 @@ GarbageGo 採模組化單體架構（FastAPI + PostgreSQL/PostGIS），以 Docke
 
 **GarbageGo: Recommending Reachable Garbage-Truck Stops with GPS-Based ETA and a Tool-Grounded LLM Agent**
 
-**Abstract** — In Taichung, Taiwan, residents must hand their garbage to a truck that stops only briefly at each collection point. Existing apps show where the truck is and when it is expected, but leave residents to work out which stop they can still reach in time; in the studies we reviewed, none combines the truck's arrival time with the walking time of the person who must meet it. We present GarbageGo, which recommends a reachable stop using only public open data: truck GPS, the stop list and OpenStreetMap walking routes. Because there is no ground-truth arrival log, we detect arrivals from GPS by interpolating passes near each stop within its scheduled window. An estimated time of arrival (ETA) engine layers schedule, history and live delay estimates, returns a range rather than a single time, and reports a "maybe passed" status instead of guessing when evidence is weak. A recommendation engine ranks stops by time slack: the earliest likely arrival minus walking time and a 3-minute buffer. A large language model (LLM) agent answers natural-language questions only through these engines. On a held-out test period evaluated once, with 115,742 detected arrivals, mean absolute ETA errors are 5.0 to 6.6 minutes, and wrong "already passed" answers 10 minutes before arrival drop from 19.3% to 6.7%. On 5,000 synthetic queries, the recommended stop is caught in 99.9% of cases with known outcomes, versus 93.6% for the nearest stop, a gain of 6.3 percentage points (95% CI 5.5–7.1). The system is deployed as a public web app with an Android client.
+**Abstract** — In Taichung, Taiwan, residents must hand their garbage to a truck that stops only briefly at each collection point. Existing apps show where the truck is and when it is expected, but leave residents to work out which stop they can still reach in time; in the studies we reviewed, none combines the truck's arrival time with the walking time of the person who must meet it. We present GarbageGo, which recommends a reachable stop using only public open data: truck GPS, the stop list and OpenStreetMap walking routes. Because there is no ground-truth arrival log, we detect arrivals from GPS by interpolating passes near each stop within its scheduled window. An estimated time of arrival (ETA) engine layers schedule, history and live delay estimates, returns a range rather than a single time, and reports a "maybe passed" status instead of guessing when evidence is weak. A recommendation engine ranks stops by time slack: the earliest likely arrival minus walking time and a 3-minute buffer. A large language model (LLM) agent answers natural-language questions only through these engines. On a held-out test period with 115,742 detected arrivals, mean absolute ETA errors are 5.0 to 6.6 minutes, and wrong "already passed" answers 10 minutes before arrival drop from 19.3% to 6.7%. On 5,000 synthetic queries, the recommended stop is caught in 99.9% of cases with known outcomes, versus 93.6% for the nearest stop, a gain of 6.3 percentage points (95% CI 5.5–7.1). The system is deployed as a public web app with an Android client.
 
 **Index Terms** — Estimated time of arrival (ETA), waste collection, GPS, open data, recommender systems, large language models (LLMs), tool use.
 

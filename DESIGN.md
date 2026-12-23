@@ -671,6 +671,10 @@ docker compose --profile web up -d --build web   # 網頁版：http://127.0.0.1:
 | Web UI | Implemented / Verified（部分） | `web/`：Figma 畫面的網頁版，手機寬度照設計稿，960px 以上改成左側導覽列＋內容＋固定地圖。2026-12-17：65 個單元與畫面測試通過（假 API）；無頭 Chrome 用本機後端＋真資料走過主要流程，用假資料看過全部 ETA 狀態與錯誤畫面。容器已部署到 GCP VM，經 Cloudflare 的公開網址測通；正式資料庫沒有收運點，有資料的流程還沒在正式環境測過（`docs/specs/2026-12-17-web-app-design.md`）。2026-12-18：問答頁改成對話紀錄，一輪一輪往下排，送最近 5 輪給 `/chat`，回到問答首頁就清掉；72 個測試通過（假 API）（`docs/specs/2026-12-18-chat-history-design.md`）。2026-12-19：回答頁底部改成真的輸入框，直接在同一頁接著問；修好新版 Chrome 按「再問一個」整頁空白；74 個測試通過（假 API），本機 Chrome 用真的 Claude 走過接著問。2026-12-19：出發位置存在分頁的 sessionStorage，重新整理還在、關掉分頁就清掉（使用者確認，AGENTS.md §9.4）；沒位置點「問清運」先去選位置，選好回問清運；91 個測試通過（假 API）。2026-12-19：AI 回答有推薦站點時，回答頁直接放「查看步行路線」；93 個測試通過（假 API）。2026-12-20：公開網址的後端 API 從外部實測都正常（見 Deploy：GCP VM 列）；當時還沒用瀏覽器走過正式環境的畫面。2026-12-22：用瀏覽器在線上版走過推薦、附近收運點、步行路線、AI 問答，README 截圖與 Demo 影片都是線上版 |
 | Evaluation | Implemented / Verified（ETA、推薦） | ETA：測試段 115,742 筆偵測到點 × 提前 10／30／60 分（另問到點後 10／30 分算「漏報已過」）× 3 種方法；每題只用問題時間以前的 GPS 重新判斷今天的到點（2026-12-08 改到點規則後重跑，附誤差分布與提前時間曲線圖，`docs/research/eta-evaluation.md`）。2026-12-10 加 `maybe_passed` 後重評：硬誤判已過和可能已過分開算；開發段改版前後各跑一次（驗收三項通過），測試段只跑一次、沒調參（`eta-evaluation.md` §10）。答案是偵測出來的，不是人工記錄。推薦：測試段 5,000 題假使用者（收運點旁 100～400 m、表定前 0～60 分發問）× 4 種方法（直線最近／表定／歷史／完整 ETA），以偵測到點判斷趕不趕得上，95% 區間以日期為單位重抽（`backend/app/modules/recommendation/evaluate.py`、`docs/research/recommendation-evaluation.md`）。GIS、Agent 評估仍是 Planned |
 
+### E2E 報告發布（Implemented / Unverified）
+
+測試 job 產生可展開的 Actions 摘要與 14 天離線 Artifact。發布 job 另將 HTML 和失敗截圖保存至 `gh-pages` 的 `e2e/<run_id>/<run_attempt>/`，使用 GitHub Actions 部署 Pages，確認線上內容與原始 HTML 一致後提供當次連結。Pages 需管理員啟用。歷史報告與截圖可能公開，分支保存期限不受 Artifact 到期日限制。詳見 [操作說明](e2e/README.md)。
+
 ## 14. Change Log
 
 | Version | Date | Changes |

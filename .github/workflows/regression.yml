@@ -1,20 +1,29 @@
 name: GarbageGo 網頁回歸測試
 on:
   workflow_dispatch:
+  push:
+    branches: [test/e2e-regression]
 
 permissions:
   contents: read
 
 jobs:
   regression:
+    outputs:
+      local: ${{ steps.runtime.outputs.local }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
         working-directory: e2e
     steps:
+      - id: runtime
+        run: echo "local=${ACT:-false}" >> "$GITHUB_OUTPUT"
+        working-directory: .
       - uses: actions/checkout@v4
         id: checkout
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         id: node
         with:
@@ -27,7 +36,7 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
       - name: 檢查測試程式
         id: types
-        run: npm run check
+        run: npm run check && node --test pages.test.cjs
       - name: 執行九案
         id: cases
         run: npm test
@@ -54,3 +63,70 @@ jobs:
           path: e2e/report/${{ github.run_id }}/
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    needs: regression
+    if: ${{ !cancelled() && needs.regression.outputs.local == 'false' && (github.ref == 'refs/heads/test/e2e-regression' || github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: garbagego-e2e-pages
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.link.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: garbagego-${{ github.run_id }}-${{ github.run_attempt }}
+          path: incoming
+      - name: 保存至 gh-pages 的獨立目錄
+        id: archive
+        run: |
+          if git ls-remote --exit-code origin refs/heads/gh-pages; then
+            git fetch origin refs/heads/gh-pages
+            git worktree add --detach site FETCH_HEAD
+          else
+            test "$?" = 2
+            git worktree add --orphan -b gh-pages site
+          fi
+          node e2e/pages.cjs
+          cd site
+          touch .nojekyll
+          git add .nojekyll "e2e/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "GitHub Actions - E2Etest"
+          git push origin HEAD:refs/heads/gh-pages
+      - name: 檢查 Pages 發布來源
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > "$RUNNER_TEMP/pages.json"; then
+            test "$(jq -r .build_type "$RUNNER_TEMP/pages.json")" = workflow
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::無法讀取 Pages 設定，請管理員啟用 GitHub Actions 發布來源。"
+            echo 'Pages 尚未確認啟用，請先展開 regression summary 查看九案明細。' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.pages.outputs.enabled == 'true'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        if: steps.pages.outputs.enabled == 'true'
+        id: deployment
+      - name: 確認線上報告並寫入 Summary
+        id: link
+        if: steps.deployment.outcome == 'success'
+        env:
+          BASE: ${{ steps.deployment.outputs.page_url }}
+          REPORT: ${{ steps.archive.outputs.relative }}
+        run: |
+          url="${BASE%/}/$REPORT/"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 5 "$url" -o "$RUNNER_TEMP/live.html"
+          cmp incoming/index.html "$RUNNER_TEMP/live.html"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "## [查看本次完整 HTML 測試報告]($url)" >> "$GITHUB_STEP_SUMMARY"

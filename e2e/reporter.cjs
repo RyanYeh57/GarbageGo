@@ -64,7 +64,6 @@ class Reporter {
         'GarbageGo 網頁回歸測試　' + score,
         summary(total) + '　' + modes,
         '執行 ' + run + '　Chromium　' + result.startTime.toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}) + ' 臺灣時間　' + seconds(result.duration),
-        'https://garbagego.anjyue.com/　部署版本未確認',
         '測試程式 SHA ' + sha,
         ...new Set(this.problems),
       ]
@@ -106,7 +105,12 @@ b{background:white;border-radius:50%;padding:34px 0;text-align:center;width:100p
 </style><h1>${escape(info[0])}</h1>${info.slice(1).map(x=>'<p>'+escape(x)+'</p>').join('')}
 <section><div>${groups}</div><figure><b>${total[0]}/9</b></figure></section>${details}</html>`
       fs.writeFileSync(dir + '/index.html', html)
-      if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## ' + info.join('\n\n') + '\n')
+      if (process.env.GITHUB_STEP_SUMMARY) {
+        const base = process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY
+        const path = 'e2e/' + run + '/' + process.env.GITHUB_RUN_ATTEMPT
+        const inline = details.replaceAll('href="', 'href="' + base + '/blob/gh-pages/' + path + '/')
+        fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## ' + info.join('\n\n') + '\n\n' + inline + '\n')
+      }
       console.log(info[0], dir + '/index.html')
       if (result.status !== 'passed' || total[0] !== 9 || this.problems.length) return { status: 'failed' }
     } catch (error) {

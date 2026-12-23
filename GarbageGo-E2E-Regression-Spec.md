@@ -1,6 +1,6 @@
 # GarbageGo 網頁版｜自動化回歸測試規格
 
-**文件版本** v0.2　｜　**更新日期** 2026-12-24　｜　**狀態** 本機 Verified，GitHub 託管環境 Implemented / Unverified　｜　**對象** 專題組員與版本驗收人員
+**文件版本** v0.2　｜　**更新日期** 2026-12-24　｜　**狀態** 本機及 GitHub Runner Verified，手動觸發與 Pages 部署 Implemented / Unverified　｜　**對象** 專題組員與版本驗收人員
 
 目前可依 [E2E 操作說明](e2e/README.md) 在本機執行測試。工作流程納入 GitHub 預設分支後，組員可在網站更新後手動觸發，查看推薦、地圖、問清運各 3 案的結果。若有失敗，從同一次執行的報告找到失敗步驟與畫面，判斷該次版本是否可驗收。
 
@@ -77,14 +77,18 @@
 
 **驗證限制**　上述紀錄來自本機工作目錄。報告中的 `3a5d747` 是當時的 Git HEAD，未涵蓋尚未提交的 E2E 檔案。正式站部署版本未確認。三次 R01 都走到「有推薦」分支。問清運全部使用 Mock，未驗證真實 AI 服務或模型品質。
 
-### 6.2 待驗收（Implemented / Unverified）
+### 6.2 GitHub Runner（Verified）
+
+2026-12-24 [測試分支執行紀錄](https://github.com/RyanYeh57/GarbageGo/actions/runs/51396842418) 由臨時 push 觸發，9/9 通過，耗時 21.1 秒。摘要可展開，Artifact 與 gh-pages 的 e2e/51396842418/1/index.html 已保存。Pages 設定查詢回傳 404，網站部署略過。
+
+### 6.3 待驗收（Implemented / Unverified）
 
 - [ ] 在 GitHub 預設分支以 Run workflow 啟動，確認 GitHub 託管的 Linux runner 能以預設值跑完九案，組員不用安裝本機工具。
 - [ ] 核對 GitHub 執行摘要、HTML 圖表及明細，從 GitHub 下載成功與失敗兩種 Artifact，檢查離線顯示、截圖連結、保存期限及敏感資訊。
 - [ ] 在不同時段與非臺中環境重跑，核對固定起點 P 與 Mock 結果。另驗證 Live 有效空推薦、API 錯誤與逾時的判定。
 - [ ] 在完整工作流程中模擬安裝失敗，確認摘要列出中斷階段、未執行數及工作失敗狀態。另驗證瀏覽器啟動失敗、案例逾時及無法截圖的處理。
 
-### E2E 報告發布（Implemented / Unverified）
+### E2E 報告保存（Verified）與 Pages 部署（Implemented / Unverified）
 
 測試 job 產生可展開的 Actions 摘要與 14 天離線 Artifact。發布 job 另將 HTML 和失敗截圖保存至 `gh-pages` 的 `e2e/<run_id>/<run_attempt>/`，使用 GitHub Actions 部署 Pages，確認線上內容與原始 HTML 一致後提供當次連結。Pages 需管理員啟用。歷史報告與截圖可能公開，分支保存期限不受 Artifact 到期日限制。詳見 [操作說明](e2e/README.md)。
 

@@ -32,10 +32,10 @@ npm.cmd test
 
 ## GitHub Actions
 
-`.github/workflows/regression.yml` 僅設手動觸發。待使用者允許並將 workflow 納入預設分支後，可從 Actions → GarbageGo 網頁回歸測試 → Run workflow 執行。每次保存 14 天，下載並解壓縮 Artifact 後開啟 index.html。請同時確認工作成功與 Artifact 可用。取消或 runner 異常中止可能沒有報告。
+`.github/workflows/regression.yml` 僅設手動觸發。將 workflow 納入預設分支後，可從 Actions → GarbageGo 網頁回歸測試 → Run workflow 執行。每次保存 14 天，下載並解壓縮 Artifact 後開啟 index.html。請同時確認工作成功與 Artifact 可用。取消或 runner 異常中止可能沒有報告。
 
 ## 線上報告
 
 在 Actions 的 regression summary 展開九案，發布成功後從 publish summary 點選「查看本次完整 HTML 測試報告」。管理員須在 Settings → Pages → Build and deployment 將 Source 設為 GitHub Actions，並允許 github-pages 環境部署測試分支。未開通時仍可使用摘要及 Artifact。
 
-成功與失敗報告會保存在 gh-pages 的 e2e/<run_id>/<run_attempt>/。報告及測試截圖可能公開，僅使用合成定位與測試問題。分支持續保留歷史紀錄，與 Artifact 的 14 天期限分開。本機 act 不執行發布。
+成功與失敗報告會保存在 gh-pages 的 `e2e/<run_id>/<run_attempt>/`。報告及測試截圖可能公開，僅使用合成定位與測試問題。分支持續保留歷史紀錄，與 Artifact 的 14 天期限分開。本機 act 不執行發布。

@@ -1,0 +1,56 @@
+name: GarbageGo 網頁回歸測試
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+      - uses: actions/setup-node@v4
+        id: node
+        with:
+          node-version: 24
+      - name: 安裝測試依賴
+        id: deps
+        run: npm ci
+      - name: 安裝 Chromium
+        id: browser
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: 檢查測試程式
+        id: types
+        run: npm run check
+      - name: 執行九案
+        id: cases
+        run: npm test
+      - name: 記錄中斷階段
+        if: failure()
+        working-directory: .
+        env:
+          STAGE: ${{ steps.checkout.outcome == 'failure' && 'checkout' || steps.node.outcome == 'failure' && 'Node' || steps.deps.outcome == 'failure' && 'npm ci' || steps.browser.outcome == 'failure' && 'Chromium' || steps.types.outcome == 'failure' && 'TypeScript' || 'Playwright' }}
+        run: |
+          if [[ ! -f "e2e/report/$GITHUB_RUN_ID/index.html" ]]; then
+            if [[ -f e2e/reporter.cjs ]] && command -v node; then
+              cd e2e
+              node reporter.cjs "$STAGE"
+            else
+              echo "環境中斷於 $STAGE，9 案均未執行。" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
+      - name: 保存離線報告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: garbagego-${{ github.run_id }}-${{ github.run_attempt }}
+          path: e2e/report/${{ github.run_id }}/
+          if-no-files-found: error
+          retention-days: 14

@@ -1278,10 +1278,10 @@
     <table class="data-tbl" data-anim>
       <thead><tr><th>層</th><th style="text-align:left">負責</th><th style="text-align:left">GarbageGo 怎麼做</th></tr></thead>
       <tbody>
-        <tr><td>L5 · 互動與輸出</td><td style="text-align:left">把結果給人看</td><td style="text-align:left">App 推薦頁與地圖；<code>/chat</code> 回一段中文</td></tr>
+        <tr><td>L5 · 互動與輸出</td><td style="text-align:left">把結果給人看</td><td style="text-align:left">App 推薦頁與地圖；<code>/chat</code> 用中文回答，附查詢依據與站點連結</td></tr>
         <tr><td>L4 · 推理與規劃</td><td style="text-align:left">聽懂問題、挑工具</td><td style="text-align:left">Claude API（Haiku）；一題最多 3 輪工具呼叫</td></tr>
         <tr><td>L3 · 記憶與狀態</td><td style="text-align:left">記住上下文與車況</td><td style="text-align:left">車況＝今天偵測到的到點；對話記最近 5 輪（網頁帶上來，後端不存）</td></tr>
-        <tr><td>L2 · 工具</td><td style="text-align:left">真正的計算</td><td style="text-align:left"><code>recommend_stops</code>、<code>nearby_stops</code> → GIS／ETA／推薦／Valhalla</td></tr>
+        <tr><td>L2 · 工具</td><td style="text-align:left">真正的計算</td><td style="text-align:left"><code>recommend_stops</code>、<code>nearby_stops</code>、<code>day_schedule</code> → GIS／ETA／推薦／Valhalla</td></tr>
         <tr><td>L1 · 資料與感知</td><td style="text-align:left">取得外部資料</td><td style="text-align:left">OpenData GPS＋定時定點 → worker 每 5 分 → PostGIS</td></tr>
       </tbody>
     </table>
@@ -1370,7 +1370,7 @@
         <div class="step" data-anim>
           <div class="step-nb">10</div>
           <div class="step-title">Claude 挑工具</div>
-          <div class="step-desc">推薦，或列附近的點</div>
+          <div class="step-desc">推薦、附近的點、某天班表</div>
         </div>
         <div class="step" data-anim>
           <div class="step-nb">11</div>
@@ -1427,7 +1427,7 @@
       <thead><tr><th>評估用的切法</th><th>日期</th><th>收運日</th><th>ETA 題數</th><th>推薦題數</th></tr></thead>
       <tbody>
         <tr><td>開發段 · 挑參數、抓 bug</td><td>10/05～11/06</td><td>28 天</td><td class="weak">只調參</td><td class="weak">只抓 bug</td></tr>
-        <tr><td><strong>測試段 · 只跑一次</strong></td><td>11/07～11/19</td><td>8 天完整</td><td>115,742</td><td>5,000</td></tr>
+        <tr><td><strong>測試段 · 每版只跑一次</strong></td><td>11/07～11/19</td><td>8 天完整</td><td>115,742</td><td>5,000</td></tr>
       </tbody>
     </table>
   </div>
@@ -1734,8 +1734,8 @@ return ok[0], ok[1:3]   # or a message when ok is empty</pre>
         <p class="lead" style="margin-top:1vh">10/05～11/06<br>用來挑參數、抓 bug</p>
       </div>
       <div data-anim style="border-left:3px solid var(--accent); padding-left:1.4vw">
-        <div class="kicker">測試段 · 11 天</div>
-        <p class="lead" style="margin-top:1vh">11/07～11/19<br>只跑一次，不調參</p>
+        <div class="kicker">測試段 · 8 個完整收運日</div>
+        <p class="lead" style="margin-top:1vh">11/07～11/19<br>每版規則只跑一次，不調參</p>
       </div>
     </div>
   </div>
@@ -1783,7 +1783,7 @@ return ok[0], ok[1:3]   # or a message when ok is empty</pre>
         </div>
         <div class="stat-card" data-anim>
           <div class="stat-label">發現</div>
-          <div class="stat-note" style="opacity:.9; font-size:max(min(18px,2.5vh),min(1.2vw,2.13vh))">車大多準時，<strong>只看表定就很強</strong>；<br>今天遲到修正沒有更準，提前越久越差。<br>GarbageGo 的價值在<strong>發現車走了，改推還來得及的點</strong>。</div>
+          <div class="stat-note" style="opacity:.9; font-size:max(min(18px,2.5vh),min(1.2vw,2.13vh))">車大多準時，<strong>只看表定就很強</strong>；<br>今天遲到修正沒有更準，提前越久越差。<br>GarbageGo 會<strong>跳過已經走的車，改推還來得及的點</strong>。</div>
         </div>
       </div>
     </div>
@@ -2019,7 +2019,7 @@ const SPEAKER_NOTES = [
     transition: '接下來用五層架構，看 LLM 和引擎各放在哪一層。' },
   { id: 'agent-layers', title: 'Agent 五層架構', section: '方法', minutes: 0.6,
     purpose: '用五層 Domain AI Agent 架構定位每個模組；完成度用口頭補充。',
-    talk: ['由下往上：L1 抓開放資料進 PostGIS，L2 是 GIS、ETA、推薦這些工具，L4 是 Claude，L5 是 App 和聊天回答。', 'L4 用 Claude API 的 Haiku 模型，一題最多呼叫 3 輪工具。', '重點是：趕不趕得上是 L2 算的，Claude 只決定問哪個工具；使用者的位置和時間由後端直接帶進工具，Claude 碰不到也編不出來。', 'L3 的對話記憶：網頁會帶最近 5 輪，所以可以接著問「那 19:30 呢」；後端不存對話，時間和 ETA 每一輪都重新查工具，不沿用上一輪的數字。', '還沒做完的也直接說：App 有 Android 和網頁兩版，都接上真的後端 API；網頁版已經放上雲端，可以用公開網址實際操作，但 Android 還沒在實體手機上測過。'],
+    talk: ['由下往上：L1 抓開放資料進 PostGIS，L2 是 GIS、ETA、推薦這些工具，L4 是 Claude，L5 是 App 和聊天回答。聊天不只回文字，下面會附查詢依據；有推薦站點時，可以直接點過去看。', 'L4 用 Claude API 的 Haiku 模型，一題最多呼叫 3 輪工具。', '重點是：趕不趕得上是 L2 算的，Claude 只決定問哪個工具；使用者的位置和時間由後端直接帶進工具，Claude 碰不到也編不出來。', 'L3 的對話記憶：網頁會帶最近 5 輪，所以可以接著問「那 19:30 呢」；後端不存對話，時間和 ETA 每一輪都重新查工具，不沿用上一輪的數字。', '還沒做完的也直接說：App 有 Android 和網頁兩版，都接上真的後端 API；網頁版已經放上雲端，可以用公開網址實際操作，但 Android 還沒在實體手機上測過。'],
     transition: '再看這些模組實際怎麼接在一起。' },
   { id: 'architecture', title: '系統架構', section: '方法', minutes: 0.7,
     purpose: '讓觀眾看懂資料從哪裡來、經過哪些模組、怎麼變成建議，以及使用者問問題時怎麼走。',
@@ -2051,11 +2051,11 @@ const SPEAKER_NOTES = [
     transition: '方法講完了，接下來是評估。' },
   { id: 'eval-question', title: '怎麼證明它真的有用', section: '評估', minutes: 0.3,
     purpose: '交代評估設計：依日期切開發段與測試段。',
-    talk: ['開發段用來挑參數和抓錯。', '測試段完全沒看過，而且只跑一次、不調參，避免資料洩漏。'],
+    talk: ['開發段用來挑參數和抓錯。', '測試段不拿來調參數；每一版規則只跑一次，避免資料洩漏。ETA 改過幾版規則，每一版的結果都記在報告裡。'],
     transition: '先看 ETA 本身準不準。' },
   { id: 'eta-results', title: 'ETA 準不準', section: '評估', minutes: 0.7,
     purpose: '用三種方法的對照報告 ETA 在測試段的表現，包含代價。',
-    talk: ['三種方法的平均誤差都在 5 分鐘左右；歷史平均最準，但只多準 0.1 到 0.15 分鐘。', 'RMSE 對大誤差罰得比較重，三種方法在 7.5 到 10 分鐘之間，排名和 MAE 一樣：完整方法提前越久越差。', '加了今天遲到修正的完整方法沒有更準，提前 30、60 分鐘問反而變差，範圍命中率也比較低。', '原因是車大多準時，只看表定就很強。', '真正的差別在「車走了沒」：誤判已經過了，從 19.3% 降到 6.7%；但其中 11.5% 是改答「可能已過」，是不確定，不是答對。', '判斷出車走了，推薦就跳過這個點，改推還來得及的；下一頁就是這樣做的趕上率。'],
+    talk: ['三種方法的平均誤差都在 5 分鐘左右；歷史平均最準，但只多準 0.1 到 0.15 分鐘。', 'RMSE 對大誤差罰得比較重，三種方法在 7.5 到 10 分鐘之間；完整方法一樣最差，而且提前越久越差。', '加了今天遲到修正的完整方法沒有更準，提前 30、60 分鐘問反而變差，範圍命中率也比較低。', '原因是車大多準時，只看表定就很強。', '真正有改善的是「車走了沒」：加入「可能已過」這條規則後，完整方法誤判已經過了，從 19.3% 降到 6.7%；但其中 11.5% 是改答「可能已過」，是不確定，不是答對。', '判斷出車走了，推薦就跳過這個點，改推還來得及的；下一頁就是這樣做的趕上率。'],
     transition: 'ETA 準不準只是手段，真正要看的是推薦能不能讓人趕上車。' },
   { id: 'catch-rate', title: '趕上率', section: '評估', minutes: 0.6,
     purpose: '用趕上率和信賴區間證明時間可行性推薦比直線最近好，並說出代價。',

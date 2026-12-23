@@ -1,6 +1,9 @@
 name: GarbageGo 網頁回歸測試
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - test/e2e-regression
 
 permissions:
   contents: read

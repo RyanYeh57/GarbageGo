@@ -497,7 +497,7 @@ LLM Agent 的正確率、真實步行路線與時間、真實使用者。LLM 只
 - [x] 論文（`docs/final/paper/`）、簡報（`docs/final/slides/`）、影片（<https://youtu.be/27KS925MKRM>）。
 - [x] README、DESIGN 更新成期末版；線上版上線。
 - [x] 解析報告與資訊圖表（`docs/final/dic3/`）。
-- [ ] 其餘繳交項目：全組 AI 對話紀錄（進度見 `docs/plans/2026-12-15-final-deliverables-todo.md`）。
+- [x] AI 對話紀錄（`docs/final/ai-logs/`，收錄 RyanYeh57、anjyuelee 兩位）。
 
 ## 10. Technology Decisions
 

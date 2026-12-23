@@ -1,6 +1,6 @@
 # GarbageGo — DIC3 專題解析報告（期末版）
 
-> 格式依 2026-12-15 使用者提供的範例：Part 1 = NotebookLM 解析 PDF + ChatGPT Infographic；Part 2 = 中文 A–F Abstract + 摘要 + 關鍵字；Part 3 = 英文 IEEE Abstract + Index Terms。
+> 格式依 2026-12-15 使用者提供的範例：Part 1 = 專題解析 PDF + 資訊圖表；Part 2 = 中文 A–F Abstract + 摘要 + 關鍵字；Part 3 = 英文 IEEE Abstract + Index Terms。
 >
 > **數字來源**：成果數字取自 `docs/research/eta-evaluation.md`、`docs/research/recommendation-evaluation.md`、`docs/research/eta-arrivals.md` 與論文 `docs/final/paper/main.tex`，與論文一致。優勢比較取自期末簡報 `docs/final/slides/index.html` 第 5、7、9、10、18、20 頁。外部數字附來源編號，見文末「引用」。
 >
@@ -8,66 +8,16 @@
 
 ---
 
-## Part 1 — NotebookLM 解析 PDF 與 ChatGPT Infographic（組員操作）
+## Part 1 — 專題解析 PDF 與資訊圖表
 
-### 1-1 NotebookLM：要上傳的來源
-
-| # | 檔案 | 用途 |
+| 檔案 | 內容 | 怎麼做的 |
 |---|---|---|
-| 1 | `docs/final/paper/main.pdf` | 主來源：方法與實驗結果 |
-| 2 | 本檔案（Part 2、Part 3） | 摘要與優勢比較，避免 NotebookLM 自行改寫數字 |
-| 3 | `docs/final/slides/GarbageGo-slides.pdf` | 架構圖、研究缺口表、評估圖 |
-| 4 | `README.md` | 系統功能、Demo 網址 |
-| 5 | `docs/research/eta-evaluation.md` | ETA 評估細節 |
-| 6 | `docs/research/recommendation-evaluation.md` | 趕上率評估細節 |
+| [`GarbageGo-專題解析.pdf`](GarbageGo-專題解析.pdf)（4 頁） | A2Z 大綱對照、核心解析、評估結果、限制與未來工作 | 以 NotebookLM 對提案版的解析為底稿，2026-12-23 用 Claude 依期末成果改寫 |
+| [`GarbageGo-資訊圖表.png`](GarbageGo-資訊圖表.png) | 問題、架構、方法、成果、限制，一張看完 | 版型依 ChatGPT 產生的提案版圖表，2026-12-23 用 Claude 重製並更新內容 |
 
-在 NotebookLM 的「自訂」指示貼上：
+兩份的數字都取自期末論文、`DESIGN.md` v1.0、`docs/research/eta-evaluation.md` 與 `docs/research/recommendation-evaluation.md`。
 
-```text
-請以繁體中文產生「GarbageGo 期末專題解析」報告。
-只使用來源中的數字，不要自行推估或補數字。
-請包含：問題、與既有研究的差異、系統架構、方法、評估結果、限制與未來工作。
-評估結果照來源原文，並保留限制（例如 22.2% 結果未知、LLM Agent 未做正式評估）。
-```
-
-產出後存成 PDF（建議檔名：`GarbageGo-專題解析.pdf`）。
-
-### 1-2 ChatGPT Infographic Prompt
-
-```text
-請幫我做一張直式資訊圖表（Infographic），主題是「GarbageGo：幫你找到趕得上的垃圾車收運點」。
-語言：繁體中文。風格：乾淨、扁平，綠色與深灰為主色。
-只能使用下面的文字與數字，不要新增任何數字。
-
-【標題】GarbageGo：不找最近的點，找趕得上的點
-
-【問題】
-- 臺中多數垃圾要親手交給垃圾車，車只停一下
-- 官方 App 會顯示車在哪、預計幾點到，但不告訴你「現在去哪個點來得及」
-- 官方 App 在 App Store 只有約 2.6 星；最近 100 則評論有 71 則 1 星，其中 39 則在抱怨時間或到站不準
-
-【我們的做法（4 步）】
-1. 每 5 分鐘抓取政府開放資料的垃圾車 GPS
-2. 從 GPS 偵測垃圾車「真的到過」哪個收運點
-3. 估計到點時間並給一個範圍；不確定時誠實說「可能已經過了」
-4. 用「時間餘裕」排序：最早可能到點時間 − 步行時間 − 3 分鐘緩衝 ≥ 0 才推薦
-
-【和別人不一樣的地方】
-- 在我們查過的研究中，還沒有人把「車幾點到」和「走過去要多久」放在一起算
-- 只用公開資料，方法公開、可以重做
-- AI 助手只負責聽懂問題，時間與地點都由系統計算，不讓 AI 自己編
-
-【成果（測試期間 2026-11-07～11-19，每版規則只跑一次）】
-- 趕上率：GarbageGo 99.9%，走最近的點 93.6%（多 6.3 個百分點）
-- 錯誤說「車已經過了」：從 19.3% 降到 6.7%
-- 測試資料：115,742 筆偵測到的到點紀錄、5,000 筆模擬查詢
-- 已上線：網頁版與 Android App
-
-【限制（小字）】
-- 到點時間由 GPS 偵測，不是官方紀錄
-- 22.2% 的推薦無法確認結果
-- AI 助手與真實使用者尚未正式評估
-```
+![GarbageGo 期末專題解析資訊圖表](GarbageGo-資訊圖表.png)
 
 ---
 
